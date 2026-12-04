@@ -1,0 +1,1 @@
+/* Automatic welcome verse popup removed at user request. Bible page remains unchanged. */

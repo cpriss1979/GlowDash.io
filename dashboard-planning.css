@@ -1,0 +1,164 @@
+body.glow-redesign aside .dashboard-utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-top: auto;
+  padding-top: .65rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+body.glow-redesign aside .dashboard-utility-bar button {
+  position: static;
+  inset: auto;
+  margin: 0;
+  padding: .4rem .5rem;
+  min-height: 36px;
+  font-size: .78rem;
+}
+.dashboard-utility-bar .glow-side-settings { order: -1; }
+.shortcut-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: .45rem;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: .75rem;
+  font-weight: 750;
+}
+.bookmarks-manage-links { margin-block: .45rem .85rem; }
+.planning-page {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: clamp(.85rem, 2.4vw, 2rem);
+}
+.planning-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  margin-block: .35rem .85rem;
+}
+.planning-toolbar > h2 { margin: 0 auto 0 0; }
+.planning-toolbar label { flex: 1 1 12rem; margin: 0; }
+.meal-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem),1fr));
+  gap: .85rem;
+}
+.meal-day, .planning-records > details {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: .8rem;
+  padding: .85rem;
+}
+.meal-day h3 { margin: 0 0 .5rem; }
+.meal-day label { display: block; margin-block: .35rem; }
+.planning-records { display: grid; gap: .55rem; }
+.planning-records summary { cursor: pointer; font-weight: 700; }
+.packing-line { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-block: .25rem; }
+.packing-line label { display: flex; align-items: center; gap: .55rem; margin: 0; }
+.packing-line input { width: auto; margin: 0; }
+.recipe-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.recipe-editor textarea { min-height: 7rem; }
+body.glow-redesign main #content .journal-layout.journal-notebook {
+  display: block !important;
+  max-width: 54rem;
+  margin-inline: auto;
+}
+body.glow-redesign #content .journal-notebook > :is(.journal-editor,.journal-library) {
+  background: var(--journal-custom-paper, var(--journal-paper, #fff8fb)) !important;
+  color: var(--journal-custom-ink, #352638) !important;
+  padding: clamp(1rem, 4vw, 2.75rem) !important;
+  border: 0 !important;
+  border-radius: .9rem !important;
+  box-shadow: 0 12px 32px #140e2522 !important;
+  animation: none !important;
+}
+body.glow-redesign #content .journal-notebook:not(.glow-entries-open) > .journal-library,
+body.glow-redesign #content .journal-notebook.glow-entries-open > .journal-editor {
+  display: none !important;
+}
+body.glow-redesign #content .journal-notebook.glow-entries-open > .journal-library { display: block !important; }
+body.glow-redesign #content .journal-notebook > .glow-journal-browse {
+  display: block;
+  margin: 0 0 .65rem auto;
+}
+body.glow-redesign #content .journal-notebook .journal-prompt-box,
+body.glow-redesign #content .journal-notebook .journal-memory-box {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: .5rem 0 !important;
+}
+body.glow-redesign #content .journal-notebook .journal-editor textarea {
+  min-height: 19rem;
+  border-width: 0 0 1px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--journal-custom-ink,#352638) !important;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.8;
+}
+body.glow-redesign #content .journal-notebook #journalEntries { max-height: none; }
+.journal-notebook details { margin-block: .6rem; }
+.journal-notebook summary { cursor: pointer; color: var(--journal-custom-ink,#352638); }
+.home-widget-actions .home-widget-grip { touch-action: none; user-select: none; }
+.home-widget-drop-target { outline: 2px solid #9469bb; outline-offset: 3px; }
+
+body.glow-redesign aside .dashboard-utility-bar {
+  flex-wrap: nowrap;
+  gap: .5rem;
+}
+body.glow-redesign aside .dashboard-utility-bar button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.2rem;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: .7rem;
+}
+.dashboard-utility-bar .app-nav-icon { width: 1.25rem; height: 1.25rem; }
+.dashboard-utility-bar .app-nav-icon svg { width: 100%; height: 100%; }
+.journal-notebook #journalEntries[hidden] { display: none !important; }
+.journal-notebook .journal-entry-link span { white-space: pre-wrap; overflow-wrap: anywhere; }
+body.glow-redesign #content .journal-notebook .journal-memory-grid button.has-memory {
+  position: relative;
+  background: var(--journal-soft, #ead8f4) !important;
+  color: #382442 !important;
+  font-weight: 750;
+}
+body.glow-redesign #content .journal-notebook .journal-memory-grid button.selected {
+  outline: 2px solid #71518c;
+  outline-offset: -2px;
+}
+body.glow-redesign #content .journal-notebook .journal-memory-grid button:disabled {
+  opacity: .56;
+}
+.memory-entry-dot {
+  display: block;
+  position: absolute;
+  inset: auto auto 3px 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #71518c;
+  transform: translateX(-50%);
+}
+
+#content .meal-board{overflow-x:auto;margin-top:16px;background:#2c2837;border-radius:18px;padding:10px}
+#content .meal-board table{min-width:1000px;width:100%;border-collapse:separate;border-spacing:6px}
+#content .meal-board :is(th,td){padding:8px;vertical-align:top;text-align:left;border:0;border-radius:9px;color:#281f35;background:#fffafc}
+#content .meal-board thead th{background:#f1bcca;text-align:center}
+#content .meal-board thead th:nth-child(3n){background:#ffd68c}
+#content .meal-board thead th:nth-child(3n+1){background:#b9dfdb}
+#content .meal-board tbody th,#content .meal-board tfoot th{background:#e5d3f2;min-width:7.25rem}
+#content .meal-board td :is(input,select){box-sizing:border-box;width:100%;min-width:0;margin:0 0 5px}
+#content .meal-board td :is(input,select,button){font-size:.85rem}
+#content .meal-board td button{min-height:30px;padding:3px 7px}
+#content .meal-board :is(button,small)[hidden]{display:none!important}

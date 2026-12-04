@@ -1,0 +1,443 @@
+body.glow-redesign main #content .cf-card{background:var(--theme-finance-panel,#fff2dd)!important;color:#25364a!important;border:1px solid #c9b99e!important;margin-bottom:16px!important;border-radius:16px!important}
+.cf-card h2,.cf-card h3{color:#243b54!important;overflow-wrap:anywhere}.cf-card h3{font-size:16px!important;margin:0 0 6px}.cf-card p,.cf-dialog p{line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}.cf-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}.cf-actions label{min-width:0}.cf-actions button,.cf-card button,.cf-dialog button{min-height:44px;white-space:normal;max-width:100%}.cf-tabs{border-top:1px solid #cfbea5;padding-top:12px}.cf-tabs button[aria-pressed=true]{background:#235976!important;color:white!important}.cf-account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.cf-record{border:1px solid #b8c8d2;border-radius:11px;background:#ffffffbd;padding:13px;margin:9px 0;min-width:0}.cf-record>div:first-child{min-width:0}.cf-record p{margin:4px 0;font-size:14px;color:#344e65!important}.cf-record .cf-actions{margin:8px 0 0}.cf-metrics{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;font-size:14px;line-height:1.5}.cf-metrics dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}.cf-metrics dt:last-of-type,.cf-metrics dd:last-child{color:#155744;font-weight:750}.cf-status{display:inline-flex;align-items:center;background:#e4ebf1;color:#28465d;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:700;text-transform:capitalize}.cf-status[data-status=pending],.cf-status[data-status="low balance"]{background:#ffe8ad;color:#62430d}.cf-status[data-status=cleared],.cf-status[data-status=completed],.cf-status[data-status=confirmed]{background:#d6efdf;color:#184f37}.cf-status[data-status=overdraft],.cf-warning{background:#f9d9dc;color:#7d2231!important}.cf-warning{padding:12px;border-radius:8px}.cf-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto!important}.cf-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cf-fields label,.cf-card .cf-actions label{display:grid;gap:5px;min-width:0}.cf-wide{grid-column:1/-1}.cf-dialog :is(input,select,textarea),.cf-card select{box-sizing:border-box;font-size:16px!important;min-height:44px;max-width:100%;min-width:0}.cf-dialog :is(input,select,textarea){width:100%}.cf-dialog input[type=checkbox],.cf-card input[type=checkbox]{width:20px;min-height:20px;accent-color:#236377}.cf-error{color:#ffbdc5;min-height:1.4em}.cf-card select{display:block}.cf-card>label:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;margin:12px}.cf-card .cf-record button.link{color:#244c71!important}
+@media(max-width:480px){.cf-fields{grid-template-columns:1fr}.cf-metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cf-actions select{width:100%}.cf-tabs button{flex:1 1 auto}}
+
+body.glow-redesign main #content .cf-card{padding:16px!important;margin-bottom:12px!important}.cf-record{padding:10px;margin:7px 0}.cf-metrics{gap:5px 10px;margin:10px 0}.cf-tabs{margin:8px 0 0;padding-top:9px;gap:5px}.cf-tabs button{padding:7px 10px}.cf-savings-balance{display:block;color:#216958;font-size:26px;margin:6px 0}.cf-old-savings{background:#edf4ef;color:#2c453b;padding:14px;border-radius:10px}.cf-old-savings summary,.cf-card summary{min-height:44px;cursor:pointer;line-height:1.5}.cf-actions>button{margin:0!important}.cf-card .cf-record .cf-actions{gap:6px}.cf-dialog .cf-fields>p{font-size:13px;line-height:1.5}
+/* November 2026: compact full-pastel record cards. Money available keeps its layout. */
+.cf-record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;margin:10px 0}
+body.glow-redesign main #content .cf-record-grid>.cf-record{display:flex;flex-direction:column;justify-content:space-between;min-width:0;height:auto;margin:0!important;padding:14px!important;border:1px solid #a3b2bf!important;border-radius:14px!important;background:var(--cf-pastel,#D6EDF5)!important;color:#202d45!important;box-shadow:0 2px 5px #25364a0a}
+.cf-record-grid>[data-pastel="0"]{--cf-pastel:#E7D9F5}.cf-record-grid>[data-pastel="1"]{--cf-pastel:#D6EDF5}.cf-record-grid>[data-pastel="2"]{--cf-pastel:#D9F0E3}.cf-record-grid>[data-pastel="3"]{--cf-pastel:#F9E2CD}.cf-record-grid>[data-pastel="4"]{--cf-pastel:#F6DDE7}
+.cf-record-grid .cf-record h3{font-size:16px!important;line-height:1.35;margin:0 0 6px!important}.cf-record-grid .cf-record p{font-size:13px!important;line-height:1.45!important;margin:4px 0!important;color:#2b3a51!important}.cf-record-grid .cf-record p:empty{display:none}.cf-amount{display:block;font-size:24px;line-height:1.2;color:#20364e!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:6px 0 9px}.cf-card .cf-record-grid .cf-actions button{flex:0 1 auto!important;width:auto!important;min-height:44px!important;padding:7px 10px!important;font-size:13px!important;border-radius:8px!important;margin:0!important}.cf-record-grid .cf-actions{gap:6px;margin-top:10px}.cf-status{line-height:1.3}
+.cf-group{margin:10px 0;border-top:1px solid #d8c9b5;padding-top:4px}.cf-group>summary{display:list-item;font-weight:700;line-height:1.4;padding:10px 4px;min-height:44px;box-sizing:border-box;color:#25364a;cursor:pointer}.cf-group>summary:focus-visible{outline:3px solid #235976;outline-offset:2px}.cf-card progress{width:100%;height:16px;accent-color:#337e6c;margin-top:10px}.cf-record details{font-size:12px;overflow-wrap:anywhere}.cf-record details p{white-space:pre-wrap}
+.cf-bill-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}.cf-day-label{text-align:center;color:#344e65;font-size:12px;font-weight:700}.cf-card .cf-calendar-date{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:64px!important;padding:6px 2px!important;background:#D6EDF5!important;color:#243b54!important;border:1px solid #a9bccb!important;border-radius:9px!important;font-size:16px!important;box-shadow:none!important;width:100%;margin:0!important}.cf-calendar-date small{font-size:11px;line-height:1.2;margin-top:4px}.cf-card .cf-calendar-date[data-today=true]{border:2px solid #26619e!important;font-weight:800}.cf-card .cf-calendar-date[aria-pressed=true]{background:#235976!important;color:#fff!important}.cf-dialog .cf-error{color:#ffbdc5!important}
+@media(max-width:1200px){.cf-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cf-record-grid{grid-template-columns:minmax(0,1fr)}.cf-bill-calendar{gap:3px}.cf-card .cf-calendar-date{min-height:54px!important}.cf-calendar-date small{font-size:9px}.cf-card .cf-actions{gap:6px}.cf-card .cf-actions label{flex:1 1 130px}.cf-card .cf-actions input{min-width:0;max-width:100%;font-size:16px}.cf-record-grid .cf-record .cf-actions{justify-content:flex-start}.cf-amount{font-size:24px}}
+.cf-savings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:600px){.cf-savings-grid{grid-template-columns:minmax(0,1fr)}}
+
+body.glow-redesign main #content .cf-inline-form{position:static!important;display:block!important;width:100%!important;max-width:100%!important;max-height:none!important;box-sizing:border-box;background:var(--theme-finance-panel,#fff2dd)!important;color:#25364a!important;border:1px solid #b8c8d2;border-radius:14px;padding:16px;margin-bottom:16px;scroll-margin-top:110px}.cf-inline-form .cf-error{color:#8b2538!important}
+
+.cf-action-notice{padding:10px 14px;background:#d9f0e3;color:#20364e;border-radius:10px;line-height:1.5;margin:8px 0 12px}
+
+.cf-metrics .cf-shortfall{color:#8b2538!important;font-weight:700}
+
+/* Finance workspace controls and compact records */
+.cf-toolbar h2{margin:0 0 6px}
+.cf-toolbar .cf-actions,.cf-toolbar .cf-tabs{margin:6px 0;gap:6px}
+.cf-toolbar .cf-tabs{padding-top:6px}
+.cf-toolbar small{display:block;color:#435871}
+.cf-toolbar select[name="financeOwner"]{font-weight:700;color:#193e62;border:2px solid #50779b;border-radius:8px;padding:4px 10px}
+.cf-tab-count{font-size:.85em;font-weight:700}
+.cf-bill-views button[aria-pressed="true"]{background:#235976!important;color:#fff!important}
+.cf-compact-list>.cf-record-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+body.glow-redesign main #content .cf-compact-list .cf-record-grid>.cf-record{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:6px 14px;padding:8px 12px!important
+}
+.cf-compact-list .cf-record>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.cf-compact-list .cf-record>div:first-child h3,.cf-compact-list .cf-record>div:first-child p{margin:0!important;overflow-wrap:anywhere}
+.cf-compact-list .cf-record .cf-amount{margin:0;font-size:17px}
+.cf-compact-list .cf-record>.cf-actions:empty{display:none}
+.cf-compact-list .cf-record>.cf-actions{margin:0}
+.cf-compact-list .cf-record .cf-manage summary,.cf-compact-list .cf-record .cf-row-details summary{
+ cursor:pointer;padding:6px;min-height:44px;align-content:center;font-weight:650;color:#224c72
+}
+.cf-compact-list .cf-record>details[open]{grid-column:1/-1}
+.cf-card input[type="search"],.cf-card input[type="date"]{font-size:16px;max-width:100%;min-width:0;min-height:44px}
+@media(max-width:600px){
+ body.glow-redesign main #content .cf-compact-list .cf-record-grid>.cf-record{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .cf-compact-list .cf-record>div:first-child h3{flex-basis:100%}
+ .cf-compact-list .cf-record>details[open],.cf-compact-list .cf-record>.cf-actions{grid-column:1/-1}
+}
+
+/* Monthly planner */
+body.glow-redesign main #content .cf-card {
+  background:var(--theme-finance-panel,#fff0f4)!important;
+  border-color:#cda9bf!important;
+}
+.cf-toolbar h2 { color:#4d2549!important; }
+.cf-month-nav { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center; }
+.cf-month-nav button:first-child { justify-self:start; }
+.cf-month-nav button:last-child { justify-self:end; }
+.cf-month-nav .cf-month-title {
+  margin:0;text-align:center;font-size:clamp(21px,3.5vw,36px)!important;
+  color:#50254c!important;line-height:1.1;
+}
+.cf-totals-scope { margin:8px 0 3px;font-weight:700;color:#532b4d!important; }
+.cf-month-totals { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0; }
+.cf-month-totals > div { display:grid;gap:4px;padding:9px 12px;background:#f5e3ef;border:1px solid #dec1d4;border-radius:10px; }
+.cf-month-totals span,.cf-payday-estimate span { font-size:13px;font-weight:650; }
+.cf-month-totals strong { color:#492241;font-size:clamp(17px,2.4vw,25px);overflow-wrap:anywhere; }
+.cf-payday-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+.cf-payday-grid > .cf-record { border-color:#bacad3;background:var(--cf-owner-panel,#f7e3ef); }
+.cf-payday-grid .cf-amount { font-size:clamp(25px,4vw,38px); }
+.cf-payday-estimate { display:grid;gap:3px;margin-block:10px;padding:8px 10px;border:1px solid #17324c35;border-radius:9px;background:#ffffff8a; }
+.cf-payday-estimate strong { font-size:22px; }
+.cf-payday-note { font-size:13px;font-weight:650; }
+.cf-savings-total { font-weight:700; }
+.cf-transfer-route,.cf-payment-preview { font-weight:700;overflow-wrap:anywhere; }
+.cf-compact-list .cf-record>.cf-quick-pay { justify-self:start;padding:5px 9px; }
+.cf-compact-list .cf-record:has(.cf-quick-pay) { grid-template-columns:minmax(0,1fr) auto auto auto!important; }
+.cf-payment-saved { animation:cf-payment-glow 650ms ease-out; }
+@keyframes cf-payment-glow { from{box-shadow:0 0 16px #d875c0} to{box-shadow:0 0 0 transparent} }
+@media(prefers-reduced-motion:reduce){.cf-payment-saved{animation:none}}
+@media(max-width:750px){
+ .cf-payday-grid{grid-template-columns:minmax(0,1fr)}
+ .cf-month-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cf-compact-list .cf-record:has(.cf-quick-pay){grid-template-columns:minmax(0,1fr) auto!important}
+ .cf-month-nav button{padding-inline:5px;font-size:12px}
+}
+
+/* Plum planner. Status owns the bill surface, owner colors stay on labels. */
+.cf-toolbar .cf-actions { gap:6px; }
+.cf-owner-switch { display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;background:#ecd6e6;border-radius:10px; }
+.cf-owner-switch button { min-height:36px!important;padding:4px 10px!important; }
+.cf-owner-switch button[aria-pressed="true"] { background:#56244e!important;color:#fff!important; }
+.cf-bill-row {
+  --bill-surface:#fff0f4;
+  --bill-line:#dbc4d4;
+  --bill-ink:#37223b;
+  color:var(--bill-ink);
+  background:var(--bill-surface);
+  border:1px solid var(--bill-line);
+  border-radius:10px;
+  padding:8px 12px;
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 10px;
+}
+.cf-bill-row[data-bill-status="paid"] { --bill-surface:#def4e8;--bill-line:#afd2bc; }
+.cf-bill-row[data-bill-status="pending"] { --bill-surface:#e2effb;--bill-line:#b6cfe6; }
+.cf-bill-row[data-bill-status="overdue"] { --bill-surface:#fbe1e6;--bill-line:#dfb1bd; }
+.cf-bill-row[data-bill-status="due-soon"] { --bill-surface:#fff3cb;--bill-line:#e0cc93; }
+.cf-bill-row[data-bill-status="needs-date"] { --bill-surface:#f3eaf5;--bill-line:#d9c5df; }
+body.glow-redesign main #content .cf-compact-list .cf-archived-row { background:#ecebef!important;border-color:#d2ced8!important; }
+.cf-bill-cells {
+  display:grid;
+  grid-template-columns:90px minmax(110px,1fr) minmax(105px,.75fr) minmax(66px,auto) minmax(90px,.65fr);
+  align-items:center;
+  gap:5px 10px;
+  min-width:0;
+  font-size:13px;
+}
+body.glow-redesign main #content .cf-bill-cells h3 { margin:0!important;font-size:14px!important;overflow-wrap:anywhere;color:var(--bill-ink)!important; }
+.cf-bill-date,.cf-bill-amount { font-variant-numeric:tabular-nums; }
+.cf-bill-amount { text-align:right;font-size:16px;overflow-wrap:anywhere; }
+.cf-bill-indicator { display:grid;justify-items:start;gap:2px; }
+.cf-bill-indicator small { font-size:11px; }
+.cf-account-label {
+  padding:3px 6px;border-radius:6px;background:#ece6ef;color:#3d2b48;overflow-wrap:anywhere;font-weight:650;
+}
+.cf-bill-row .cf-status { background:#ffffffa8;color:#3a263f; }
+.cf-bill-details { grid-column:1/-1;min-width:0;font-size:13px; }
+.cf-bill-details summary { min-height:26px!important;cursor:pointer;color:#623052;font-weight:700; }
+.cf-bill-details .cf-inline-form { margin:6px 0 0; }
+.cf-bill-actions:empty { display:none; }
+.cf-bill-actions button { min-height:36px!important;padding:4px 8px!important; }
+.cf-bill-empty { padding:8px 0;font-weight:650; }
+@media(max-width:1050px) {
+ .cf-bill-row { grid-template-columns:minmax(0,1fr); }
+ .cf-bill-actions { justify-self:start; }
+}
+@media(max-width:750px) {
+ .cf-bill-cells { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+ .cf-bill-cells h3 { grid-column:1/-1;grid-row:1; }
+ .cf-bill-date { grid-column:1;grid-row:2; }
+ .cf-bill-amount { grid-column:2;grid-row:2; }
+ .cf-account-label { grid-column:1;grid-row:3; }
+ .cf-bill-indicator { grid-column:2;grid-row:3;justify-items:end; }
+}
+
+.cf-payday-breakdown { border-top:1px solid #17324c35;margin-top:10px;padding-top:9px; }
+.cf-payday-breakdown h4 { margin:0 0 6px;font-size:15px; }
+.cf-payday-entries { display:grid;gap:6px; }
+.cf-payday-line {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;
+  font-size:13px;padding:5px 0;border-bottom:1px solid #17324c24;
+}
+.cf-payday-line strong { font-variant-numeric:tabular-nums;text-align:right; }
+.cf-payday-line select,.cf-payday-line small { grid-column:1/-1;justify-self:start;max-width:100%; }
+.cf-payday-line small:empty { display:none; }
+
+.cf-record[style*="--cf-account-accent"] {
+ --cf-owner-panel: color-mix(in srgb, var(--cf-account-accent) 22%, white);
+ --cf-pastel: var(--cf-owner-panel);
+}
+.cf-account-label[style*="--cf-account-accent"] {
+ background: color-mix(in srgb, var(--cf-account-accent) 25%, white);
+ color: #23354a;
+}
+.cf-forecast-details { margin-top: 8px; }
+.cf-forecast-details summary { cursor: pointer; font-weight: 650; }
+.cf-inline-form input[type="color"] { width: 100%; min-height: 44px; }
+
+#content .cf-payday-overview { margin-top: 0; }
+#content .cf-payday-focus {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: clamp(14px, 3vw, 24px);
+  color: #301e3b;
+  background: #fff8fc;
+  border: 1px solid #dcc5dc;
+  border-radius: 14px;
+}
+.cf-payday-focus :is(h3,p) { margin: 0; }
+.cf-payday-amount { font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
+.cf-payday-math { display: grid; gap: 4px; padding-block: 8px; }
+.cf-payday-focus .cf-payday-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+#content .cf-payday-edit {
+  padding: 6px 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: #603378;
+  text-decoration: underline;
+}
+#content .cf-payday-edit.cf-shortfall { color: #8f1740; }
+.cf-payday-other { border-top: 1px solid #dcc5dc; padding-block: 8px; }
+.cf-payday-other summary { cursor: pointer; }
+
+.cf-toolbar .cf-owner-switch {
+  display: flex;
+  background: transparent;
+  gap: .5rem;
+  padding: 0;
+}
+.cf-toolbar .cf-owner-switch button { border-radius: 999px; }
+.cf-toolbar .cf-tabs { border-top: 1px solid #80708d44; padding-top: .65rem; }
+.cf-toolbar > details { margin-top: .7rem; }
+.cf-balance-footer {
+  margin-top: .9rem;
+  padding-top: .65rem;
+  border-top: 1px solid #80708d44;
+  font-weight: 650;
+}
+.cf-overview-breakdown > summary { cursor: pointer; }
+
+/* Reserve the right edge for selecting a bill, including on narrow screens. */
+body.glow-redesign main #content .cf-selectable-bill {
+  position: relative;
+  padding-inline-end: 52px !important;
+}
+#content label.cf-delete-check {
+  position: absolute;
+  inset: 4px 4px auto auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+#content .cf-delete-check input[type="checkbox"] {
+  width: 19px !important;
+  height: 19px !important;
+  min-height: 0 !important;
+  margin: 0;
+  cursor: pointer;
+}
+#content .cf-delete-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  justify-self: end;
+  width: fit-content;
+  margin-inline-start: auto;
+  padding: 6px;
+  background: #fff8fc;
+  border: 1px solid #b998ab;
+  border-radius: 10px;
+}
+#content .cf-delete-bar[hidden] { display: none !important; }
+
+#content .cf-undo-bar {
+  position: sticky;
+  top: var(--app-header-height, 0px);
+  z-index: 4;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px;
+  background: #fff8fc;
+  border: 1px solid #b998ab;
+  border-radius: 10px;
+}
+#content .cf-undo-bar select { width: 23rem; max-width: 100%; min-width: 0; }
+#content .cf-undo-bar button { flex: none; }
+@media (max-width: 750px) {
+  #content .cf-undo-bar { top: 64px; }
+}
+
+#content .cf-undo-bar { flex-wrap: wrap; }
+#content .cf-undo-bar > * { min-width: 0; max-width: 100%; }
+#content .cf-undo-bar select { width: min(23rem, 65vw); }
+#content .cf-undo-bar summary { cursor: pointer; padding: .4rem; }
+
+/* Shared controls for the finance views and their inline and modal editors. */
+body :is(#content, dialog.cf-dialog) button.cf-control {
+  --ink: #382a49;
+  --surface: #fffafd;
+  --edge: #ae9bb2;
+  --hover: #f2e7f2;
+  --radius: 9px;
+  --height: 34px;
+  --pad: 5px 12px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--height) !important;
+  height: auto !important;
+  width: fit-content !important;
+  max-width: 100%;
+  min-width: 0;
+  justify-self: start;
+  flex: 0 1 auto !important;
+  padding: var(--pad) !important;
+  margin: 0 !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius) !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-family: inherit;
+  font-size: .875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none !important;
+  text-shadow: none;
+  cursor: pointer;
+}
+body :is(#content, dialog.cf-dialog) button.cf-control.primary {
+  --surface: #56376b; --edge: #56376b; --ink: white; --hover: #452958;
+}
+body :is(#content, dialog.cf-dialog) button.cf-control.cf-destructive {
+  --ink: #92283c; --edge: #cc9ba6; --surface: #fff7f8; --hover: #fbe3e8;
+}
+body #content .cf-actions { gap: 6px 8px; }
+body #content .cf-toolbar .cf-owner-switch {
+  display: inline-flex; max-width: 100%; box-sizing: border-box;
+  padding: 3px; gap: 3px; border-radius: 12px;
+  background: #f6eaf2; border: 1px solid #cdb8c9;
+}
+body #content :is(.cf-owner-switch,.cf-tabs,.cf-bill-views) button.cf-control {
+  --surface: transparent; --edge: transparent;
+}
+body #content .cf-owner-switch button.cf-control[aria-pressed=true] {
+  --surface: #513451; --ink: #fff; --hover: #422940;
+}
+body #content .cf-toolbar .cf-tabs {
+  gap: 2px 5px; border: 0; border-bottom: 1px solid #cdb8c9;
+  margin: 8px 0; padding: 0;
+}
+body #content .cf-tabs button.cf-control {
+  --radius: 6px 6px 0 0; --pad: 7px 10px; --height: 36px;
+  border-bottom: 3px solid transparent !important;
+}
+body #content .cf-tabs button.cf-control[aria-pressed=true] {
+  --surface: #f7edf8; --ink: #512959;
+  border-bottom-color: #764783 !important;
+}
+body #content .cf-bill-views button.cf-control {
+  --radius: 999px; --edge: #beaebe; --surface: #fff9fd; --pad: 4px 12px;
+}
+body #content .cf-bill-views button.cf-control[aria-pressed=true] {
+  --surface: #e8d9ef; --ink: #442850; --edge: #906c9f; --hover: #dfcbe9;
+}
+body #content button.cf-control.cf-payday-edit {
+  --surface: transparent; --edge: transparent; --ink: #59336c; --pad: 3px 1px;
+  text-align: left; text-decoration: underline; text-underline-offset: .16em;
+}
+body #content button.cf-control.cf-payday-edit.cf-shortfall { --ink: #92283c; }
+body #content .cf-bill-calendar button.cf-control {
+  --height: 52px; --pad: 4px 1px;
+  width: 100% !important; flex-direction: column;
+}
+body #content .cf-bill-calendar button.cf-control[data-today=true] { --edge: #694779; outline: 1px solid #694779; }
+body #content .cf-bill-calendar button.cf-control[aria-pressed=true] {
+  --surface: #56376b; --ink: white; --edge: #56376b; --hover: #452958;
+}
+body #content .cf-undo-bar {
+  gap: 6px 12px; padding: 8px 10px; background: #fffafd; color: #382a49;
+}
+body #content .cf-undo-bar .cf-actions { margin: 0; }
+body #content .cf-undo-bar summary { color: #53325f !important; font-weight: 600; }
+body #content :is(.cf-undo-bar,.cf-card,.cf-dialog) select,
+body dialog.cf-dialog select {
+  box-sizing: border-box; min-height: 34px; max-width: 100%;
+  border: 1px solid #ae9bb2; border-radius: 8px; padding: 4px 8px;
+  color: #382a49; background-color: #fffafd; font-family: inherit;
+}
+@media (hover: hover) {
+  body :is(#content, dialog.cf-dialog) button.cf-control:hover:enabled { background: var(--hover) !important; }
+}
+body :is(#content, dialog.cf-dialog) button.cf-control:disabled {
+  color: #635967 !important; background: #eee9ef !important; border-color: #d1c8d3 !important;
+  opacity: 1 !important; cursor: default;
+}
+body :is(#content, dialog.cf-dialog) button.cf-control:focus-visible,
+body #content :is(.cf-card,.cf-undo-bar,.cf-dialog) :is(summary,select):focus-visible {
+  outline: 3px solid #345f96 !important; outline-offset: 2px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  body :is(#content, dialog.cf-dialog) button.cf-control { min-height: max(44px, var(--height)) !important; }
+  body #content .cf-undo-bar select { width: min(23rem,100%); }
+  body #content .cf-undo-bar .cf-actions { max-width: 100%; }
+}
+body #content :is(.cf-card, .cf-toolbar > details) > button.cf-control + button.cf-control {
+  margin-inline-start: 6px !important;
+}
+body #content .cf-undo-bar > .cf-actions select { flex: 1 1 12rem; }
+
+#content .cf-balance-list, #content .cf-savings-grid {
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 6px;
+}
+#content .cf-savings-disclosure {
+  align-self: start; min-width: 0; padding: 0 12px;
+  background: #fffafd; color: #382a49; border: 1px solid #d4c3d4; border-radius: 9px;
+}
+#content .cf-savings-disclosure > summary {
+  padding: 9px 0; cursor: pointer; color: #402c49; font-weight: 650;
+}
+#content .cf-savings-disclosure[open] { padding-bottom: 10px; }
+#content .cf-savings-disclosure .cf-savings-disclosure { margin: 8px 0; background: #f8eff6; }
+
+/* Compact bill register: details are opened by the bill name. */
+body main #content .cf-bill-row {display:block!important;padding:5px 10px!important;border-radius:7px!important;min-width:0;overflow-x:auto;}
+body main #content .cf-bill-row .cf-bill-cells {display:grid!important;grid-template-columns:90px minmax(125px,1.4fr) minmax(110px,1fr) 86px minmax(100px,.8fr) 32px!important;gap:8px!important;align-items:center!important;min-width:585px;}
+body main #content .cf-bill-row .cf-bill-cells>* {grid-column:auto!important;grid-row:auto!important;min-width:0;}
+body main #content .cf-bill-row .cf-bill-name {background:transparent!important;box-shadow:none!important;border:0!important;padding:4px 0!important;min-height:30px!important;color:var(--bill-ink)!important;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.cf-bill-name:hover{text-decoration:underline;}
+.cf-bill-name::before{content:'› ';}
+.cf-bill-name[aria-expanded=true]::before{content:'⌄ ';}
+.cf-bill-row .cf-account-label,.cf-bill-row .cf-bill-date,.cf-bill-row .cf-bill-indicator{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cf-bill-row .cf-bill-amount{white-space:nowrap;font-size:14px;}
+.cf-clearance{display:flex;justify-content:center;align-items:center;}
+.cf-clearance input,.cf-undo-clearance input{width:18px!important;height:18px!important;min-height:0!important;accent-color:#56876b;}
+.cf-clearance input:disabled{opacity:1!important;}
+.cf-bill-details:not([open]){display:none!important;}
+.cf-bill-details>summary{display:none!important;}
+.cf-bill-details[open]{padding:10px 0;border-top:1px solid var(--bill-line);margin-top:5px;}
+.cf-undo-clearance{display:flex;align-items:center;gap:8px;margin:8px 0;}
+
+/* Finance layout refresh */
+body #content .cf-change-history {margin-top:1rem;border-top:1px solid #80708d44;padding-top:1rem;}
+body #content .cf-change-history .cf-record-grid {display:flex;flex-direction:column;gap:0;}
+body #content .cf-change-history .cf-record {border:0;border-bottom:1px solid #80708d44;border-radius:0;box-shadow:none;padding:1rem 0;}
+body #content .cf-checking-disclosure > summary {font-weight:700;}
+body #content .cf-bills-toolbar {align-items:center;}
+body #content .cf-bills-toolbar > :is(button,details),body #content .cf-bills-toolbar > details > summary {margin-top:0!important;margin-bottom:0!important;min-height:44px;box-sizing:border-box;}
+body #content .cf-bills-toolbar > button,body #content .cf-bills-toolbar > details > summary {display:inline-flex;align-items:center;justify-content:center;}
+body #content [data-money-action][aria-pressed="true"] {background:var(--primary,#4b287e)!important;color:white!important;}
