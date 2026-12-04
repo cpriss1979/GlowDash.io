@@ -433,7 +433,7 @@ function occurrenceForm(o,host){
  const rule=bill?m.bills.find(item=>item.id===o.ruleId&&!item.deleted&&!item.archived&&item.frequency!=='once'&&(!item.stop||(o.scheduled||o.due||o.date)<item.stop)):null;
  const fields=[
  field('Name',input('name','text',o.name)),field('Amount ($)',number('amount',o.amount/100,.01)),field('Account',acct(o.account,bill)),...(bill?[field('Due date',input('due','date',o.due,false)),hiddenFinanceField('certainty',o.certainty||'unknown')]:[]),
- (bill?hiddenFinanceField('preferred',o.preferred||o.date):field('Deposit date',input('preferred','date',o.preferred||o.date,true))),field(bill?'Recorded / cleared date':'Posting date',input('posted','date',o.posted||'',false)),...(bill?[field('Actual payment date',input('paymentDate','date',o.paymentDate||o.posted||'',false))]:[]),...(bill?[financeChecks(inlineCheck('Amount is an estimate','estimatedAmount',o.estimatedAmount),inlineCheck('Paid / sent','paid',o.paid||o.status==='pending'||o.status==='cleared'),inlineCheck('Cleared at the bank','cleared',o.cleared||o.status==='cleared'))]:[field('Deposit status',select('status',[['planned','Planned'],['pending','Pending'],['cleared','Cleared']],o.status))]),
+ (bill?hiddenFinanceField('preferred',o.preferred||o.date):field('Deposit date',input('preferred','date',o.preferred||o.date,true))),field(bill?'Recorded / cleared date':'Posting date',input('posted','date',o.posted||'',false)),...(bill?[field('Actual payment date',input('paymentDate','date',o.paymentDate||o.posted||'',false))]:[]),...(bill?[financeChecks(inlineCheck('Amount is an estimate','estimatedAmount',o.estimatedAmount),inlineCheck('Paid / sent','paid',o.paid||o.status==='pending'||o.status==='cleared'),inlineCheck('Cleared at the bank','cleared',o.cleared||o.status==='cleared'))]:[field('Deposit status',select('status',[['planned','Planned'],['pending','Pending'],['cleared','Received / cleared']],o.status))]),
  ...(!bill?[separateDepositField(),field('Already included in starting balance (historical deposit)',check('includedOpening',o.status==='cleared'&&o.date<=(m.accounts.find(a=>a.id===o.account)?.asOf||'')&&o.afterBalances?.[o.account]!==C.balanceKey(m.accounts.find(a=>a.id===o.account))))]:[]),field('Notes',note('notes',o.notes||'')),
  ...(rule?[field('Apply date, amount, or account change to',select('scope',[['one','This bill only'],['future','This and future bills']],'one'))]:[])];
  const editor=form(bill?'Edit bill':'Edit deposit',fields,f=>{
@@ -454,6 +454,8 @@ function occurrenceForm(o,host){
   delete next.linkedTransactionId;
  }
  if(!bill){
+  // An edited deposit date replaces any old expected-date override.
+  next.expectedDate=preferred;
   next.cleared=status==='cleared';
   if(status==='cleared'){
    const account=m.accounts.find(a=>a.id===next.account);
@@ -470,6 +472,20 @@ function occurrenceForm(o,host){
  }else m.overrides[o.id]=next;
  if(bill&&status==='planned'&&o.linkedTransactionId){const linked=m.ledger?.find(x=>x.id===o.linkedTransactionId&&x.linkedBillId===o.id);if(linked){linked.deleted=false;delete linked.linkedBillId;}}
  },host);
+ // A received deposit takes effect on its deposit date, including past months.
+ if(!bill){
+  const f=editor.elements;
+  const fillPosting=()=>{if(f.status.value!=='planned'&&!f.posted.value){const date=f.preferred.value||today();f.posted.value=date>today()?today():date;
+    const row=f.posted.nextElementSibling;
+    if(row?.classList.contains('us-date-row')){
+     const text=row.querySelector('input[type=text]'),picker=row.querySelector('input[type=date]');
+     if(text){text.value=dateLabel(f.posted.value);text.setCustomValidity('');}
+     if(picker)picker.value=f.posted.value;
+    }
+   }};
+  f.status.addEventListener('change',fillPosting);
+  f.posted.max=today();
+ }
  // Paid and cleared states should never require typing the same date twice.
  if(bill){const f=editor.elements;const fillDates=()=>{if(f.cleared.checked)f.paid.checked=true;if(f.paid.checked||f.cleared.checked){if(!f.paymentDate.value)f.paymentDate.value=f.posted.value||today();if(!f.posted.value)f.posted.value=f.paymentDate.value;}};f.paid.addEventListener('change',()=>{if(!f.paid.checked)f.cleared.checked=false;fillDates()});f.cleared.addEventListener('change',fillDates);f.paymentDate.addEventListener('change',()=>{if(f.paymentDate.value&&(f.paid.checked||f.cleared.checked)&&(!f.posted.value||f.posted.value<f.paymentDate.value))f.posted.value=f.paymentDate.value;});}
 }
@@ -2057,13 +2073,15 @@ function workbook(root,report){
  for(const x of incomes){
   const tr=e('tr'),title=e('td');const edit=()=>workbookPopup(x.name,()=>editEvent(x));title.append(b(x.name,edit,'wb-text'));
   const status=x.status==='cleared'?'Received':x.status==='pending'?'Pending':'Expected';
-  tr.append(e('td',dateLabel(C.cashDate(x))),title,e('td',dollars(x.amount),'wb-amount'),e('td',status));
+  tr.append(e('td',dateLabel(C.cashDate(x))),title,e('td',dollars(x.amount),'wb-amount'),e('td'));
+  const statusButton=b(status,edit,'wb-text');statusButton.setAttribute('aria-label','Change deposit status for '+x.name);tr.lastChild.append(statusButton);
   const actions=e('td'),actionGroup=e('div',undefined,'wb-bill-row-actions wb-income-row-actions');
   if(depositDue(x,today())){const receive=b('Record',()=>workbookPopup('Record received deposit',()=>confirmDeposit(x)),'wb-text');receive.setAttribute('aria-label','Record '+x.name);actionGroup.append(receive);}else actionGroup.append(e('span',undefined,'wb-action-spacer'));
   const editButton=minimalBillAction(b('Edit',edit),'Edit');editButton.setAttribute('aria-label','Edit '+x.name);actionGroup.append(editButton);
-  const remove=deleteDepositButton(x);minimalBillAction(remove,'Delete');actionGroup.append(remove);actions.append(actionGroup);tr.append(actions);ib.append(tr);
+  const remove=deleteDepositButton(x);remove.className='wb-text wb-income-delete';actionGroup.append(remove);actions.append(actionGroup);tr.append(actions);ib.append(tr);
  }
  incomeTable.append(ib);if(incomes.length){const incomeScroll=e('div',undefined,'wb-scroll');incomeScroll.append(incomeTable);inc.append(incomeScroll)}else inc.append(e('p','No income entries for this month. Check Recently removed if an expected deposit was deleted.'));
+ inc.append(e('p','Received income is available on its posting date. Open a status to mark a deposit received or cleared.','wb-income-help'));
  inc.append(row(b('Record received deposit',()=>workbookPopup('Record received deposit',()=>depositForms()))));right.append(inc);
  const goals=e('section',undefined,'wb-panel wb-goals');goals.append(e('h2'));goals.firstChild.append(financeLink('Savings',()=>navigateFinance('Savings')));
  for(const a of monthReport.savings.filter(a=>matchesOwner(a.id))){const pending=(a.future||[]).filter(x=>x.status==='pending'&&x.delta<0).reduce((sum,x)=>sum+x.delta,0);const base=pastMonth||currentMonth?a.current:a.projected;goals.append(row(e('span',a.name),e('strong',dollars(base===null?null:Math.max(0,base+(currentMonth?pending:0)-reservedFor(a.id))))))}

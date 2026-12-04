@@ -516,3 +516,9 @@ html body #content#content .wb-income-register .wb-income-row-actions{grid-templ
 html body #content#content .wb-income-register .wb-income-row-actions button{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;display:inline-flex!important;gap:2px!important;justify-content:center!important;}
 html body #content#content .wb-income-register .wb-income-row-actions svg{width:12px!important;height:12px!important;flex:none!important;}
 html body #content#content .finance-recovery-table :is(td,th):is(:nth-child(2),:nth-child(5),:nth-child(6)){white-space:nowrap!important;}
+
+/* Keep every income action visible at narrow workbook widths. */
+html body #content#content .wb-income-register .wb-income-row-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;white-space:normal!important}
+html body #content#content .wb-income-register .wb-income-row-actions button{flex:0 0 auto!important;width:auto!important;min-width:36px!important;min-height:28px!important}
+html body #content#content .wb-income-register .wb-income-delete{display:inline-flex!important;visibility:visible!important}
+html body #content#content .wb-income-help{font-size:12px!important;line-height:1.5!important}
