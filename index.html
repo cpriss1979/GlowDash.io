@@ -4345,7 +4345,7 @@ const renderBeforeJournalMagic=render;render=function(){renderBeforeJournalMagic
  document.getElementById('fbLocalOnly').onclick=()=>{window.DashboardSyncBridge.setScope('');window.DashboardSyncBridge.apply(window.DashboardSyncBridge.readGuest());document.body.classList.remove('fb-account-locked');gate.hidden=true;document.getElementById('fbSyncStatus').textContent='Local-only mode · Google connection has not started'};
  document.getElementById('fbExportLocal').onclick=()=>window.DashboardSyncBridge.exportGuestBackup();
 })();
-</script><script src="sync-core.js?v=glowdash-fresh-20261204"></script><script src="./widgets/connection.js?v=glowdash-fresh-20261204"></script><script src="firebase-sync.js?v=login-recovery-20261204"></script><script>
+</script><script src="sync-core.js?v=glowdash-fresh-20261204"></script><script src="./widgets/connection.js?v=glowdash-fresh-20261204"></script><script src="firebase-sync.js?v=database-connection-20261204"></script><script>
 function showOriginalDeviceBackupPanel(data){
  document.getElementById('originalDeviceBackupPanel')?.remove();
  const text=JSON.stringify(data,null,2),filename='dashboard-local-backup-'+localDate(new Date())+'.json';

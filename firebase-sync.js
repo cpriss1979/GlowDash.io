@@ -10,20 +10,48 @@
  function switchUI(signedIn){emailPanel.hidden=signedIn;emailPanel.style.display=signedIn?'none':'';el('fbGateSignIn').hidden=signedIn;el('fbLocalOnly').hidden=signedIn;el('fbAccountAccess').hidden=!signedIn;el('fbSignIn').hidden=signedIn;el('fbSignOut').hidden=!signedIn;el('fbRetry').hidden=!signedIn;el('fbIdentity').textContent=signedIn?('Signed in: '+(user.email||user.displayName||'Google account')):'Local-only mode'}
  function accountMeta(){return bridge.readMeta()||{}}
  function remember(){if(user)bridge.writeMeta({revision,pending:dirty})}
+ // Use short HTTP polling for Firestore: streaming requests can stall behind browser/network filters.
  // A stalled server read must never leave the sign-in screen waiting forever.
- function readAccount(accountRef){
+ async function readAccount(accountRef){
+  const account=auth.currentUser;
   let timeout;
-  return Promise.race([
+  try{return await Promise.race([
    firebase.getDocFromServer(accountRef),
    new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Object.assign(new Error('Account loading timed out'),{code:'dashboard/load-timeout'})),15000)})
-  ]).finally(()=>clearTimeout(timeout));
+  ])}catch(error){
+   if(!['dashboard/load-timeout','unavailable','firestore/unavailable'].includes(error.code))throw error;
+   return await readAccountHTTP(accountRef,account);
+  }finally{clearTimeout(timeout)}
+ }
+ // Same Firebase ID token and security rules; no admin credentials or writes.
+ async function readAccountHTTP(accountRef,account){
+  if(!account||auth.currentUser?.uid!==account.uid||accountRef.path!=='users/'+account.uid+'/dashboard/state')throw Error('Account changed. Please retry.');
+  const controller=new AbortController();let timeout;
+  const request=(async()=>{
+   const token=await account.getIdToken();
+   if(controller.signal.aborted||auth.currentUser?.uid!==account.uid)throw Error('Account changed. Please retry.');
+   const database='projects/'+config.projectId+'/databases/(default)',name=database+'/documents/'+accountRef.path;
+   const response=await fetch('https://firestore.googleapis.com/v1/'+database+'/documents:batchGet',{
+    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({documents:[name]}),signal:controller.signal,cache:'no-store'
+   });
+   const result=await response.json();
+   if(!response.ok){const problem=result.error||{};throw Object.assign(new Error(problem.message||'Database request failed.'),{code:'dashboard/database-response',httpStatus:response.status})}
+   if(!Array.isArray(result))throw Error('Unexpected database response. Your saved data was not replaced.');
+   const found=result.find(row=>row.found?.name===name)?.found;
+   if(found){const fields=found.fields||{},record={revision:Number(fields.revision?.integerValue),json:fields.json?.stringValue};core.decode(record);return {exists:()=>true,data:()=>record}}
+   if(result.some(row=>row.missing===name))return {exists:()=>false};
+   throw Error('The database did not confirm this dashboard. Your saved data was not replaced.');
+  })();
+  try{return await Promise.race([request,new Promise((_,reject)=>{timeout=setTimeout(()=>{controller.abort();reject(Object.assign(new Error('Database connection timed out. Please retry.'),{code:'dashboard/http-timeout'}))},15000)})])}
+  finally{clearTimeout(timeout);controller.abort()}
  }
  function editing(){return Boolean(document.querySelector('dialog[open]'))||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||bridge.gameActive()}
  function queue(){clearTimeout(timer);if(user&&ready&&!conflict)timer=setTimeout(push,Math.max(1200,retryAt-Date.now()))}
  bridge.onChange=()=>{if(!user||!ready)return;dirty=true;seq++;remember();status('Changes saved on this device · syncing…');queue()};
  function notifyWidgets(action,...args){try{Promise.resolve(widgets?.[action]?.(...args)).catch(()=>{})}catch{}}
  function applyCloud(record){const decoded=core.decode(record);bridge.apply(decoded.bundle);notifyWidgets('publish',user.uid,decoded.bundle.state);revision=decoded.revision;dirty=false;conflict=false;deferred=null;remember()}
- function errorText(error){const code=String(error?.code||'');if(code==='dashboard/load-timeout')return 'The database did not respond within 15 seconds. Check your connection and retry.';if(code==='not-found'||code==='firestore/not-found')return 'The Cloud Firestore database was not found. Check that the default database exists in the GlowDash Firebase project.';if(error?.name==='QuotaExceededError')return 'This browser’s storage is full. Export a backup before freeing storage and retrying.';if(code.includes('permission-denied'))return 'Database permission denied. Check the published /users/{userId}/ rules.';if(code.includes('unauthorized-domain'))return 'Add this website’s domain to Firebase Authentication → Authorized domains.';if(code.includes('operation-not-allowed'))return 'Enable the selected provider (Google or Email/Password) in Firebase Authentication → Sign-in method.';if(code.includes('popup-blocked'))return 'The sign-in window was blocked. Open this dashboard in Chrome or Safari and try again.';if(code.includes('popup-closed'))return 'Sign-in window closed. You can try again.';if(code.includes('network')||code.includes('unavailable'))return 'Connection unavailable. Your changes remain saved on this device.';if(/invalid-credential|wrong-password|user-not-found/.test(code))return 'Email or password was not accepted. Try Google sign-in if that is how you registered, or reset your password.';if(code.includes('email-already-in-use'))return 'This email already has an account. Sign in or use Forgot password. Google users can sign in with Google and add a password from Account access.';if(code.includes('invalid-email'))return 'Enter a valid email address.';if(code.includes('weak-password')||code.includes('password-does-not-meet-requirements'))return 'Choose a stronger password that meets the project password policy.';if(code.includes('too-many-requests'))return 'Too many attempts. Please wait before trying again.';if(code.includes('requires-recent-login'))return 'Sign out and sign in again, then retry this change.';return 'Unable to complete the request'+(code?' ('+code+')':'')+'. '+(code?'Please try again.':String(error?.message||'Please try again.'))}
+ function errorText(error){const code=String(error?.code||'');if(code==='dashboard/database-response')return 'Firebase database error ('+error.httpStatus+'): '+error.message;if(code==='dashboard/http-timeout')return 'Neither database connection responded. Check that Cloud Firestore is enabled in your GlowDash Firebase project, then retry.';if(code==='dashboard/load-timeout')return 'The database did not respond within 15 seconds. Check your connection and retry.';if(code==='not-found'||code==='firestore/not-found')return 'The Cloud Firestore database was not found. Check that the default database exists in the GlowDash Firebase project.';if(error?.name==='QuotaExceededError')return 'This browser’s storage is full. Export a backup before freeing storage and retrying.';if(code.includes('permission-denied'))return 'Database permission denied. Check the published /users/{userId}/ rules.';if(code.includes('unauthorized-domain'))return 'Add this website’s domain to Firebase Authentication → Authorized domains.';if(code.includes('operation-not-allowed'))return 'Enable the selected provider (Google or Email/Password) in Firebase Authentication → Sign-in method.';if(code.includes('popup-blocked'))return 'The sign-in window was blocked. Open this dashboard in Chrome or Safari and try again.';if(code.includes('popup-closed'))return 'Sign-in window closed. You can try again.';if(code.includes('network')||code.includes('unavailable'))return 'Connection unavailable. Your changes remain saved on this device.';if(/invalid-credential|wrong-password|user-not-found/.test(code))return 'Email or password was not accepted. Try Google sign-in if that is how you registered, or reset your password.';if(code.includes('email-already-in-use'))return 'This email already has an account. Sign in or use Forgot password. Google users can sign in with Google and add a password from Account access.';if(code.includes('invalid-email'))return 'Enter a valid email address.';if(code.includes('weak-password')||code.includes('password-does-not-meet-requirements'))return 'Choose a stronger password that meets the project password policy.';if(code.includes('too-many-requests'))return 'Too many attempts. Please wait before trying again.';if(code.includes('requires-recent-login'))return 'Sign out and sign in again, then retry this change.';return 'Unable to complete the request'+(code?' ('+code+')':'')+'. '+(code?'Please try again.':String(error?.message||'Please try again.'))}
  async function push(){
   if(!user||!ref||!ready||busy||conflict||!dirty||Date.now()<retryAt)return;
   const ownEpoch=epoch,ownRef=ref,ownSeq=seq,expected=revision;
@@ -135,7 +163,7 @@
  setInterval(()=>{if(user&&ready){if(dirty&&!busy&&!conflict)push();else if(deferred&&!dirty&&!conflict&&!busy&&!editing()){if(deferred.revision>revision){try{applyCloud(deferred);status('Updated from your other device')}catch(e){status(errorText(e))}}else deferred=null}}},15000);
  try{
   const version='13.0.0',base='https://www.gstatic.com/firebasejs/'+version+'/';
-  const [app,authSDK,storeSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);firebase={...app,...authSDK,...storeSDK};const instance=firebase.initializeApp(config);auth=firebase.getAuth(instance);db=firebase.getFirestore(instance);if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));window.DashboardSharing?.connect(firebase,db,auth);widgets=window.DashboardWidgetConnection?.attach({firebase,db,auth,projectId:config.projectId});await firebase.setPersistence(auth,firebase.browserLocalPersistence);el('fbSignIn').disabled=false;el('fbGateSignIn').disabled=false;firebase.onAuthStateChanged(auth,current=>loadAccount(current));
+  const [app,authSDK,storeSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);firebase={...app,...authSDK,...storeSDK};const instance=firebase.initializeApp(config);auth=firebase.getAuth(instance);db=firebase.initializeFirestore(instance,{experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false});if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));window.DashboardSharing?.connect(firebase,db,auth);widgets=window.DashboardWidgetConnection?.attach({firebase,db,auth,projectId:config.projectId});await firebase.setPersistence(auth,firebase.browserLocalPersistence);el('fbSignIn').disabled=false;el('fbGateSignIn').disabled=false;firebase.onAuthStateChanged(auth,current=>loadAccount(current));
  }catch(error){gateMessage('Sign-in could not start: '+errorText(error)+' You can still use local-only storage.');status('Google connection unavailable · local-only option remains available')}
 })();
 
