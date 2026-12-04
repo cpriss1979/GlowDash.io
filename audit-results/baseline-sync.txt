@@ -1,0 +1,29 @@
+✔ sync serialization preserves finance IDs, tombstones and cents; stale revisions reject (1.656824ms)
+✖ deferred cloud snapshot cannot overwrite dirty conflicted local finance (11.956479ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.931066
+
+✖ failing tests:
+
+test at tests/finance-sync.test.mjs:9:1
+✖ deferred cloud snapshot cannot overwrite dirty conflicted local finance (11.956479ms)
+  AssertionError [ERR_ASSERTION]: conflict must retain local data
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///workspace/finance-audit/my_dashboard.io-main/tests/finance-sync.test.mjs:23:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

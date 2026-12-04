@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs/promises';
+import '../sync-core.js';
+const core=globalThis.DashboardSyncCore;
+const bundle=()=>({state:{...core.blank(),cashFlow:{accounts:[{id:'checking',name:'Test Checking',opening:10000}],ledger:[]}},extras:{}});
+test('sync serialization preserves finance IDs, tombstones and cents; stale revisions reject',()=>{const b=bundle();b.state.cashFlow.accounts.push({id:'deleted',deleted:true});const record=core.nextRecord(null,0,core.encode(b),'test');assert.deepEqual(core.decode(record).bundle,b);assert.throws(()=>core.nextRecord(record,0,core.encode(b),'other'),/SYNC_CONFLICT/);});
+test('deferred cloud snapshot cannot overwrite dirty conflicted local finance',async()=>{
+ const elements=new Map();const node=()=>({textContent:'',hidden:false,disabled:false,classList:{toggle(){}},append(){},before(){},after(){},remove(){},addEventListener(){},querySelector(){return node()},value:'',providerData:[]});
+ const el=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id)};
+ let authCallback,watchCallback,rejectTransaction;const timers=[],intervals=[],applied=[];
+ const data=bundle();
+ const sdk={initializeApp(){return {}},getAuth(){return {}},getFirestore(){return {}},setPersistence:async()=>{},browserLocalPersistence:{},onAuthStateChanged(a,fn){authCallback=fn},doc(){return {}},getDocFromServer:async()=>({exists:()=>false}),onSnapshot(ref,opts,fn){watchCallback=fn;return ()=>{}},runTransaction:()=>new Promise((resolve,reject)=>{rejectTransaction=reject}),serverTimestamp(){return null}};
+ const bridge={setScope(){},apply(b){applied.push(b)},readCached:bundle,readMeta:()=>({}),writeMeta(){},snapshot:()=>data,gameActive:()=>false};
+ const sandbox={console,crypto:globalThis.crypto,TextEncoder,Date,URL,Promise,firebaseSDK:sdk,document:{getElementById:el,createElement:node,body:node(),querySelector:s=>s==='main'||s==='aside'?node():null,activeElement:null,readyState:'complete'},location:{protocol:'http:'},navigator:{onLine:true},setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout(){},setInterval:fn=>intervals.push(fn),addEventListener(){},confirm:()=>true};
+ sandbox.window=sandbox;sandbox.DashboardSyncCore=core;sandbox.DashboardSyncBridge=bridge;
+ const source=(await fs.readFile(process.env.FINANCE_SYNC_SOURCE||new URL('../firebase-sync.js',import.meta.url),'utf8')).replaceAll(/import\(base\+'firebase-(?:app|auth|firestore)\.js'\)/g,'Promise.resolve(firebaseSDK)');
+ await vm.runInNewContext(source,sandbox);await authCallback({uid:'fictional',email:'test@example.invalid'});const initial=applied.length;
+ bridge.onChange();const pending=timers.at(-1)();await Promise.resolve();
+ const remote={...core.nextRecord(null,0,core.encode(bundle()),'other'),revision:2};watchCallback({exists:()=>true,metadata:{},data:()=>remote});
+ bridge.onChange();rejectTransaction(Error('SYNC_CONFLICT'));await pending;
+ intervals[0]();assert.equal(applied.length,initial,'conflict must retain local data');assert.match(el('fbSyncStatus').textContent,/Another device/);
+});

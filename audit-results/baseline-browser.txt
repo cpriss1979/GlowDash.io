@@ -1,0 +1,78 @@
+✖ historical balances include backdated records saved today (1877.086868ms)
+✖ selector label preserves exact saved account name when name differs from type (1123.52702ms)
+✖ failed persistence cannot report success or mutate saved finance model (1361.386814ms)
+✖ duplicate standalone and recurring income is blocked unless explicitly separate (31505.700963ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36289.342339
+
+✖ failing tests:
+
+test at tests/finance-browser.test.mjs:28:1
+✖ historical balances include backdated records saved today (1877.086868ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10000 !== 12000
+  
+      at TestContext.<anonymous> (file:///workspace/finance-audit/my_dashboard.io-main/tests/finance-browser.test.mjs:28:299)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10000,
+    expected: 12000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-browser.test.mjs:29:1
+✖ selector label preserves exact saved account name when name differs from type (1123.52702ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Test Checking'
+  - 'Test Savings · Checking'
+          ^
+  
+      at TestContext.<anonymous> (file:///workspace/finance-audit/my_dashboard.io-main/tests/finance-browser.test.mjs:29:141)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:541:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Test Checking',
+    expected: 'Test Savings · Checking',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/finance-browser.test.mjs:30:1
+✖ failed persistence cannot report success or mutate saved finance model (1361.386814ms)
+  AssertionError [ERR_ASSERTION]: form must remain open
+      at TestContext.<anonymous> (file:///workspace/finance-audit/my_dashboard.io-main/tests/finance-browser.test.mjs:30:580)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/finance-browser.test.mjs:31:1
+✖ duplicate standalone and recurring income is blocked unless explicitly separate (31505.700963ms)
+  locator.textContent: Timeout 30000ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.cf-error')[22m
+  
+      at TestContext.<anonymous> (/workspace/finance-audit/my_dashboard.io-main/tests/finance-browser.test.mjs:33:229) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for locator('.cf-error')" ]
+  }

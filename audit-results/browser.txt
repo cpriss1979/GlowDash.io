@@ -1,0 +1,30 @@
+
+> site-creator-vinext-starter@0.1.0 test:finance:browser
+> node --test tests/finance-browser.test.mjs
+
+✔ real forms: purchase, transfer, income, bill states, deletion, undo, reconciliation, refresh and selectors (4570.396806ms)
+✔ historical balances include backdated records saved today (1253.295207ms)
+✔ selector label preserves exact saved account name when name differs from type (1176.868334ms)
+✔ failed persistence cannot report success or mutate saved finance model (1283.310242ms)
+✔ duplicate standalone and recurring income is blocked unless explicitly separate (1850.41166ms)
+✔ saved bank deposit can satisfy scheduled income without increasing cash twice (1469.946152ms)
+✔ account creation preserves exact names, types and unique IDs (1662.467746ms)
+✔ failed edit can be retried without stale references or double entries (1281.985893ms)
+✔ Recently removed restores deleted purchases and both sides of transfers (1929.250755ms)
+✔ pending transfers reserve once and clearing transfers conserves total funds (1482.573723ms)
+✔ overdue bills and savings funds reserve once without expected income funding available cash (1089.404953ms)
+✔ late entry, edit, delete and restore recalculate the previous month and carry forward (1790.765307ms)
+✔ alternate deposit page uses the same duplicate guard (1532.453364ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22884.367955
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
