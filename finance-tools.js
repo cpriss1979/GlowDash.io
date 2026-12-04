@@ -22,7 +22,7 @@ function billPayment(model,core,bill,{date,paymentDate=date,status,ledgerId}){
  if(!account)throw Error('Choose an active paying account before recording payment.');
  const matching=ledgerId?(model.ledger||[]).find(row=>row.id===ledgerId&&!row.deleted&&!row.afterDepositId&&row.direction==='out'&&row.status!=='pending'&&row.account===bill.account&&row.amount===bill.amount&&row.date===date):null;
  if(ledgerId&&(!matching||status!=='cleared'))throw Error('Choose a cleared transaction with the same account, amount and date.');
- const afterBalances=matching?matching.afterBalances:{[account.id]:core.balanceKey(account)};
+ const afterBalances=matching?matching.afterBalances:bill.date===date?bill.afterBalances||{}:{};
  model.overrides[bill.id]={...bill,paid:true,cleared:status==='cleared',status,posted:date,paymentDate,date,
   preferred:bill.preferred||bill.date,afterBalances,...(matching?{linkedTransactionId:matching.id}:{})};
  if(matching){matching.deleted=true;matching.linkedBillId=bill.id}
@@ -175,7 +175,9 @@ function recoveryParts(model,entry,action){
   return [{id:entry.id+'|'+id,entryId:entry.id,changes:[op],part:id,atomic:false,available:true}];
  });
 }
-function restoreParts(model,core,parts){
+function restoreParts(model,core,parts,{allowSimilar=false}={}){
+ const conflicts=restorationConflicts(model,core,parts);
+ if(conflicts.length&&!allowSimilar)throw Error("Similar active transactions exist: "+conflicts.join(", ")+". Confirm they are separate bank transactions before restoring.");
  const trial=copy(model);
  for(const part of parts){
   if(!part.available||!part.changes.every(op=>recoveryMatches(trial,op)))throw Error('A record changed later. Refresh the list before restoring.');
@@ -187,7 +189,7 @@ function restoreParts(model,core,parts){
    if((x.kind==='income'||x.direction==='in')&&(!x.status||x.status==='cleared')&&!x.reconciliationId){
     const date=x.posted||x.date;
     const duplicate=core.events(trial,date,{byExpected:true}).find(r=>r.id!==x.id&&r.status==='cleared'&&['income','money-in'].includes(r.kind)&&r.account===x.account&&r.amount===x.amount&&(r.posted||r.date)===date);
-    if(duplicate)throw Error('A received deposit with the same account, amount and bank date already exists. Check it before restoring '+(x.name||'this deposit')+'.');
+    if(duplicate&&!allowSimilar)throw Error('A received deposit with the same account, amount and bank date already exists. Check it before restoring '+(x.name||'this deposit')+'.');
    }
    const date=x.posted||x.date;
    if(date&&(x.status==='cleared'||x.status==='completed'||(op.key==='ledger'&&!x.afterDepositId&&x.status!=='pending'))&&(trial.reconciliations||[]).some(r=>!r.deleted&&r.applied&&ids.includes(r.account)&&r.date>=date))throw Error('This transaction precedes a recorded reconciliation. Review that adjustment before restoring it.');
@@ -196,5 +198,57 @@ function restoreParts(model,core,parts){
  }
  return trial;
 }
-const api={financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
+// Historical reports use today's corrected register. Only an opening snapshot
+// newer than the requested cutoff may be replaced by an earlier saved baseline.
+function balanceModelOn(model,cutoff){
+ const result=copy(model);
+ for(const account of result.accounts){
+  if(account.deleted||account.asOf<=cutoff)continue;
+  let baseline=account;
+  for(const entry of [...(model.audit||[])].reverse()){
+   if(entry.undone)continue;
+   for(const op of [...(entry.changes||[])].reverse()){
+    if(op.key!=='accounts'||op.id!==account.id||!op.before||op.before.deleted)continue;
+    if(op.after?.asOf===baseline.asOf&&op.after?.opening===baseline.opening){baseline=op.before;if(baseline.asOf<=cutoff)break;}
+   }
+   if(baseline.asOf<=cutoff)break;
+  }
+  if(baseline!==account)for(const key of ['opening','asOf','balanceVersion']){
+   if(key in baseline)account[key]=baseline[key];else delete account[key];
+  }
+ }
+ return result;
+}
+// Roll back failed form changes in place so open editors keep valid references.
+function restoreModel(target,saved){
+ for(const key of Object.keys(target))if(!(key in saved))delete target[key];
+ for(const [key,value] of Object.entries(saved)){
+  if(Array.isArray(value)){
+   const old=Array.isArray(target[key])?target[key]:[];
+   target[key]=value.map(item=>{const match=item&&typeof item==='object'&&item.id?old.find(x=>x.id===item.id):null;if(match){restoreModel(match,item);return match;}return copy(item);});
+  }else if(value&&typeof value==='object'){
+   if(!target[key]||typeof target[key]!=='object')target[key]={};restoreModel(target[key],value);
+  }else target[key]=value;
+ }
+ return target;
+}
+// Similar records require review, not automatic deduplication. Legitimate repeat
+// purchases can be explicitly confirmed by the user in the recovery view.
+function restorationConflicts(model,core,parts){
+ const candidates=[];
+ for(const part of parts)for(const op of part.changes){
+  const x=op.before||(!op.hadBefore?op.after:null);
+  if(!x||op.hadBefore&&x.deleted||!['ledger','transfers','overrides'].includes(op.key))continue;
+  candidates.push({...x,deleted:false,kind:x.kind||(op.key==='transfers'?'transfer':x.direction==='in'?'money-in':'money-out')});
+ }
+ const conflicts=[];
+ for(const x of candidates){
+  const date=core.cashDate(x),rows=core.events(model,date||'2199-12-31',{byExpected:true});
+  const category=r=>r.kind==='transfer'?'transfer':['income','money-in'].includes(r.kind)?'in':'out';
+  const match=[...rows,...candidates].find(r=>r.id!==x.id&&category(r)===category(x)&&r.account===x.account&&r.from===x.from&&r.to===x.to&&r.amount===x.amount&&core.cashDate(r)===date);
+  if(match)conflicts.push(x.name||'Transaction');
+ }
+ return [...new Set(conflicts)];
+}
+const api={balanceModelOn,restoreModel,restorationConflicts,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -56,13 +56,14 @@ function events(m,end,{byDue=false,byExpected=false}={}){
  }
  for(const o of Object.values(m.overrides)){
   const rule=[...m.bills,...m.income].find(r=>r.id===o.ruleId);
-  const cutoffDate=byDue&&o.kind==='bill'?(o.due||o.scheduled||o.date):byExpected?cashDate(o):o.date;
+  const cutoffDate=byDue&&o.kind==='bill'?(o.due||o.scheduled||o.date):cashDate(o);
   const archivedFuture=rule?.archived&&(!rule.archivedOn||(o.scheduled||o.due||o.date)>rule.archivedOn);
   if(!byDue&&!cutoffDate)continue;
   if((o.status==='planned'&&deletedAccounts.has(o.account))||o.deleted||o.skipped||cutoffDate>end||((archivedFuture||rule?.deleted)&&o.status==='planned'))continue;
   rows.push(o);
  }
- const linkedTransactions=new Set(rows.filter(item=>item.status==='cleared'&&item.linkedTransactionId).map(item=>item.linkedTransactionId));
+ // Links identify one bank movement even when its corrected date is outside this view.
+ const linkedTransactions=new Set(Object.values(m.overrides).filter(item=>!item.deleted&&!item.skipped&&item.status==='cleared'&&item.linkedTransactionId).map(item=>item.linkedTransactionId));
  const deposits=new Map(rows.filter(item=>item.kind==='income').map(item=>[item.id,item]));
  for(const entry of m.ledger||[]){
   if(entry.deleted||linkedTransactions.has(entry.id))continue;
@@ -72,7 +73,7 @@ function events(m,end,{byDue=false,byExpected=false}={}){
    const expected=deposit.status==='pending'?deposit.expectedDate||deposit.date:deposit.date;
    const date=add(expected,entry.daysAfterDeposit||0);
    if(date<=end)rows.push({...entry,date,kind:'money-out',status:'planned'});
-  }else if(entry.date<=end){
+  }else if(cashDate({...entry,status:entry.status==='pending'?'pending':'cleared'})<=end){
    rows.push({...entry,kind:entry.direction==='in'?'money-in':'money-out',status:entry.status==='pending'?'pending':'cleared'});
   }
  }
@@ -133,7 +134,7 @@ function transferSideApplied(account,transfer){
 }
 // A transfer is one record with two independently signed effects. New completed
 // transfers must be after (or explicitly tagged on) BOTH opening balances.
-function recordTransfer(model,next,now,{repairSides=[]}={}){
+function recordTransfer(model,next,now,{repairSides=[],historical=false}={}){
  const from=model.accounts.find(a=>a.id===next.from&&!a.deleted),to=model.accounts.find(a=>a.id===next.to&&!a.deleted);
  if(!from||!to||from.id===to.id)throw Error('Choose two different active accounts.');
  if(!Number.isSafeInteger(next.amount)||next.amount<=0)throw Error('Enter a positive transfer amount.');
@@ -142,23 +143,22 @@ function recordTransfer(model,next,now,{repairSides=[]}={}){
  const previous=model.transfers.find(t=>t.id===next.id&&!t.deleted);
  const sameRoute=previous?.status==='completed'&&previous.date===next.date&&previous.from===next.from&&previous.to===next.to;
  const sameAmount=sameRoute&&previous.amount===next.amount&&next.status==='completed';
- let tags=sameRoute&&next.status==='completed'?{...previous.afterBalances}:Object.fromEntries([from,to].map(a=>[a.id,balanceKey(a)]));
+ let tags=sameRoute&&next.status==='completed'?{...previous.afterBalances}:{};
  if(next.status==='completed'){
   if(next.date>now)throw Error('Use today or earlier for a completed move.');
-  if([from,to].some(a=>!Number.isInteger(a.opening)||!a.asOf||a.asOf>next.date)&&!sameAmount)throw Error('Choose a transfer date on or after both recorded starting balances.');
+  if([from,to].some(a=>!Number.isInteger(a.opening)||!a.asOf||(a.asOf>next.date&&!(previous&&historical)))&&!sameAmount)throw Error('Choose a transfer date on or after both recorded starting balances.');
   for(const account of [from,to])if(repairSides.includes(account.id)){
    if(account.asOf!==next.date||!Number.isInteger(account.opening))throw Error('This transfer cannot be added to that starting balance automatically.');
    tags[account.id]=balanceKey(account);
   }
-  if(!sameAmount&&sameRoute&&[from,to].some(a=>!transferSideApplied(a,{...next,afterBalances:tags})))throw Error('This transfer overlaps a starting balance. Verify whether it was already included before changing the amount.');
-  if(from.type==='savings'&&(!sameAmount||repairSides.includes(from.id))){
+  if(from.type==='savings'&&transferSideApplied(from,{...next,afterBalances:tags})&&(!sameAmount||repairSides.includes(from.id))){
    const current=forecast(model,now,0).savings.find(a=>a.id===from.id)?.current;
    const old=previous?.status==='completed'&&previous.from===from.id&&transferSideApplied(from,previous)?previous.amount:0;
    if(!Number.isInteger(current)||current+old<next.amount)throw Error('Savings does not have enough cleared money for this move.');
   }
  }
  const entry={...previous,...next,afterBalances:tags};
- if(next.status==='completed'&&!sameRoute&&![from,to].every(a=>transferSideApplied(a,entry)))throw Error('Both accounts must receive the transfer before it can be saved.');
+ // Untagged movements on an opening date are already included in that end-of-day balance.
  const index=model.transfers.findIndex(t=>t.id===entry.id);
  if(index<0)model.transfers.push(entry);else model.transfers[index]=entry;
  return entry;
@@ -194,7 +194,7 @@ function forecast(m,today,horizon){
   for(const r of reserveRows){net+=r.delta;nextReserve=Math.max(nextReserve,-net)}
   for(const r of future){if(configured){running+=r.delta;min=Math.min(min,running);if(!firstShort&&running<0)firstShort=r.date}r.balance=running}
   const pending=future.filter(r=>r.status==='pending').reduce((n,r)=>n+r.delta,0);
-  return {...a,configured,current,clearedEntries,pending,projected:running,reserved:nextReserve,safe:configured?Math.max(0,Math.min(current-nextReserve,min)-a.cushion):null,min,firstShort,nextDeposit,billsBeforeDeposit:reserveRows.filter(r=>r.kind==='bill'),dueBeforeDeposit,lowPeriods:periods(today,end,current,a.cushion,future),future};
+  return {...a,configured,current,clearedEntries,planning,pending,projected:running,reserved:nextReserve,safe:configured?Math.max(0,Math.min(current-nextReserve,min)-a.cushion):null,min,firstShort,nextDeposit,billsBeforeDeposit:reserveRows.filter(r=>r.kind==='bill'),dueBeforeDeposit,lowPeriods:periods(today,end,current,a.cushion,future),future};
  });
  const accounts=allAccounts.filter(a=>a.type!=='savings'),savings=allAccounts.filter(a=>a.type==='savings');
  const ready=accounts.every(a=>a.configured),sum=k=>accounts.reduce((n,a)=>n+(a[k]??0),0);
@@ -212,6 +212,19 @@ function forecast(m,today,horizon){
   }
  }
  return {end,accounts,savings,timeline,household,combined:{current:ready?sum('current'):null,projected:ready?sum('projected'):null,reserved:sum('reserved'),safe:ready?sum('safe'):null},recommendations,income:household.filter(r=>['income','money-in'].includes(r.kind)).reduce((n,r)=>n+r.amount,0),expenses:household.filter(r=>['bill','money-out'].includes(r.kind)).reduce((n,r)=>n+r.amount,0)};
+}
+function availability(account,end){
+ const next=account.nextDeposit?.date;
+ const before=r=>{const date=r.kind==='bill'?(r.due&&r.due<r.date?r.due:r.date):r.date;return next?(date<next||date===next&&r.paydayTiming==='before'):date<=end;};
+ const outgoing=(account.planning||account.future||[]).filter(r=>r.delta<0);
+ const commitments=outgoing.filter(r=>r.status==='pending'||before(r));
+ const bills=commitments.filter(r=>r.kind==='bill'&&r.status!=='pending');
+ const pending=commitments.filter(r=>r.status==='pending');
+ const other=commitments.filter(r=>r.kind!=='bill'&&r.status!=='pending');
+ const sum=rows=>rows.reduce((n,r)=>n-r.delta,0);
+ return {bills,pending,other,billsBeforeDeposit:sum(bills),pendingAmount:sum(pending),otherAmount:sum(other),
+  available:account.current==null?null:account.current-sum(commitments),
+  expectedIncome:(account.future||[]).filter(r=>['income','money-in'].includes(r.kind)&&r.delta>0).reduce((n,r)=>n+r.delta,0)};
 }
 function periods(today,end,current,cushion,rows){
  if(current===null)return [];const last=new Map(rows.map(r=>[r.date,r.balance])),out=[];let balance=current;
@@ -236,5 +249,5 @@ function enableScheduleDate(model,ruleId,id){
  if(Object.values(model.overrides).some(o=>o.id!==id&&o.ruleId===ruleId&&!o.deleted&&!o.skipped&&(monthly?(o.scheduled||o.date||'').slice(0,7)===monthKey:(o.scheduled||o.date)===old.scheduled)))throw Error('This schedule already has an entry for that period.');
  delete model.overrides[id];
 }
-const api={balanceKey,billDate,add,day,at,payday,weekdayRule,occurrences,init,events,forecast,cashDate,reviseSchedule,workbookRows,recordTransfer,transferSideApplied,skippedScheduleDates,enableScheduleDate};root.CashFlowCore=api;if(typeof module!=='undefined')module.exports=api;
+const api={availability,balanceKey,billDate,add,day,at,payday,weekdayRule,occurrences,init,events,forecast,cashDate,reviseSchedule,workbookRows,recordTransfer,transferSideApplied,skippedScheduleDates,enableScheduleDate};root.CashFlowCore=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

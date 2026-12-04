@@ -522,3 +522,11 @@ html body #content#content .wb-income-register .wb-income-row-actions{display:fl
 html body #content#content .wb-income-register .wb-income-row-actions button{flex:0 0 auto!important;width:auto!important;min-width:36px!important;min-height:28px!important}
 html body #content#content .wb-income-register .wb-income-delete{display:inline-flex!important;visibility:visible!important}
 html body #content#content .wb-income-help{font-size:12px!important;line-height:1.5!important}
+
+/* Keep account summaries compact and visible beside the collapsed mobile rail. */
+#content#content .finance-owner-stack{grid-auto-rows:auto;align-content:start}
+@media(max-width:750px){
+ html body.glow-redesign.rail-closed:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas)>main:has(#content>.finance-footer){width:calc(100% - 62px)!important;max-width:calc(100% - 62px)!important}
+ html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading>button{grid-column:1/-1}
+}
