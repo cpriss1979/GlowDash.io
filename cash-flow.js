@@ -474,6 +474,30 @@ function occurrenceForm(o,host){
  }else m.overrides[o.id]=next;
  if(bill&&status==='planned'&&o.linkedTransactionId){const linked=m.ledger?.find(x=>x.id===o.linkedTransactionId&&x.linkedBillId===o.id);if(linked){linked.deleted=false;delete linked.linkedBillId;}}
  },host);
+ // For deposits, suggest the scheduled date when recording an already-due deposit.
+ // Keep the field editable: the actual bank posting date can differ.
+ if(!bill){
+  const f=editor.elements;
+  const updatePosting=()=>{
+   const recording=f.status.value!=='planned';
+   const posted=f.posted, dateRow=posted.nextElementSibling;
+   // The dashboard wraps native dates with a visible US-format text field.
+   const text=dateRow?.classList.contains('us-date-row')?dateRow.querySelector('input[type=text]'):null;
+   const picker=text?dateRow.querySelector('input[type=date]'):null;
+   posted.required=recording&&posted.type!=='hidden';
+   posted.max=today();
+   if(text)text.required=recording;
+   if(picker)picker.max=today();
+   if(recording&&!posted.value&&!text?.value&&f.preferred.value&&f.preferred.value<=today()){
+    posted.value=f.preferred.value;
+    if(text){text.value=dateLabel(posted.value);text.setCustomValidity('');}
+    if(picker)picker.value=posted.value;
+   }
+  };
+  f.status.addEventListener('change',updatePosting);
+  f.preferred.addEventListener('change',updatePosting);
+  updatePosting();
+ }
  // Paid and cleared states should never require typing the same date twice.
  if(bill){const f=editor.elements;const fillDates=()=>{if(f.cleared.checked)f.paid.checked=true;if(f.paid.checked||f.cleared.checked){if(!f.paymentDate.value)f.paymentDate.value=f.posted.value||today();if(!f.posted.value)f.posted.value=f.paymentDate.value;}};f.paid.addEventListener('change',()=>{if(!f.paid.checked)f.cleared.checked=false;fillDates()});f.cleared.addEventListener('change',fillDates);f.paymentDate.addEventListener('change',()=>{if(f.paymentDate.value&&(f.paid.checked||f.cleared.checked)&&(!f.posted.value||f.posted.value<f.paymentDate.value))f.posted.value=f.paymentDate.value;});}
 }
