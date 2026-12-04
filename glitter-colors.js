@@ -85,7 +85,7 @@
   }
 
   const standardTheme = id => themes.some(([value]) => value === id && id !== 'midnight' && id !== 'custom');
-  const storage = demo ? localStorage : dashboardStorage;
+  const storage = demo ? {getItem:k=>localStorage.getItem('glowdash-90d44:preview:'+k),setItem:(k,v)=>localStorage.setItem('glowdash-90d44:preview:'+k,v)} : dashboardStorage;
   let base, applied;
   function readAppearance() {
     base = 'glow';

@@ -62,11 +62,11 @@
     return d;
   }
   let closed;
-  try { closed=JSON.parse(localStorage.getItem('dashboard-rail-closed')) } catch {}
+  try { closed=JSON.parse(localStorage.getItem('glowdash-90d44:GlowDash.io:v1:dashboard-rail-closed')) } catch {}
   if(typeof closed!=='boolean')closed=matchMedia('(max-width:750px)').matches;
   const toggle=iconButton('Collapse sidebar','M3 4h18v16H3zM9 4v16',()=>{
     closed=!closed;
-    try {localStorage.setItem('dashboard-rail-closed',JSON.stringify(closed))} catch {}
+    try {localStorage.setItem('glowdash-90d44:GlowDash.io:v1:dashboard-rail-closed',JSON.stringify(closed))} catch {}
     setRail();
   });
   toggle.id='railToggle';

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Dashboard",
-  "short_name": "My Dashboard",
+  "name": "GlowDash",
+  "short_name": "GlowDash",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

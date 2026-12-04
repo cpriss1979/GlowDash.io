@@ -2,7 +2,7 @@
 (async function(){
  const bridge=window.DashboardSyncBridge,core=window.DashboardSyncCore;
  const el=id=>document.getElementById(id),status=message=>{el('fbSyncStatus').textContent=message},gateMessage=message=>{el('fbGateStatus').textContent=message};
- const config={apiKey:'AIzaSyChVnn7DLMzSdvtIuZ4TeMr7NGeMOqBdlc',authDomain:'my-dashboard-95981.firebaseapp.com',projectId:'my-dashboard-95981',storageBucket:'my-dashboard-95981.firebasestorage.app',messagingSenderId:'681559522594',appId:'1:681559522594:web:79f53afff5360c910b397b'};
+ const config={"apiKey": "AIzaSyCnXzHfDj7rvU8nLE7_olSLV7TmpP7Xfgg", "authDomain": "glowdash-90d44.firebaseapp.com", "projectId": "glowdash-90d44", "storageBucket": "glowdash-90d44.firebasestorage.app", "messagingSenderId": "378867266616", "appId": "1:378867266616:web:679ab5728051674e0be2cd", "measurementId": "G-F04EPX39ZN"};
  let widgets;
  let firebase,user=null,ref=null,ready=false,busy=false,dirty=false,conflict=false,revision=0,seq=0,epoch=0,timer=0,unsubscribe=null,deferred=null,auth=null,db=null,retryAt=0;
  const writer=crypto.randomUUID();
@@ -66,7 +66,7 @@
  }
  async function signIn(){
   if(!auth){gateMessage('Google sign-in is still loading. Check your internet connection.');return}
-  if(location.protocol==='file:'){gateMessage('Upload the files to GitHub, then open your https://cpriss1979.github.io/my_dashboard.io/ address to sign in.');return}
+  if(location.protocol==='file:'){gateMessage('Upload the files to GitHub, then open your https://cpriss1979.github.io/GlowDash.io/ address to sign in.');return}
   try{el('fbSignIn').disabled=true;el('fbGateSignIn').disabled=true;const provider=new firebase.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});await firebase.signInWithPopup(auth,provider)}catch(error){gateMessage(errorText(error));status(errorText(error))}finally{el('fbSignIn').disabled=false;el('fbGateSignIn').disabled=false}
  }
  async function signOut(){if(busy){status('Wait for the current save to finish before signing out.');return}if(dirty&&!confirm('Unsynced changes are kept on this device for this account. Sign out anyway?'))return;await firebase.signOut(auth)}

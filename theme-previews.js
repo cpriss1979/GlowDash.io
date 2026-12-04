@@ -22,10 +22,10 @@
   let base = 'glow';
   let applied = { theme: demo ? 'midnight' : base, intensity: demo ? 'dreamy' : 'off', motion: true, accent: 'lavender' };
   try {
-    const previous = localStorage.getItem(key);
+    const previous = (demo?localStorage:dashboardStorage).getItem(key);
     if (!demo && standardTheme(previous)) base = previous;
     if (!demo) applied.theme = base;
-    const saved = JSON.parse(localStorage.getItem(studioKey) || 'null');
+    const saved = JSON.parse((demo?localStorage:dashboardStorage).getItem(studioKey) || 'null');
     if (saved) {
       if (themes.some(([id]) => id === saved.theme)) applied.theme = saved.theme;
       if (intensities.some(([id]) => id === saved.intensity)) applied.intensity = saved.intensity;
@@ -171,8 +171,8 @@
     applied = { theme: id, intensity: intensity.value, accent: accent.value, motion: motion.checked };
     applyAppearance();
     try {
-      localStorage.setItem(studioKey, JSON.stringify(applied));
-      if (!demo) localStorage.setItem(key, base);
+      (demo?localStorage:dashboardStorage).setItem(studioKey, JSON.stringify(applied));
+      if (!demo) (demo?localStorage:dashboardStorage).setItem(key, base);
       settings.close();
     } catch {
       status.textContent = name + ' applied for this session.';
