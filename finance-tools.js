@@ -20,7 +20,7 @@ function billTotals(rows){
 function billPayment(model,core,bill,{date,paymentDate=date,status,ledgerId}){
  const account=model.accounts.find(a=>a.id===bill.account&&!a.deleted);
  if(!account)throw Error('Choose an active paying account before recording payment.');
- const matching=ledgerId?(model.ledger||[]).find(row=>row.id===ledgerId&&!row.deleted&&!row.afterDepositId&&row.direction==='out'&&row.account===bill.account&&row.amount===bill.amount&&row.date===date):null;
+ const matching=ledgerId?(model.ledger||[]).find(row=>row.id===ledgerId&&!row.deleted&&!row.afterDepositId&&row.direction==='out'&&row.status!=='pending'&&row.account===bill.account&&row.amount===bill.amount&&row.date===date):null;
  if(ledgerId&&(!matching||status!=='cleared'))throw Error('Choose a cleared transaction with the same account, amount and date.');
  const afterBalances=matching?matching.afterBalances:{[account.id]:core.balanceKey(account)};
  model.overrides[bill.id]={...bill,paid:true,cleared:status==='cleared',status,posted:date,paymentDate,date,
@@ -155,35 +155,46 @@ function undo(model,entry){
  }
  entry.undone=true;
 }
-// Restore failed edits in place so open forms still reference the live records.
-function restoreModel(target,source){
- if(Array.isArray(source)){
-  const prior=[...target];
-  target.splice(0,target.length,...source.map(value=>{
-   const existing=value&&typeof value==='object'&&value.id?prior.find(x=>x?.id===value.id):null;
-   return existing?restoreModel(existing,value):copy(value);
-  }));
- }else{
-  for(const key of Object.keys(target))if(!(key in source))delete target[key];
-  for(const [key,value] of Object.entries(source)){
-   if(value&&typeof value==='object'&&target[key]&&typeof target[key]==='object'&&Array.isArray(value)===Array.isArray(target[key]))restoreModel(target[key],value);
-   else target[key]=copy(value);
-  }
- }
- return target;
+// Split only independent transaction tombstones. Linked bank/reconciliation changes
+// must remain atomic. Do not restore stale records over later changes.
+function independentDeletion(op){
+ const a=op.after,b=op.before;
+ return ['overrides','ledger','transfers'].includes(op.key)&&op.hadAfter&&a?.deleted===true&&
+  (!op.hadBefore||b&&!b.deleted)&&![a,b].some(x=>x&&(x.linkedTransactionId||x.linkedBillId||x.reconciliationId));
 }
-// Keep corrected/backdated transactions in their effective months. Only opening
-// balance snapshots need reconstruction when a newer opening starts after cutoff.
-function balanceModelOn(model,cutoff){
- const accounts=model.accounts.map(account=>{
-  if(!account.asOf||account.asOf<=cutoff)return account;
-  const candidates=(model.audit||[]).filter(entry=>!entry.undone).flatMap(entry=>(entry.changes||[])
-   .filter(op=>op.key==='accounts'&&op.id===account.id).flatMap(op=>[op.before,op.after]))
-   .filter(a=>a&&a.asOf<=cutoff&&Number.isInteger(a.opening));
-  const prior=candidates.sort((a,b)=>a.asOf.localeCompare(b.asOf)).at(-1);
-  return prior?{...account,opening:prior.opening,asOf:prior.asOf,balanceVersion:prior.balanceVersion}:account;
+function recoveryCurrent(model,op){return op.key==='overrides'?model.overrides?.[op.id]:(model[op.key]||[]).find(x=>x.id===op.id)}
+function recoveryMatches(model,op){return JSON.stringify(recoveryCurrent(model,op))===JSON.stringify(op.hadAfter?op.after:undefined)}
+function recoveryParts(model,entry,action){
+ if(!action||!action.changes?.length)return [];
+ const ops=action.changes;
+ const split=ops.every(independentDeletion);
+ if(!split)return entry.recoveryPurged?.length?[]:[{id:entry.id,entryId:entry.id,changes:ops,atomic:true,available:ops.every(op=>recoveryMatches(model,op))}];
+ return ops.flatMap(op=>{
+  const id=op.key+':'+op.id;
+  if(entry.recoveryPurged?.includes(id)||!recoveryMatches(model,op))return [];
+  return [{id:entry.id+'|'+id,entryId:entry.id,changes:[op],part:id,atomic:false,available:true}];
  });
- return {...model,accounts};
 }
-const api={restoreModel,balanceModelOn,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
+function restoreParts(model,core,parts){
+ const trial=copy(model);
+ for(const part of parts){
+  if(!part.available||!part.changes.every(op=>recoveryMatches(trial,op)))throw Error('A record changed later. Refresh the list before restoring.');
+  for(const op of part.changes){
+   const x=op.before;
+   if(!x||x.deleted)continue;
+   const ids=[x.account,x.from,x.to].filter(Boolean);
+   if(ids.some(id=>!trial.accounts.some(a=>a.id===id&&!a.deleted))&&!part.atomic)throw Error('Restore the associated account first.');
+   if((x.kind==='income'||x.direction==='in')&&(!x.status||x.status==='cleared')&&!x.reconciliationId){
+    const date=x.posted||x.date;
+    const duplicate=core.events(trial,date,{byExpected:true}).find(r=>r.id!==x.id&&r.status==='cleared'&&['income','money-in'].includes(r.kind)&&r.account===x.account&&r.amount===x.amount&&(r.posted||r.date)===date);
+    if(duplicate)throw Error('A received deposit with the same account, amount and bank date already exists. Check it before restoring '+(x.name||'this deposit')+'.');
+   }
+   const date=x.posted||x.date;
+   if(date&&(x.status==='cleared'||x.status==='completed'||(op.key==='ledger'&&!x.afterDepositId&&x.status!=='pending'))&&(trial.reconciliations||[]).some(r=>!r.deleted&&r.applied&&ids.includes(r.account)&&r.date>=date))throw Error('This transaction precedes a recorded reconciliation. Review that adjustment before restoring it.');
+  }
+  undo(trial,{changes:part.changes});
+ }
+ return trial;
+}
+const api={financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
