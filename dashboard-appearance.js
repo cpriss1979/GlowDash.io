@@ -7,6 +7,15 @@
   const button = (label,fn) => {const el=node("button",label);el.type="button";el.className="secondary";el.onclick=fn;return el;};
   const prefs = () => state.dashboardAppearanceV2 || {};
   const write = () => state.dashboardAppearanceV2 ??= {};
+  function commitPreferences(update) {
+    const owner=state, before=owner.dashboardAppearanceV2 && structuredClone(owner.dashboardAppearanceV2);
+    try { update();save();return true; }
+    catch(error) {
+      if(before)owner.dashboardAppearanceV2=before;else delete owner.dashboardAppearanceV2;
+      alert("Your appearance changes could not be saved. "+error.message);
+      return false;
+    }
+  }
   const number = (v,fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
   let generation=0, editing=false, currentPage=page, currentOwner=state, entries=[], toolbar, imageArea, raf=0, dragging=false;
@@ -155,7 +164,7 @@
       const images={...(prefs().images||{}),[route]:saved};
       // Bound this new preference area so photos cannot exhaust the synced state document.
       if(JSON.stringify(images).length>350000){status.textContent="Remove another page’s uploaded image before adding this one.";return;}
-      write().images=images;save();d.close();render();
+      if(commitPreferences(()=>{write().images=images;})){d.close();render();}
     }));
     d.append(button("Arrange containers",()=>{d.close();startArranging();}));
     d.showModal();
@@ -184,7 +193,7 @@
       if(!e.custom)continue;
       values[e.key]={x:e.x,y:e.y,w:e.w,h:e.h,z:e.z,cw:width};
     }
-    (write().layouts??={})[page]=values;save();
+    return commitPreferences(()=>{(write().layouts??={})[page]=values;});
   }
   function extent(){
     content.style.minHeight=Math.max(0,...entries.filter(e=>e.custom).map(e=>e.y+e.h+24))+"px";
@@ -248,7 +257,7 @@
         event.preventDefault();event.stopPropagation();
         const step=event.shiftKey?1:10;
         update(event.key==="ArrowLeft"?-step:event.key==="ArrowRight"?step:0,event.key==="ArrowUp"?-step:event.key==="ArrowDown"?step:0,{...e});
-        saveEntries();scheduleContrast();
+        if(!saveEntries())setupLayout();scheduleContrast();
       };
     }
   }
@@ -297,10 +306,12 @@
     const owner=state,epoch=generation;
     if(!confirm("Reset container positions and sizes on this page? Your content and image will stay."))return;
     if(owner!==state || epoch!==generation)return;
-    if(page==="Overview" && state.redesignLayouts)delete state.redesignLayouts.home;
-    else if(page==="Blog" && state.redesignLayouts)delete state.redesignLayouts.blog;
-    if(write().layouts)delete write().layouts[page];
-    editing=false;save();render();
+    editing=false;
+    MasterRedesign.change("Reset layout",()=>{
+      if(page==="Overview" && state.redesignLayouts)delete state.redesignLayouts.home;
+      else if(page==="Blog" && state.redesignLayouts)delete state.redesignLayouts.blog;
+      if(write().layouts)delete write().layouts[page];
+    });
   }
   function drawToolbar(){
     if(!toolbar?.isConnected){toolbar=node("div");toolbar.className="gd-page-tools";content.before(toolbar);}

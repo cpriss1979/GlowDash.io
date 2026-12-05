@@ -144,3 +144,42 @@ test("main pages still render without appearance runtime errors",async()=>{
   assert.deepEqual(errors.filter(e=>!/firebase|Failed to fetch|network|fetch/i.test(e)),[]);
  }finally{await context.close();}
 });
+
+test("image settings save through the existing pipeline and leave page content intact",async()=>{
+ const {page,context}=await open();try{
+  const before=await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow}));
+  await page.locator(".gd-page-tools").getByRole("button",{name:"Page image & layout",exact:true}).click();
+  const d=page.getByRole("dialog",{name:"Page image & layout",exact:true});
+  await d.getByLabel("Image",{exact:true}).selectOption("none");
+  await d.getByRole("button",{name:"Save image settings",exact:true}).click();
+  assert.equal(await page.evaluate(()=>JSON.parse(window.savedAppearance).dashboardAppearanceV2.images.Overview.mode),"none");
+  assert.deepEqual(await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow})),before);
+  await page.evaluate(()=>{state=JSON.parse(window.savedAppearance);render();});
+  assert.equal(await page.locator(".gd-image-area").count(),0);
+ }finally{await context.close();}
+});
+test("failed layout save rolls back its preferences",async()=>{
+ const {page,context}=await open();try{
+  await page.evaluate(()=>go("Projects"));
+  await page.locator(".gd-page-tools").getByRole("button",{name:"Arrange containers",exact:true}).click();
+  await page.evaluate(()=>{save=()=>{throw Error("Test storage full");};});
+  const messages=[];page.on("dialog",async d=>{messages.push(d.message());await d.accept();});
+  const handle=page.locator(".gd-layout-handle").first();await handle.focus();await handle.press("ArrowDown");
+  assert.equal(await page.evaluate(()=>Boolean(state.dashboardAppearanceV2.layouts?.Projects)),false);
+  assert.match(messages[0],/could not be saved/);
+ }finally{await context.close();}
+});
+test("pointer dragging moves Home cards and survives rerender",async()=>{
+ const {page,context}=await open();try{
+  await page.evaluate(()=>{const c=document.querySelector('[data-arrange-control="home"]');c.closest("details").open=true;c.click();});
+  const handle=page.locator(".mr-home-grid .mr-move").first();
+  await handle.scrollIntoViewIfNeeded();
+  const box=await handle.boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+35,box.y+box.height/2+45,{steps:6});await page.mouse.up();
+  const saved=await page.evaluate(()=>state.redesignLayouts.home["Shopping List"]);
+  assert.ok(saved.x>=30);assert.ok(saved.y>=40);
+  await page.evaluate(()=>render());
+  assert.equal(await page.locator(".mr-home-grid>.mr-shortcut").first().evaluate(el=>parseFloat(el.style.top)),saved.y);
+ }finally{await context.close();}
+});
