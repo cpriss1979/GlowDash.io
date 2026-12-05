@@ -63,7 +63,7 @@ function splitBillRule(model,core,rule,original,next,newRuleId){
  // A legacy paid marker is still an already-paid month: keep it on the revised rule.
  rule.stop=boundary;
  model.bills.push(replacement);
- model.overrides[original.id]={...next,id:original.id,ruleId:rule.id,scheduled:original.scheduled||boundary};
+ model.overrides[original.id]={...next,id:original.id,ruleId:next.status==='planned'?newRuleId:rule.id,scheduled:next.status==='planned'?start:original.scheduled||boundary};
  for(const [id,record] of updates)model.overrides[id]=record;
 }
 function financeGroups(model){
@@ -77,7 +77,35 @@ function financeGroups(model){
   return {id,name:label};
  });
 }
+// Older split edits kept their selected unpaid occurrence on the stopped rule.
+// Recover ownership only from the exact audit operation that created both records.
+// Never infer a missing transaction, remove an exclusion, or clear a tombstone.
+function repairSplitOwnership(model){
+ for(const entry of model.audit||[]){
+  const changes=entry.changes||[];
+  for(const change of changes){
+   const created=change.after;
+   if(change.key!=='bills'||change.hadBefore||!change.hadAfter||!created?.excludedOccurrences?.includes(created.start))continue;
+   const successor=model.bills.find(r=>r.id===created.id);
+   if(!successor||successor.deleted||successor.archived)continue;
+   const sources=changes.filter(c=>c.key==='overrides'&&c.hadAfter&&c.after?.kind==='bill'&&
+    c.after.status==='planned'&&c.after.account===created.account&&c.after.amount===created.amount&&
+    (c.after.due||c.after.date)===created.start&&changes.some(stop=>stop.key==='bills'&&
+     stop.id===c.after.ruleId&&stop.hadBefore&&stop.after?.stop===(c.after.scheduled||c.after.due||c.after.date)&&
+     stop.before?.stop!==stop.after.stop));
+   if(sources.length!==1)continue;
+   const source=sources[0],o=model.overrides[source.id];
+   if(!o||o.ruleId!==source.after.ruleId||o.deleted||o.skipped||o.status!=='planned'||o.paid||o.cleared||o.posted)continue;
+   // A later explicit removal, including removal from restore history, wins.
+   if((model.audit||[]).some(a=>a.at>entry.at&&(a.changes||[]).some(c=>c.key==='overrides'&&c.id===source.id&&(!c.hadAfter||c.after?.deleted||c.after?.skipped))))continue;
+   if(!successor.excludedOccurrences?.includes(created.start))continue;
+   model.overrides[source.id]={...o,ruleId:successor.id,scheduled:created.start,name:successor.name};
+  }
+ }
+ return model;
+}
 function financeSetup(model){
+ repairSplitOwnership(model);
  if(Array.isArray(model.groups))return model;
  const groups=financeGroups(model);
  const accounts=model.accounts.map(account=>{
