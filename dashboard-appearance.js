@@ -260,6 +260,7 @@
       e.el.style.width=e.originalWidth;e.el.style.height=e.originalHeight;delete e.el.dataset.gdSized;
     }
     entries=[];
+    content.style.minHeight="";
     // Home and Blog already have canvases with their own saved placement.
     if(content.querySelector(".mr-canvas")){content.classList.remove("gd-layout-editing");return;}
     const saved=layoutStore(),width=content.clientWidth;
