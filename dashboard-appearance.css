@@ -1,0 +1,27 @@
+
+/* Automatic contrast and per-page image/layout controls. */
+.gd-page-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;position:relative;z-index:2}
+.gd-page-tools button{min-height:42px}
+.gd-image-area{display:block;position:relative;width:100%;height:var(--gd-image-height,320px);background-image:var(--gd-image);background-position:center;background-size:cover;background-repeat:no-repeat;border-radius:14px;margin:12px 0 20px;pointer-events:none}
+.gd-image-area[hidden]{display:none!important}
+#content.gd-has-overlay,.mr-home-page.gd-has-overlay{position:relative;isolation:isolate;min-height:var(--gd-image-height,320px)}
+.gd-has-overlay>.gd-image-area{position:absolute;inset:0 0 auto;margin:0;z-index:-1}
+#content.gd-has-overlay>.gd-image-area{z-index:-1}
+html body #content .mr-home-page.gd-has-overlay{background:transparent!important}
+.gd-layout-item{position:relative;box-sizing:border-box;min-width:0!important}
+.gd-layout-handle,.gd-layout-size,.gd-layout-position{display:none!important;touch-action:none;min-height:36px}
+.gd-layout-editing .gd-layout-handle,.gd-layout-editing .gd-layout-size,.gd-layout-editing .gd-layout-position{display:block!important;position:absolute;z-index:101}
+.gd-layout-editing .gd-layout-item{outline:2px dashed #608ee8;outline-offset:2px}
+.gd-layout-handle{top:4px;left:4px;cursor:move!important}
+.gd-layout-position{top:4px;right:4px}
+.gd-layout-size{bottom:4px;right:4px;cursor:nwse-resize!important}
+.gd-layout-editing .gd-layout-item{padding-top:50px!important}
+.gd-layout-item[data-gd-sized]{overflow:auto}
+.mr-canvas .mr-position{display:none;position:absolute;top:6px;right:6px;z-index:3}
+.mr-arranging .mr-position{display:block}
+.gd-appearance-dialog{max-width:620px;width:calc(100% - 32px);box-sizing:border-box}
+.gd-appearance-dialog label{display:grid;gap:6px;margin:14px 0}
+.gd-appearance-dialog label:has(input[type=checkbox]){display:flex;align-items:center}
+.gd-appearance-dialog input:not([type=checkbox]),.gd-appearance-dialog select{max-width:100%;box-sizing:border-box}
+.gd-appearance-dialog .gd-status{min-height:1.5em}
+@media print{.gd-page-tools,.gd-layout-handle,.gd-layout-size,.gd-layout-position,.mr-position{display:none!important}.gd-layout-item{transform:none!important;width:auto!important;height:auto!important;overflow:visible!important}}

@@ -95,7 +95,7 @@
       const value = colors[key];
       if (!value) continue;
       const properties=[];
-      for (const [property,color] of [['background',value.background],['color',value.text]]) {
+      for (const [property,color] of [['background',value.background]]) {
         if (!hex(color)) continue;
         if (page === 'Finances' && node === content && property === 'background') continue;
         properties.push([property,node.style.getPropertyValue(property),node.style.getPropertyPriority(property)]);
@@ -106,13 +106,13 @@
   }
   function customize() {
     const owner=state, currentPage=page;
-    const items=targets();
+    const items=targets().filter(item=>item.container);
     const dialog=el('dialog',undefined,'priss-options-dialog');
     dialog.setAttribute('aria-label','Customize this page');
     const search=el('input');
     search.type='search';
-    search.placeholder='Find a container or text area';
-    search.setAttribute('aria-label','Find a container or text area');
+    search.placeholder='Find a container';
+    search.setAttribute('aria-label','Find a container');
     const picker=el('select');
     picker.setAttribute('aria-label','Area to personalize');
     function fill() {
@@ -144,7 +144,7 @@
         paintColors();
       }
       if(item.container)fields.append(colorFields('Background',saved.background,'#f6e7fd',value=>update('background',value)));
-      fields.append(colorFields('Text',saved.text,'#26324b',value=>update('text',value)));
+      fields.append(el('p','Text color adjusts automatically to the background.'));
     }
     picker.onchange=show;
     dialog.append(el('h2','Customize this page'),search,picker,fields,button('Done',()=>dialog.close()));

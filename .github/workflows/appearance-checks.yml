@@ -1,0 +1,35 @@
+name: Dashboard appearance checks
+on:
+  push:
+    branches: [main, 'codex/automatic-contrast-layout']
+    paths:
+      - 'dashboard-appearance.*'
+      - 'master-redesign.*'
+      - 'dashboard-personalize.js'
+      - 'dashboard-layout.js'
+      - 'tests/appearance-browser.test.mjs'
+      - '.github/workflows/appearance-checks.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix /tmp/glowdash-browser playwright@1.51.1
+          /tmp/glowdash-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Check scripts and browser behavior
+        env:
+          PLAYWRIGHT_MODULE: /tmp/glowdash-browser/node_modules/playwright/index.mjs
+        run: |
+          node --check dashboard-appearance.js
+          node --check master-redesign.js
+          node --check dashboard-layout.js
+          node --check dashboard-personalize.js
+          node --test tests/appearance-browser.test.mjs

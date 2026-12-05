@@ -4,7 +4,7 @@
   const body = document.body;
   const sidebar = document.querySelector('body > aside');
   const content = byId('content');
-  const regions = ['Header', 'Sidebar', 'Background', 'Containers', 'Text'];
+  const regions = ['Header', 'Sidebar', 'Background', 'Containers'];
   const themes = {
     spider: ['Spider-Man', '#961e32', '#182c52', '#dfebf7', '#fbfdff', '#21334b'],
     paws: ['PAW Patrol', '#205c99', '#1b426c', '#d7f4f8', '#fffdf3', '#193650'],
@@ -164,6 +164,8 @@
     const route=page,owner=state;
     const d=modal('Customize '+(page==='Overview'?'Home':page));
     d.append(button('Dashboard themes',()=>{d.close();window.DashboardThemes.open()}));
+    d.append(node('p','Text colors adjust automatically. Choose an image separately to combine it with your colors and designs.'));
+    d.append(button('Page image & layout',()=>{d.close();window.DashboardAppearance?.open()}));
     const draft=structuredClone(state.dashboardPersonalization?.regions?.[route]||{});
     const preview=node('div');preview.className='layout-preview';
     const fields=node('fieldset');

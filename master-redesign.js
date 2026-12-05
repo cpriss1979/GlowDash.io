@@ -358,23 +358,40 @@
     const occupied = [];
     [...entries].sort((a,b)=>Number(Boolean(layouts[b[0]]))-Number(Boolean(layouts[a[0]]))).forEach(([id, el], i) => {
       const saved = layouts[id] || {};
-      const w = Math.min(width, saved.w || Math.floor(width / columns) - 14), h = saved.h || (key === "home" ? 170 : 220);
-      const x = Math.max(0, Math.min(saved.x ?? (i % columns) * (width / columns), width - w));
+      const scale = saved.cw ? Math.min(1, width / saved.cw) : 1;
+      const w = Math.min(width, (saved.w ? saved.w * scale : Math.floor(width / columns) - 14)), h = saved.h || (key === "home" ? 170 : 220);
+      const x = Math.max(0, Math.min(saved.x != null ? saved.x * scale : (i % columns) * (width / columns), width - w));
       let y = saved.y ?? Math.floor(i / columns) * 234;
-      while (occupied.some(r => x < r.x+r.w+12 && x+w+12 > r.x && y < r.y+r.h+12 && y+h+12 > r.y)) {
+      while (!layouts[id] && occupied.some(r => x < r.x+r.w+12 && x+w+12 > r.x && y < r.y+r.h+12 && y+h+12 > r.y)) {
         y = Math.max(...occupied.filter(r => x < r.x+r.w+12 && x+w+12 > r.x && y < r.y+r.h+12 && y+h+12 > r.y).map(r=>r.y+r.h+14));
       }
       occupied.push({x,y,w,h});
-      Object.assign(el.style, {left:x+"px", top:y+"px", width:w+"px", height:h+"px"});
+      Object.assign(el.style, {left:x+"px", top:y+"px", width:w+"px", height:h+"px", zIndex:String(saved.z || 1)});
       const move = button("Move", () => {}), resize = button("Resize", () => {});
       move.className = "mr-move"; resize.className = "mr-resize";
       move.setAttribute("aria-label", "Move " + id); resize.setAttribute("aria-label", "Resize " + id);
-      el.append(move, resize);
+      const position = button("Size & position", () => {
+        editForm("Arrange " + id, [
+          ["x","Left (px)","number",parseFloat(el.style.left)],
+          ["y","Top (px)","number",parseFloat(el.style.top)],
+          ["w","Width (px)","number",parseFloat(el.style.width)],
+          ["h","Height (px)","number",parseFloat(el.style.height)],
+          ["z","Layer (higher is in front)","number",Number(el.style.zIndex)||1]
+        ], values => {
+          if(owner !== state || !el.isConnected) return;
+          if(Object.values(values).some(v=>v==="" || !Number.isFinite(v))) throw Error("Enter a number in every field.");
+          const w=Math.max(Math.min(100,width),Math.min(width,values.w));
+          Object.assign(el.style,{left:Math.max(0,Math.min(width-w,values.x))+"px",top:Math.max(0,values.y)+"px",width:w+"px",height:Math.max(80,values.h)+"px",zIndex:String(Math.max(1,Math.min(100,Math.round(values.z))))});
+          persist();
+        });
+      });
+      position.className="mr-position";
+      el.append(move, resize, position);
       function persist() {
         if (owner !== state) return;
         change("Arrange " + key, () => {
           state.redesignLayouts ??= {}; state.redesignLayouts[key] ??= {};
-          for (const [entryId, item] of entries) state.redesignLayouts[key][entryId] = {x:parseFloat(item.style.left), y:parseFloat(item.style.top), w:parseFloat(item.style.width), h:parseFloat(item.style.height)};
+          for (const [entryId, item] of entries) state.redesignLayouts[key][entryId] = {x:parseFloat(item.style.left), y:parseFloat(item.style.top), w:parseFloat(item.style.width), h:parseFloat(item.style.height),cw:width,z:Number(item.style.zIndex)||1};
         });
       }
       for (const [handle, sizing] of [[move,false],[resize,true]]) {
@@ -386,7 +403,7 @@
           handle.onpointermove = ev => {
             if (owner !== state) return;
             const dx=ev.clientX-start.x, dy=ev.clientY-start.y;
-            if (sizing) {el.style.width=Math.max(Math.min(180,width),Math.min(width-start.left,start.w+dx))+"px";el.style.height=Math.max(170,start.h+dy)+"px";}
+            if (sizing) {el.style.width=Math.max(Math.min(100,width),Math.min(width-start.left,start.w+dx))+"px";el.style.height=Math.max(80,start.h+dy)+"px";}
             else {el.style.left=Math.max(0,Math.min(width-start.w,start.left+dx))+"px";el.style.top=Math.max(0,start.top+dy)+"px";}
             extent();
           };
@@ -397,7 +414,7 @@
           if (!editing || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
           e.preventDefault(); e.stopPropagation();
           const dx=e.key==="ArrowLeft"?-20:e.key==="ArrowRight"?20:0, dy=e.key==="ArrowUp"?-20:e.key==="ArrowDown"?20:0;
-          if(sizing){el.style.width=Math.max(Math.min(180,width),Math.min(width-parseFloat(el.style.left),parseFloat(el.style.width)+dx))+"px";el.style.height=Math.max(170,parseFloat(el.style.height)+dy)+"px";}
+          if(sizing){el.style.width=Math.max(Math.min(100,width),Math.min(width-parseFloat(el.style.left),parseFloat(el.style.width)+dx))+"px";el.style.height=Math.max(80,parseFloat(el.style.height)+dy)+"px";}
           else {el.style.left=Math.max(0,Math.min(width-parseFloat(el.style.width),parseFloat(el.style.left)+dx))+"px";el.style.top=Math.max(0,parseFloat(el.style.top)+dy)+"px";}
           persist();
         };
@@ -3741,7 +3758,7 @@
     "Bottom bar",
     "Body",
     "Containers",
-    "Text", "Accent", "Accent end", "Shell text", "Time", "Date",
+    "Accent", "Accent end", "Dashboard title", "Username", "Time", "Date",
   ];
   const regionSheet = node("style");
   regionSheet.id = "masterRegionStyles";
@@ -3781,7 +3798,8 @@
       Text: { color: ink },
       Accent: { color: accent },
       "Accent end": { color: prop("--theme-active-end", accent) },
-      "Shell text": { color: read(side).color },
+      "Dashboard title": { color: read($("#appPageTitle")).color },
+      Username: { color: read($("#dashboardGreeting")).color },
       Time: { color: read($("#digitalClock")).color },
       Date: { color: read($("#date")).color },
       theme: document.body.dataset.dashboardTheme,
@@ -3818,7 +3836,7 @@
       document.querySelector('#appMobileHeader') && getComputedStyle(document.querySelector('#appMobileHeader')),
       document.querySelector('body > aside') && getComputedStyle(document.querySelector('body > aside')),
     ];
-    const source = candidates.find(c => c && /url\(/i.test(c.backgroundImage));
+    const source = candidates.find(c => c && /url\(/i.test(c.backgroundImage) && !/svg|gradient/i.test(c.backgroundImage) && /\.(?:png|jpe?g|webp|avif|gif)|data:image\/(?:png|jpeg|webp)/i.test(c.backgroundImage));
     const oz = body.dataset.dashboardTheme === 'oz' && !body.hasAttribute('data-midnight-glitter');
     const image = oz ? 'url("./oz-landscape.webp")' : source?.backgroundImage;
     body.toggleAttribute('data-home-artwork', Boolean(image));
@@ -3834,6 +3852,8 @@
     applyHomeArtwork();
     const saved = state.redesignAppearance?.regions;
     if (!saved) {
+      regionSheet.textContent = "";
+      for (const key of ["--mr-panel","--mr-line","--mr-accent","--mr-action-ink"]) document.body.style.removeProperty(key);
       const bg = getComputedStyle(document.body).getPropertyValue("--theme-page-panel").trim() || "#f4edff";
       document.body.style.setProperty("--mr-ink", readable(bg));
       return;
@@ -3850,7 +3870,7 @@
       );
     };
     const colors = saved.Containers || {},
-      ink = saved.Text?.color || colors.color;
+      ink = readable(colors.background || getComputedStyle(document.body).getPropertyValue("--theme-page-panel").trim() || "#f4edff");
     const safeColor = (v, fallback) =>
       CSS.supports("color", v || "") ? v : fallback;
     document.body.style.setProperty(
@@ -3886,7 +3906,8 @@
       ) +
       rule("html body.glow-redesign .date-blessing #digitalClock", saved.Time) +
       rule("html body.glow-redesign .date-blessing #date", saved.Date) +
-      rule("html body.glow-redesign>aside,html body.glow-redesign #appMobileHeader,html body.glow-redesign .app-bottom-nav", saved["Shell text"]) +
+      rule("html body.glow-redesign #appPageTitle,html body.glow-redesign #title", saved["Dashboard title"] || saved["Shell text"]) +
+      rule("html body.glow-redesign #dashboardGreeting", saved.Username) +
       (saved.Accent ? "html body.glow-redesign>aside button.active,html body.glow-redesign>aside button[aria-current=page]{background:linear-gradient(120deg," + safeColor(saved.Accent.color,"#7362ac") + "," + safeColor(saved["Accent end"]?.color,saved.Accent.color) + ")!important}" : "");
   }
   function openThemes() {
@@ -3912,7 +3933,8 @@
     areas.setAttribute("aria-label", "Choose areas to apply");
     const checks = new Map();
     const initial = { ...captureTheme(), ...structuredClone(stored.regions || {}) };
-    initial.Text = {color: getComputedStyle($("#content") || document.body).color};
+    initial["Dashboard title"] ??= initial["Shell text"] || captureTheme()["Dashboard title"];
+    initial.Username ??= captureTheme().Username;
     const clockColors = state.dashboardPersonalization?.clockColors || {};
     if (clockColors.digitalClock) initial.Time = {color: clockColors.digitalClock};
     if (clockColors.date) initial.Date = {color: clockColors.date};
@@ -3928,14 +3950,14 @@
     }
     const customPanel = disclosure("Custom theme colors", "custom-theme-editor");
     customPanel.open = true;
-    customPanel.append(node("p", "Click an area in the dashboard picture to change its color. Changes are saved when you press Apply."));
+    customPanel.append(node("p", "Text automatically switches between dark and light for readability. You can choose colors for your username, dashboard title, time, and date. Click an area below and press Apply to save."));
     const picture = node("div", undefined, "mr-theme-map");
     picture.setAttribute("role", "group");
     picture.setAttribute("aria-label", "Interactive dashboard color preview");
     const spots = new Map();
-    const namesByArea = {Sidebar:"Sidebar", "Top bar":"Top bar", "Bottom bar":"Bottom bar", Body:"Page background", Containers:"Cards", Text:"Card text", Accent:"Accent", "Accent end":"Accent end", "Shell text":"Dashboard title", Time:"10:32 PM", Date:"Tuesday, December 1"};
-    const regionKeys = {Body:"background",Sidebar:"sidebar","Top bar":"header",Containers:"page-panel",Text:"panel-text",Accent:"accent","Accent end":"accent-end","Shell text":"light-text",Time:"clock"};
-    const colorAreas = new Set(["Text","Accent","Accent end","Shell text","Time","Date"]);
+    const namesByArea = {Sidebar:"Sidebar", "Top bar":"Top bar", "Bottom bar":"Bottom bar", Body:"Page background", Containers:"Cards", Text:"Card text", Accent:"Accent", "Accent end":"Accent end", "Dashboard title":"Dashboard title",Username:"Username", Time:"10:32 PM", Date:"Tuesday, December 1"};
+    const regionKeys = {Body:"background",Sidebar:"sidebar","Top bar":"header",Containers:"page-panel",Text:"panel-text",Accent:"accent","Accent end":"accent-end",Time:"clock"};
+    const colorAreas = new Set(["Accent","Accent end","Dashboard title","Username","Time","Date"]);
     let activeArea = "Body";
     const editor = node("div", undefined, "mr-area-color-editor");
     const editorTitle = node("strong", "Choose an area in the picture");
@@ -3984,7 +4006,7 @@
       const shown=Object.fromEntries(regionNames.map(area=>[area,checks.get(area).checked?draft[area]:initial[area]]));
       for(const [area,spot] of spots){
         const p=shown[area]||{};
-        const surface=colorAreas.has(area)?(area==="Text"?shown.Containers?.background:area==="Shell text"?shown.Sidebar?.background:shown["Top bar"]?.background):p.background;
+        const surface=colorAreas.has(area)?(area==="Text"?shown.Containers?.background:area==="Dashboard title"?shown["Top bar"]?.background:shown["Top bar"]?.background):p.background;
         spot.style.setProperty("background", area.startsWith("Accent")?p.color:surface||"#f4edff","important");
         spot.style.setProperty("color",area.startsWith("Accent")?readable(p.color||"#7362ac"):p.color||readable(surface||"#f4edff"),"important");
         spot.style.setProperty("border-color",shown.Containers?.border||"#ada0c4","important");
