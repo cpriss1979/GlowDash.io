@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, 'codex/automatic-contrast-layout']
     paths:
+      - 'home-redesign.*'
+      - 'tests/home-browser.test.mjs'
       - 'dashboard-appearance.*'
       - 'master-redesign.*'
       - 'dashboard-personalize.js'
@@ -32,4 +34,5 @@ jobs:
           node --check master-redesign.js
           node --check dashboard-layout.js
           node --check dashboard-personalize.js
-          node --test tests/appearance-browser.test.mjs
+          node --check home-redesign.js
+          node --test tests/appearance-browser.test.mjs tests/home-browser.test.mjs

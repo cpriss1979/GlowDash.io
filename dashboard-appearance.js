@@ -125,6 +125,7 @@
     wrap.append(input);host.append(wrap);return input;
   }
   function open(){
+    if(page==="Overview" && window.GlowHome){window.GlowHome.banner();return;}
     const owner=state, route=page, epoch=generation, d=dialog("Page image & layout");
     const config=structuredClone(prefs().images?.[route] || {mode:"theme",height:320,overlay:false});
     d.append(node("p","Background colors and designs are chosen in Customize this page. An image is optional; text contrast is automatic."));
@@ -263,6 +264,7 @@
     }
   }
   function setupLayout(){
+    if(page==="Overview"){content.style.minHeight="";content.classList.remove("gd-layout-editing");return;}
     if(dragging)return;
     for(const e of entries){
       e.el.querySelectorAll(":scope > .gd-layout-handle,:scope > .gd-layout-size,:scope > .gd-layout-position").forEach(n=>n.remove());
@@ -322,9 +324,10 @@
   }
   function refresh(){
     if(currentPage!==page || currentOwner!==state){editing=false;currentPage=page;currentOwner=state;}
+    if(page==="Overview"){toolbar?.remove();toolbar=null;content.style.minHeight="";scheduleContrast();return;}
     applyImage();setupLayout();drawToolbar();scheduleContrast();
   }
-  window.DashboardAppearance={open,refresh,scheduleContrast};
+  window.DashboardAppearance={open,refresh,scheduleContrast,homeImage:imageValue};
   const prior=render;
   render=function(){prior();refresh();};
   addEventListener("dashboard:account-changing",()=>{generation++;editing=false;dragging=false;document.querySelectorAll(".gd-appearance-dialog").forEach(d=>d.close());});

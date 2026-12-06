@@ -1,0 +1,10 @@
+GlowDash reusable design standards (implemented on Home only)
+
+Use the user's theme surfaces, borders, controls and readable text. Keep supplied illustration colors intact. Preserve independent element theme customization.
+Use a compact page title/subtitle with a single contextual customization control.
+Prefer purposeful containers, soft corners and balanced spacing. Avoid redundant action labels and permanent settings panels.
+Home cards are horizontal, approximately 110–142 pixels tall with 85–110 pixel artwork, responsive in three/two/one columns. Keep artwork contained, undistorted and locally loaded.
+Use subtle elevation only on interaction; honor reduced motion and provide visible keyboard focus.
+Keep appearance changes in existing per-account preferences. Draft dialog edits until Save; Cancel must not mutate data. Reset appearance only, with explicit confirmation.
+Use reliable existing data for optional summaries, never invented activity or private Finance balances.
+Future redesigns should follow these principles only when separately authorized. Do not apply Home CSS globally.

@@ -422,95 +422,7 @@
     });
     extent();
   }
-  function home(root) {
-    const cards = [
-      ["Shopping List", "Grocery List", "Items to buy for the house", "🧺"],
-      ["Wish List", "Wish List", "Things I would like to get", "☆"],
-      ["Time for You", "Little Joys", "Small things that brighten my day", "☀"],
-      ["Habit Tracker", "Habit Tracker", "Routines I am keeping up with", "✓"],
-      ["Games", "Games", "Games and activities", "🎮"],
-      ["Badges", "Badges", "Achievements I have earned", "🏅"],
-      [
-        "Collections",
-        "Collections",
-        "Items and collections I am tracking",
-        "▦",
-      ],
-      ["Journal", "Journal", "Personal thoughts and daily entries", "✎"],
-      ["Projects", "Projects", "Larger tasks and ongoing plans", "▱"],
-      ["Bible", "Scripture", "Bible reading and study", "📖"],
-      ["Finances", "Finance", "Balances, bills, and money activity", "▣"],
-      ["Daily priorities", "Tasks", "Important tasks and priorities", "☑"],
-    ];
-    for (const route of [...Object.keys(renderers), "Finances", "Bible", "Wish List", "Gift Planner", "Games", "Badges"]) {
-      if (route !== "Overview" && !cards.some(c => c[0] === route)) cards.push([route, names[route] || route, "Open " + (names[route] || route), {Calendar:"▦", Chores:"✓", Blog:"✎"}[route] || "◇"]);
-    }
-    const p = panel("Home", "A little space for everything that matters.");
-    p.classList.add("mr-home-page");
-    const artwork = node("div", undefined, "mr-home-artwork");
-    artwork.setAttribute("aria-hidden", "true");
-    p.append(artwork);
-    const grid = node("div", undefined, "mr-home-grid");
-    const chosen = state.redesignHomeSections || cards.map(c => c[0]);
-    const picker = disclosure("Choose Home sections", "home-sections", [], false);
-    for (const [route,title] of cards) {
-      const label = node("label"), check = node("input"); check.type="checkbox"; check.checked=chosen.includes(route);
-      check.onchange=()=>change("Choose Home sections",()=>{if(check.checked && state.redesignLayouts?.home) delete state.redesignLayouts.home[route];state.redesignHomeSections=check.checked?[...chosen,route]:chosen.filter(r=>r!==route);});
-      label.append(check, document.createTextNode(title)); picker.append(label);
-    }
-
-    const entries = [];
-    for (const [route, title, desc, icon] of cards.filter(c=>chosen.includes(c[0]))) {
-      const a = node("article", undefined, "mr-shortcut");
-      a.tabIndex = 0;
-      a.setAttribute("role", "link");
-      a.onkeydown = e => { if(e.target === a && e.key === "Enter" && !grid.classList.contains("mr-arranging")) go(route); };
-      a.onclick = (e) => {
-        e.preventDefault();
-        if (!grid.classList.contains("mr-arranging")) go(route);
-      };
-      a.append(
-        node("span", icon, "mr-icon"),
-        node("h3", title),
-        node("p", desc),
-        node("span", "Open →", "mr-open"),
-      );
-      grid.append(a);
-      entries.push([route,a]);
-    }
-    p.append(grid);
-    root.append(p);
-    arrange(grid, "home", entries);
-    const controls = node("section", undefined, "mr-home-controls");
-    const arrangeControl = p.querySelector('[data-arrange-control="home"]');
-    controls.append(picker, disclosure("Arrange Home", "home-arrange", [arrangeControl]));
-    const active = data("projects").filter(
-      (x) => !x.archived && x.status !== "Complete",
-    );
-    const chores = data("chores"),
-      trips = planning().trips || [];
-    root.append(
-      disclosure("At a glance", "home-preview", [
-        node(
-          "p",
-          active.length +
-            " active projects · " +
-            chores.filter((x) => !x.archived && x.checked !== day()).length +
-            " chores due · " +
-            chores.filter((x) => x.checked === day()).length +
-            " completed",
-        ),
-        node(
-          "p",
-          data("habits").filter((x) => !x.archived).length +
-            " habits · " +
-            trips.filter((x) => !x.archived).length +
-            " packing checklists",
-        ),
-      ]),
-    );
-    root.append(controls);
-  }
+  function home(root) { window.GlowHome.render(root); }
   function projects(root) {
     const list = data("projects"),
       categories = [
@@ -3714,7 +3626,7 @@
       root.classList.add("mr-content");
       managed(root);
       const action = undoByOwner.get(state);
-      if (action) {
+      if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
         root.append(target === "Overview" ? disclosure("Undo Arrange Home", "home-undo", [undoButton]) : undoButton);

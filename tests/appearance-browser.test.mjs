@@ -18,7 +18,7 @@ test.before(async()=>{
     }catch{res.statusCode=404;res.end("Not found");}
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));url="http://127.0.0.1:"+server.address().port;
-  browser=await chromium.launch({args:["--no-sandbox"]});
+  browser=await chromium.launch({...(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{}),args:["--no-sandbox"]});
 });
 test.after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
 async function open(){
@@ -71,45 +71,17 @@ test("the four named text colors remain customizable and general text picker is 
 });
 test("no empty image area for color-only pages; real images can be behind containers",async()=>{
  const {page,context}=await open();try{
-  await page.evaluate(()=>{state.dashboardAppearanceV2.images={Overview:{mode:"none"}};render();});
+  await page.evaluate(()=>{state.dashboardAppearanceV2.images={Projects:{mode:"none"}};go("Projects");});
   assert.equal(await page.locator(".gd-image-area").count(),0);
-  assert.equal(await page.locator(".mr-home-artwork").isVisible(),false);
   await page.evaluate(()=>{
     const c=document.createElement("canvas");c.width=2;c.height=2;
-    state.dashboardAppearanceV2.images.Overview={mode:"custom",src:c.toDataURL("image/jpeg"),overlay:true,height:450};render();
+    state.dashboardAppearanceV2.images.Projects={mode:"custom",src:c.toDataURL("image/jpeg"),overlay:true,height:450};render();
   });await settle(page);
   assert.equal(await page.locator(".gd-image-area").count(),1);
-  assert.equal(await page.locator(".mr-home-page").evaluate(el=>el.classList.contains("gd-has-overlay")),true);
+  assert.equal(await page.locator("#content").evaluate(el=>el.classList.contains("gd-has-overlay")),true);
   assert.equal(await page.locator(".gd-image-area").evaluate(el=>Math.round(el.getBoundingClientRect().height)),450);
-  await page.evaluate(()=>{state.dashboardAppearanceV2.images.Overview.overlay=false;render();});
-  assert.equal(await page.locator(".mr-home-page").evaluate(el=>el.classList.contains("gd-has-overlay")),false);
- }finally{await context.close();}
-});
-test("Home preserves intentional overlaps, sizes and layers after rendering and narrow screens",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>{
-    state.redesignLayouts.home={"Shopping List":{x:20,y:30,w:240,h:120,z:4,cw:1000},"Wish List":{x:20,y:30,w:240,h:120,z:2,cw:1000}};render();
-  });
-  const cards=page.locator(".mr-home-grid>.mr-shortcut");
-  assert.equal(await cards.nth(0).evaluate(el=>el.style.top),"30px");
-  assert.equal(await cards.nth(1).evaluate(el=>el.style.top),"30px");
-  assert.equal(await cards.nth(0).evaluate(el=>el.style.zIndex),"4");
-  const saved=await page.evaluate(()=>JSON.stringify(state.redesignLayouts));
-  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(350);
-  assert.equal(await page.evaluate(()=>JSON.stringify(state.redesignLayouts)),saved);
-  assert.ok(await cards.nth(0).evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.clientWidth+1));
- }finally{await context.close();}
-});
-test("Home exact position editor saves size, overlap and front-to-back order",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>{const c=document.querySelector('[data-arrange-control="home"]');c.closest("details").open=true;c.click();});
-  await page.locator(".mr-shortcut .mr-position").first().click();
-  const d=page.getByRole("dialog",{name:/Arrange Shopping List/});
-  await d.locator('[name="x"]').fill("25");await d.locator('[name="y"]').fill("40");
-  await d.locator('[name="w"]').fill("210");await d.locator('[name="h"]').fill("100");await d.locator('[name="z"]').fill("6");
-  await d.getByRole("button",{name:"Save",exact:true}).click();
-  const saved=await page.evaluate(()=>state.redesignLayouts.home["Shopping List"]);
-  assert.equal(saved.x,25);assert.equal(saved.y,40);assert.equal(saved.w,210);assert.equal(saved.h,100);assert.equal(saved.z,6);
+  await page.evaluate(()=>{state.dashboardAppearanceV2.images.Projects.overlay=false;render();});
+  assert.equal(await page.locator("#content").evaluate(el=>el.classList.contains("gd-has-overlay")),false);
  }finally{await context.close();}
 });
 test("other page containers support keyboard movement, size controls and account isolation",async()=>{
@@ -139,7 +111,7 @@ test("main pages still render without appearance runtime errors",async()=>{
  const {page,context,errors}=await open();try{
   for(const route of ["Calendar","Projects","Quick notes","Finances","Journal","Blog","Overview"]){
     await page.evaluate(route=>go(route),route);await settle(page);
-    assert.equal(await page.locator(".gd-page-tools").count(),1);
+    assert.equal(await page.locator(".gd-page-tools").count(),route==="Overview"?0:1);
   }
   assert.deepEqual(errors.filter(e=>!/firebase|Failed to fetch|network|fetch/i.test(e)),[]);
  }finally{await context.close();}
@@ -147,12 +119,13 @@ test("main pages still render without appearance runtime errors",async()=>{
 
 test("image settings save through the existing pipeline and leave page content intact",async()=>{
  const {page,context}=await open();try{
+  await page.evaluate(()=>go("Projects"));
   const before=await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow}));
   await page.locator(".gd-page-tools").getByRole("button",{name:"Page image & layout",exact:true}).click();
   const d=page.getByRole("dialog",{name:"Page image & layout",exact:true});
   await d.getByLabel("Image",{exact:true}).selectOption("none");
   await d.getByRole("button",{name:"Save image settings",exact:true}).click();
-  assert.equal(await page.evaluate(()=>JSON.parse(window.savedAppearance).dashboardAppearanceV2.images.Overview.mode),"none");
+  assert.equal(await page.evaluate(()=>JSON.parse(window.savedAppearance).dashboardAppearanceV2.images.Projects.mode),"none");
   assert.deepEqual(await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow})),before);
   await page.evaluate(()=>{state=JSON.parse(window.savedAppearance);render();});
   assert.equal(await page.locator(".gd-image-area").count(),0);
@@ -167,19 +140,5 @@ test("failed layout save rolls back its preferences",async()=>{
   const handle=page.locator(".gd-layout-handle").first();await handle.focus();await handle.press("ArrowDown");
   assert.equal(await page.evaluate(()=>Boolean(state.dashboardAppearanceV2.layouts?.Projects)),false);
   assert.match(messages[0],/could not be saved/);
- }finally{await context.close();}
-});
-test("pointer dragging moves Home cards and survives rerender",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>{const c=document.querySelector('[data-arrange-control="home"]');c.closest("details").open=true;c.click();});
-  const handle=page.locator(".mr-home-grid .mr-move").first();
-  await handle.scrollIntoViewIfNeeded();
-  const box=await handle.boundingBox();
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
-  await page.mouse.move(box.x+box.width/2+35,box.y+box.height/2+45,{steps:6});await page.mouse.up();
-  const saved=await page.evaluate(()=>state.redesignLayouts.home["Shopping List"]);
-  assert.ok(saved.x>=30);assert.ok(saved.y>=40);
-  await page.evaluate(()=>render());
-  assert.equal(await page.locator(".mr-home-grid>.mr-shortcut").first().evaluate(el=>parseFloat(el.style.top)),saved.y);
  }finally{await context.close();}
 });
