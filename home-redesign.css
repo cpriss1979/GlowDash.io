@@ -37,3 +37,60 @@ body.glow-redesign .gh-dialog :is(input,select,button){color:var(--gh-ink)!impor
 @media(max-width:1250px){body.glow-redesign #content .gh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){body.glow-redesign #content .gh-grid{grid-template-columns:minmax(0,1fr)}body.glow-redesign #content .gh-heading{align-items:flex-start;gap:8px}.gh-menu summary{font-size:.8rem;padding:10px 8px}.gh-heading>div{min-width:0}.gh-dialog fieldset{grid-template-columns:1fr}.gh-dialog{padding:16px!important}.gh-order{flex-wrap:wrap}.gh-order span{flex-basis:50%}body.glow-redesign #content .gh-banner{padding:14px}.gh-welcome{padding:14px}}
 @media(prefers-reduced-motion:reduce){body.glow-redesign #content .gh-card{transition:none!important;transform:none!important}}
+
+/* Home customization only: framed previews, soft settings groups and compact actions. */
+body.glow-redesign dialog.gh-dialog{--gh-soft:color-mix(in srgb,var(--gh-ink) 4%,var(--gh-panel));--gh-selected:color-mix(in srgb,var(--gh-accent) 13%,var(--gh-panel));--gh-border:color-mix(in srgb,var(--gh-line) 55%,transparent);width:min(760px,calc(100vw - 28px));padding:0!important;border-radius:26px!important;box-shadow:0 24px 80px #0005;overflow:hidden;max-height:90dvh}
+body.glow-redesign dialog.gh-dialog[open]{display:flex;flex-direction:column}
+.gh-dialog .gh-dialog-header{padding:25px 28px 20px;background:linear-gradient(125deg,var(--gh-selected),var(--gh-panel) 70%);border-bottom:1px solid var(--gh-border);flex-shrink:0}
+.gh-dialog .gh-eyebrow{display:block;font-size:.7rem!important;font-weight:700;letter-spacing:.14em;line-height:1.5;margin-bottom:9px}
+body.glow-redesign .gh-dialog .gh-dialog-header h2{font-size:1.65rem!important;line-height:1.2;margin:0 0 8px!important;font-weight:650;letter-spacing:-.025em;color:var(--gh-ink)!important}
+.gh-dialog .gh-dialog-header p{font-size:.9rem;line-height:1.5;margin:0}
+.gh-dialog .gh-dialog-body{padding:22px 28px;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+.gh-dialog .gh-dialog-footer{margin:0;padding:16px 28px;justify-content:flex-end;align-items:center;border-top:1px solid var(--gh-border);background:var(--gh-panel);flex-shrink:0;gap:10px}
+body.glow-redesign .gh-dialog button{background:var(--gh-soft)!important;color:var(--gh-ink)!important;border:1px solid var(--gh-border)!important;border-radius:12px;box-shadow:none;min-height:40px;padding:9px 15px;font-weight:600;font-size:.875rem!important;transition:background .15s,border-color .15s,box-shadow .15s}
+body.glow-redesign .gh-dialog button:hover:not(:disabled){background:var(--gh-selected)!important;border-color:var(--gh-accent)!important}
+body.glow-redesign .gh-dialog .gh-dialog-footer>button:last-child{background:var(--gh-accent)!important;color:var(--mr-action-ink,var(--gh-ink))!important;border-color:var(--gh-accent)!important;padding-inline:22px;box-shadow:0 3px 12px color-mix(in srgb,var(--gh-accent) 20%,transparent)}
+body.glow-redesign .gh-dialog .gh-dialog-footer>button:first-child{background:transparent!important;border-color:transparent!important}
+.gh-dialog .gh-setting-group{padding:18px;margin:14px 0 0;border:1px solid var(--gh-border);border-radius:18px;background:var(--gh-soft)}
+body.glow-redesign .gh-dialog h3{font-size:1rem!important;line-height:1.35;margin:0 0 12px!important;font-weight:650;color:var(--gh-ink)!important}
+.gh-dialog .gh-group-note{font-size:.875rem;line-height:1.5;margin:0 0 14px}
+.gh-dialog .gh-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:14px 0 0;font-size:.9rem;line-height:1.4}
+.gh-dialog .gh-field:first-of-type{margin-top:0}.gh-dialog .gh-field-label{font-weight:550}
+.gh-dialog .gh-field-text{display:grid;grid-template-columns:1fr;gap:7px}.gh-dialog .gh-field-text input{width:100%}
+body.glow-redesign .gh-dialog :is(input:not([type=checkbox]):not([type=range]):not([type=file]),select){background:var(--gh-panel)!important;border:1px solid var(--gh-border)!important;border-radius:11px;padding:10px 12px;min-height:40px;box-shadow:none}
+body.glow-redesign .gh-dialog .gh-field-checkbox input{appearance:none!important;-webkit-appearance:none!important;width:38px!important;height:23px!important;border-radius:20px!important;border:1px solid var(--gh-border)!important;background:color-mix(in srgb,var(--gh-ink) 20%,var(--gh-panel))!important;position:relative;cursor:pointer;flex-shrink:0;margin:0!important;min-width:38px;min-height:23px;padding:0!important}
+.gh-dialog .gh-field-checkbox input:after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:var(--gh-panel);box-shadow:0 1px 3px #0003;transition:transform .15s}
+body.glow-redesign .gh-dialog .gh-field-checkbox input:checked{background:var(--gh-accent)!important}.gh-dialog .gh-field-checkbox input:checked:after{transform:translateX(15px)}
+.gh-dialog .gh-field-select:has(.gh-segments){display:block}.gh-dialog .gh-segments{display:flex;gap:5px;padding:4px;background:var(--gh-panel);border:1px solid var(--gh-border);border-radius:13px;margin-top:8px}
+body.glow-redesign .gh-dialog .gh-segments button{flex:1;min-width:0;min-height:37px;padding:8px 6px;border-color:transparent!important;border-radius:9px;background:transparent!important;font-weight:500}
+body.glow-redesign .gh-dialog .gh-segments button[aria-pressed=true]{background:var(--gh-selected)!important;box-shadow:0 2px 6px #0000000d;border-color:var(--gh-border)!important;font-weight:700}
+.gh-dialog .gh-field-range{display:grid;grid-template-columns:auto minmax(100px,1fr);gap:18px}.gh-dialog input[type=range]{width:100%;accent-color:var(--gh-accent);min-height:28px;border:0!important;padding:0}
+.gh-dialog .gh-preview-frame{padding:14px;border:1px solid var(--gh-border);border-radius:20px;background:var(--gh-soft)}
+.gh-dialog .gh-preview-frame .gh-eyebrow{margin:0 0 10px 3px}
+body.glow-redesign .gh-dialog .gh-preview-frame .gh-banner{margin:0;height:155px;padding:15px;border:1px solid var(--gh-border)}
+body.glow-redesign .gh-dialog .gh-preview-frame .gh-banner[data-size=Compact]{height:130px}
+body.glow-redesign .gh-dialog .gh-preview-frame .gh-banner[data-size=Large]{height:180px}
+.gh-dialog .gh-preview-frame .gh-welcome{padding:13px 16px;max-width:90%}
+body.glow-redesign .gh-dialog .gh-preview-frame .gh-welcome h2{font-size:1.15rem!important}
+.gh-dialog .gh-preview-frame:has(.gh-banner[hidden]):after{content:'Banner hidden on Home';display:block;text-align:center;padding:20px;font-size:.875rem}
+.gh-dialog .gh-field-file{align-items:flex-start;display:grid;grid-template-columns:1fr}.gh-dialog input[type=file]{width:100%;font-size:.8rem!important;border:0!important;background:transparent!important;padding:0}
+.gh-dialog input[type=file]::file-selector-button{border:1px solid var(--gh-border);border-radius:10px;padding:9px 12px;margin-right:12px;color:var(--gh-ink);background:var(--gh-panel);font:inherit;cursor:pointer}
+.gh-dialog .gh-image-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gh-dialog .gh-status:empty{display:none}.gh-dialog .gh-status{margin:10px 0 0}
+.gh-dialog .gh-selection-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}.gh-dialog .gh-selection-bar .gh-status{margin:0;font-size:.85rem;font-weight:600;padding:8px 11px;border-radius:20px;background:var(--gh-selected)}.gh-dialog .gh-selection-bar .gh-actions{margin:0;gap:6px}
+body.glow-redesign .gh-dialog .gh-selection-bar button{padding:6px 10px;min-height:34px;background:transparent!important;font-size:.8rem!important}
+body.glow-redesign .gh-dialog .gh-choice-group{margin:0 0 22px;padding:0;border:0;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gh-dialog .gh-choice-group legend{padding:0;margin-bottom:11px;font-size:.95rem;font-weight:650;letter-spacing:.015em}
+body.glow-redesign .gh-dialog .gh-option{padding:10px 12px;border:1px solid var(--gh-border);border-radius:15px;background:var(--gh-soft);cursor:pointer;transition:background .15s,border-color .15s;min-width:0;gap:10px}
+body.glow-redesign .gh-dialog .gh-option.is-selected{background:var(--gh-selected);border-color:color-mix(in srgb,var(--gh-accent) 70%,var(--gh-border));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gh-accent) 12%,transparent)}
+.gh-dialog .gh-option:hover{border-color:var(--gh-accent)!important}.gh-dialog .gh-option span{font-size:.875rem;font-weight:550;line-height:1.3;min-width:0}.gh-dialog .gh-option img{width:46px;height:46px;flex-shrink:0}.gh-dialog .gh-option input{flex-shrink:0;cursor:pointer}
+.gh-dialog .gh-order-list{display:grid;gap:9px;margin:14px 0 18px}
+body.glow-redesign .gh-dialog .gh-order{padding:9px 12px;gap:12px;border:1px solid var(--gh-border);border-radius:16px;background:var(--gh-soft);flex-wrap:nowrap;cursor:grab;transition:background .15s,border-color .15s}
+.gh-dialog .gh-order:hover{background:var(--gh-selected);border-color:var(--gh-accent)}.gh-dialog .gh-order:active{cursor:grabbing}.gh-dialog .gh-order .gh-drag-grip{flex:0 0 13px;font-size:22px;line-height:1;opacity:.65}.gh-dialog .gh-order img{width:48px;height:48px;flex-shrink:0}.gh-dialog .gh-order-name{font-weight:550;font-size:.95rem;line-height:1.3}.gh-dialog .gh-move-controls{display:flex;gap:5px;flex-shrink:0}
+body.glow-redesign .gh-dialog .gh-move{width:32px;min-height:32px;height:32px;padding:0;font-size:1.3rem!important;line-height:1;border-radius:9px;background:var(--gh-panel)!important;display:grid;place-items:center}.gh-dialog .gh-move:disabled{opacity:.3}
+body.glow-redesign dialog.gh-reset-dialog{width:min(510px,calc(100vw - 28px))}.gh-dialog .gh-reset-note{padding:6px 0 18px}.gh-dialog .gh-reset-note p,.gh-dialog .gh-preserve-note p{font-size:.9rem;line-height:1.6;margin:0}.gh-dialog .gh-preserve-note{padding:16px 18px;background:var(--gh-selected);border:1px solid var(--gh-border);border-radius:16px}.gh-dialog .gh-preserve-note strong{display:block;font-size:.9rem;margin-bottom:5px}
+@media(max-width:620px){.gh-dialog .gh-dialog-header{padding:20px}.gh-dialog .gh-dialog-body{padding:18px}.gh-dialog .gh-dialog-footer{padding:14px 18px}body.glow-redesign .gh-dialog .gh-dialog-header h2{font-size:1.4rem!important}body.glow-redesign .gh-dialog .gh-choice-group{grid-template-columns:1fr}.gh-dialog .gh-order .gh-order-name{flex:1;font-size:.875rem}.gh-dialog .gh-order{gap:8px!important}.gh-dialog .gh-setting-group{padding:14px}.gh-dialog .gh-field-range{grid-template-columns:1fr;gap:6px}.gh-dialog .gh-dialog-footer button{flex:1}.gh-dialog .gh-segments button{font-size:.8rem!important}.gh-dialog .gh-order .gh-drag-grip{flex-basis:10px}}
+@media(prefers-reduced-motion:reduce){.gh-dialog *{transition:none!important}}
+body.glow-redesign .gh-dialog .gh-option input[type=checkbox]{appearance:none!important;-webkit-appearance:none!important;position:relative;width:21px!important;height:21px!important;min-width:21px;min-height:21px;border-radius:7px!important;border:1px solid var(--gh-line)!important;background:var(--gh-panel)!important;margin:0!important;padding:0!important}
+body.glow-redesign .gh-dialog .gh-option input[type=checkbox]:checked{background:var(--gh-accent)!important;border-color:var(--gh-accent)!important}
+.gh-dialog .gh-option input[type=checkbox]:checked:after{content:'';position:absolute;left:6px;top:3px;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+body.glow-redesign dialog.gh-dialog .gh-field-checkbox input[type=checkbox]{min-width:38px!important;max-width:38px!important;inline-size:38px!important;flex:0 0 38px!important}
