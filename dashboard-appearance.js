@@ -130,6 +130,7 @@
     d.append(node("p","Background colors and designs are chosen in Customize this page. An image is optional; text contrast is automatic."));
     const label=node("label","Image"),select=node("select");
     [["theme","Use this theme’s image, if it has one"],["none","No image — color / design only"],["custom","My uploaded image"]].forEach(([v,t])=>select.add(new Option(t,v)));
+    select.setAttribute("aria-label","Image");
     select.value=config.mode||"theme";label.append(select);d.append(label);
     const upload=field(d,"Upload an image","file");upload.accept="image/jpeg,image/png,image/webp,image/gif,image/avif";
     const overlay=field(d,"Let containers sit over the image","checkbox",config.overlay);
