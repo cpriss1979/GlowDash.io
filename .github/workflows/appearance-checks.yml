@@ -3,6 +3,7 @@ on:
   push:
     branches: [main, 'codex/automatic-contrast-layout']
     paths:
+      - 'index.html'
       - 'home-redesign.*'
       - 'tests/home-browser.test.mjs'
       - 'dashboard-appearance.*'
