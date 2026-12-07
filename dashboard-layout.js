@@ -161,6 +161,7 @@
   palette.id='pagePalette';
   body.append(palette);
   function openPalette(){
+    if(window.GlowThemeStudio){window.DashboardThemes.open();return;}
     const route=page,owner=state;
     const d=modal('Customize '+(page==='Overview'?'Home':page));
     d.append(button('Dashboard themes',()=>{d.close();window.DashboardThemes.open()}));

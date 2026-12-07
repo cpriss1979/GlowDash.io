@@ -51,22 +51,16 @@ test("automatic contrast follows light, dark, and transparent nested surfaces",a
   assert.equal(await page.locator("#contrastFixture span").evaluate(el=>getComputedStyle(el).color),"rgb(0, 0, 0)");
  }finally{await context.close();}
 });
-test("the four named text colors remain customizable and general text picker is absent",async()=>{
+test("obsolete text overrides stay stored but automatic contrast controls text",async()=>{
  const {page,context}=await open();try{
   await page.evaluate(()=>{
-    state.redesignAppearance={regions:{Text:{color:"#ff0000"},"Dashboard title":{color:"#123456"},Username:{color:"#654321"},Time:{color:"#abcdef"},Date:{color:"#fedcba"}}};
-    state.dashboardPersonalization??={};state.dashboardPersonalization.clockColors={};
-    render();DashboardThemes.open();
+    state.redesignAppearance={regions:{Time:{color:"#abcdef"},Date:{color:"#fedcba"}}};
+    state.dashboardPersonalization??={};state.dashboardPersonalization.clockColors={digitalClock:"#abcdef"};render();DashboardThemes.open();
   });await settle(page);
-  assert.equal(await page.locator("#appPageTitle").evaluate(el=>getComputedStyle(el).color),"rgb(18, 52, 86)");
-  assert.equal(await page.locator("#dashboardGreeting").evaluate(el=>getComputedStyle(el).color),"rgb(101, 67, 33)");
-  assert.equal(await page.locator("#digitalClock").evaluate(el=>getComputedStyle(el).color),"rgb(171, 205, 239)");
-  assert.equal(await page.locator("#date").evaluate(el=>getComputedStyle(el).color),"rgb(254, 220, 186)");
-  assert.equal(await page.getByRole("button",{name:"Change text color",exact:true}).count(),0);
-  assert.equal(await page.getByRole("button",{name:"Change username color",exact:true}).count(),1);
-  await page.locator(".mr-theme-editor").getByRole("button",{name:"Close",exact:true}).click();
-  await page.evaluate(()=>DashboardLayout.openPalette());
-  assert.equal(await page.locator('[data-region="Text"]').count(),0);
+  assert.notEqual(await page.locator("#digitalClock").evaluate(el=>getComputedStyle(el).color),"rgb(171, 205, 239)");
+  assert.equal(await page.evaluate(()=>state.dashboardPersonalization.clockColors.digitalClock),"#abcdef");
+  assert.equal(await page.getByRole("dialog",{name:"Theme Studio"}).count(),1);
+  assert.equal(await page.locator('.ts-dialog').getByLabel(/text color/i).count(),0);
  }finally{await context.close();}
 });
 test("no empty image area for color-only pages; real images can be behind containers",async()=>{

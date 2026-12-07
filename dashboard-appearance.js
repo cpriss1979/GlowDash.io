@@ -21,10 +21,14 @@
   let generation=0, editing=false, currentPage=page, currentOwner=state, entries=[], toolbar, imageArea, raf=0, dragging=false;
   const customSelector="#digitalClock,#date,#dashboardGreeting,#appPageTitle,#title";
   const originalInk=new WeakMap();
+  const colorCanvas=document.createElement('canvas');colorCanvas.width=colorCanvas.height=1;
+  const colorContext=colorCanvas.getContext('2d',{willReadFrequently:true});
   function rgba(value) {
     const parts=String(value).match(/[\d.]+/g);
-    if(!parts || !/^rgba?\(/.test(value))return [255,255,255,0];
-    return [Number(parts[0]),Number(parts[1]),Number(parts[2]),parts.length>3?Number(parts[3]):1];
+    if(parts && /^rgba?\(/.test(value))return [Number(parts[0]),Number(parts[1]),Number(parts[2]),parts.length>3?Number(parts[3]):1];
+    if(!CSS.supports('color',value||''))return [0,0,0,0];
+    colorContext.clearRect(0,0,1,1);colorContext.fillStyle=value;colorContext.fillRect(0,0,1,1);
+    const data=[...colorContext.getImageData(0,0,1,1).data];data[3]/=255;return data;
   }
   function blend(front,back) {
     const a=front[3];return [0,1,2].map(i=>front[i]*a+back[i]*(1-a)).concat(1);
@@ -34,47 +38,57 @@
     const l=linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;
     return (l+.05)/.05 >= 1.05/(l+.05) ? "#000000" : "#ffffff";
   }
-  function customInk(el) {
-    const regions=state.redesignAppearance?.regions || {};
-    const clocks=state.dashboardPersonalization?.clockColors || {};
-    if(el.id==="digitalClock")return clocks.digitalClock || regions.Time?.color;
-    if(el.id==="date")return clocks.date || regions.Date?.color;
-    if(el.id==="dashboardGreeting")return regions.Username?.color;
-    if(el.id==="appPageTitle" || el.id==="title")return regions["Dashboard title"]?.color || regions["Shell text"]?.color;
-  }
+  // Preserve semantic colors when readable; ignore obsolete manual foreground preferences.
+  const scrims=new WeakMap(), semanticInk=new WeakMap();
+  const luminance=c=>{const a=c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return a[0]*.2126+a[1]*.7152+a[2]*.0722;};
+  const contrastRatio=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
   function contrast() {
     raf=0; observer.disconnect();
     try {
       const cache=new Map();
       function surface(el) {
-        if(!el || el===document.documentElement)return [255,255,255,1];
+        if(!el || el===document.documentElement)return {colors:[[255,255,255,1]],image:false};
         if(cache.has(el))return cache.get(el);
-        const style=getComputedStyle(el), base=surface(el.parentElement);
-        let color=rgba(style.backgroundColor);
-        // CSS gradients are sampled at their middle; image areas are decorative, beneath opaque cards.
-        if(/gradient\(/.test(style.backgroundImage)){
-          const stops=[...style.backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map(m=>rgba(m[0]));
-          if(stops.length)color=[0,1,2,3].map(i=>stops.reduce((sum,c)=>sum+c[i],0)/stops.length);
+        const style=getComputedStyle(el),parent=surface(el.parentElement),fill=rgba(style.backgroundColor);
+        let colors=parent.colors.map(c=>blend(fill,c)),image=fill[3]>=.99?false:parent.image;
+        // Composite background layers from back to front, including modern color() values.
+        const layers=[];let depth=0,start=0;
+        for(let i=0;i<style.backgroundImage.length;i++){const ch=style.backgroundImage[i];if(ch==='(')depth++;else if(ch===')')depth--;else if(ch===','&&depth===0){layers.push(style.backgroundImage.slice(start,i));start=i+1;}}
+        layers.push(style.backgroundImage.slice(start));
+        for(const layer of layers.reverse()){
+          if(/url\(/.test(layer)){image=true;continue;}
+          if(/gradient\(/.test(layer)){
+            const stops=[...layer.matchAll(/(?:rgba?|color|oklab|oklch|lab|lch)\([^)]*\)/g)].map(m=>rgba(m[0]));
+            if(stops.length){colors=stops.flatMap(c=>colors.map(b=>blend(c,b))).slice(0,30);if(stops.every(c=>c[3]>=.99))image=false;}
+          }
         }
-        const result=blend(color,base);cache.set(el,result);return result;
+        const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
-      for(const el of document.body.querySelectorAll("*")) {
-        if(el.closest("svg,canvas,script,style,template,[hidden]") || el.matches('input[type=color],img,video'))continue;
-        const text=[...el.childNodes].some(n=>n.nodeType===3 && n.textContent.trim());
-        if(!text && !el.matches("input,textarea,select"))continue;
-        const special=el.closest(customSelector);
-        const chosen=special && customInk(special);
-        // Keep intentional theme-editor previews and the four named text exceptions.
-        if(el.closest(".mr-theme-map") || (chosen && CSS.supports("color",chosen))) {
-          if(chosen)el.style.setProperty("color",chosen,"important");
-          else if(originalInk.has(el)){const [v,p]=originalInk.get(el);v?el.style.setProperty("color",v,p):el.style.removeProperty("color");originalInk.delete(el);}
-          continue;
+      for(const el of document.body.querySelectorAll('*')){
+        if(el.closest('svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+        if(!text&&!el.matches('input,textarea,select'))continue;
+        if(scrims.has(el)){const old=scrims.get(el);for(const [key,value,priority] of old)value?el.style.setProperty(key,value,priority):el.style.removeProperty(key);scrims.delete(el);cache.delete(el);}
+        el.dataset.autoContrast='';
+        let {colors,image}=surface(el);
+        const dark=Math.min(...colors.map(c=>contrastRatio([0,0,0],c))),light=Math.min(...colors.map(c=>contrastRatio([255,255,255],c)));
+        let ink=dark>=light?'#000000':'#ffffff';
+        // A local solid text surface guarantees contrast over arbitrary photos and opposing gradient stops.
+        if(image||Math.max(dark,light)<4.5){
+          const bg=ink==='#000000'?'#ffffff':'#141320';
+          scrims.set(el,['background-color','background-image','box-decoration-break','-webkit-box-decoration-break'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]));
+          el.style.setProperty('background-color',bg,'important');
+          if(getComputedStyle(el).backgroundImage!=='none')el.style.setProperty('background-image','none','important');
+          el.style.setProperty('box-decoration-break','clone');el.style.setProperty('-webkit-box-decoration-break','clone');
+          colors=ink==='#000000'?[[255,255,255,1]]:[[20,19,32,1]];cache.set(el,{colors,image:false});
         }
-        if(!originalInk.has(el))originalInk.set(el,[el.style.getPropertyValue("color"),el.style.getPropertyPriority("color")]);
-        const ink=inkFor(surface(el));
-        if(el.style.getPropertyValue("color")!==ink || el.style.getPropertyPriority("color")!=="important")el.style.setProperty("color",ink,"important");
-        // Muted theme text must still retain readable contrast.
-        if(getComputedStyle(el).opacity!=="1" && el.matches("p,small,label,span,summary"))el.style.opacity="1";
+        if(el.matches('.cf-status,.cf-warning,.cf-error,.positive,.negative,.success,.danger,[data-status]')){
+          if(!semanticInk.has(el))semanticInk.set(el,getComputedStyle(el).color);
+          const original=rgba(semanticInk.get(el));
+          if(Math.min(...colors.map(c=>contrastRatio(original,c)))>=4.5)ink=semanticInk.get(el);
+          else {const target=ink==='#000000'?0:255;for(let t=.1;t<=1;t+=.1){const candidate=original.map((v,i)=>i===3?1:Math.round(v+(target-v)*t));if(Math.min(...colors.map(c=>contrastRatio(candidate,c)))>=4.5){ink='rgb('+candidate.slice(0,3).join(',')+')';break;}}}
+        }
+        if(el.style.getPropertyValue('color')!==ink||el.style.getPropertyPriority('color')!=='important')el.style.setProperty('color',ink,'important');
       }
     } finally { observe(); }
   }
@@ -93,6 +107,8 @@
     return "";
   }
   function imageValue(config){
+    const themed=window.GlowThemeStudio?.hero(config);
+    if(themed!==null && themed!==undefined)return themed==='none'?'':themed;
     if(config.mode==="none")return "";
     if(config.mode==="custom"){
       return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(config.src||"") ? 'url("'+config.src+'")' : "";
