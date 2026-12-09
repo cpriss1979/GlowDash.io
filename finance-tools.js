@@ -147,6 +147,22 @@ function paydayPlan(account,today,fallbackEnd){
  return {cutoff,items:[...before,...orderedPayday],before,onDay,bills,unknown,available,after,
   lowest,firstShort,firstShortBalance,preDeposit,conditionalShortfall,hasPayday};
 }
+// Project to the selected month without treating expected income as received cash.
+function monthAccount(account,month,today){
+ const start=month+'-01';
+ if(start<=today)return {...account,periodStart:today,monthProjected:false};
+ const earlier=(account.future||[]).filter(x=>x.date<start);
+ const opening=account.current==null?null:account.current+earlier.reduce((n,x)=>n+x.delta,0);
+ return {...account,current:opening,future:(account.future||[]).filter(x=>x.date>=start),periodStart:start,monthProjected:true};
+}
+function monthBreakdown(account,month,today){
+ const a=monthAccount(account,month,today),end=monthEnd(month);
+ const entries=a.future.filter(x=>x.date<=end);
+ const incoming=entries.filter(x=>x.delta>0).reduce((n,x)=>n+x.delta,0);
+ const outgoing=-entries.filter(x=>x.delta<0).reduce((n,x)=>n+x.delta,0);
+ const cushion=a.cushion||0;
+ return {opening:a.current,entries,incoming,outgoing,cushion,left:a.current==null?null:a.current+incoming-outgoing-cushion};
+}
 // Read-only period projection. Account.current already includes cleared activity.
 function paycheckPeriods(account,today,fallbackEnd){
  const future=account.future||[];
@@ -303,5 +319,5 @@ function restorationConflicts(model,core,parts){
  }
  return [...new Set(conflicts)];
 }
-const api={paycheckPeriods,balanceModelOn,restoreModel,restorationConflicts,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
+const api={monthAccount,monthBreakdown,paycheckPeriods,balanceModelOn,restoreModel,restorationConflicts,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

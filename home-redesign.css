@@ -103,3 +103,6 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{border:0!important;bord
 html body.glow-redesign #appMobileHeader#appMobileHeader::before{inset:0!important;border-radius:0!important}
 /* Shell theme borders otherwise default to medium (3px), creating an outer gap. */
 html body.glow-redesign:is(body,#headerFlush):is(body,#shellFlush):is(body,#edgeFlush){border-width:0!important}
+/* Join the shell surfaces without moving the profile area. */
+html body.glow-redesign>aside:is(aside,#joinedSidebar){border-right-width:0!important;border-top-width:0!important;border-radius:0!important;outline:0!important}
+html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!important;right:0!important;border-left-width:0!important;border-right-width:0!important}

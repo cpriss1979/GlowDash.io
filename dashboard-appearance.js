@@ -52,9 +52,11 @@
         const style=getComputedStyle(el),parent=surface(el.parentElement),fill=rgba(style.backgroundColor);
         let colors=parent.colors.map(c=>blend(fill,c)),image=fill[3]>=.99?false:parent.image;
         // Composite background layers from back to front, including modern color() values.
+        // Image payloads can be large data URLs; only their presence matters for contrast.
+        const background=style.backgroundImage.replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g,'url(image)');
         const layers=[];let depth=0,start=0;
-        for(let i=0;i<style.backgroundImage.length;i++){const ch=style.backgroundImage[i];if(ch==='(')depth++;else if(ch===')')depth--;else if(ch===','&&depth===0){layers.push(style.backgroundImage.slice(start,i));start=i+1;}}
-        layers.push(style.backgroundImage.slice(start));
+        for(let i=0;i<background.length;i++){const ch=background[i];if(ch==='(')depth++;else if(ch===')')depth--;else if(ch===','&&depth===0){layers.push(background.slice(start,i));start=i+1;}}
+        layers.push(background.slice(start));
         for(const layer of layers.reverse()){
           if(/url\(/.test(layer)){image=true;continue;}
           if(/gradient\(/.test(layer)){

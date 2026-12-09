@@ -1384,7 +1384,7 @@ function oneTimeBill(){
 const monthName=(value,withYear=false)=>new Intl.DateTimeFormat('en-US',{month:'long',...(withYear?{year:'numeric'}:{}),timeZone:'UTC'}).format(new Date(value+'-01T00:00:00Z'));
 function changeMonth(value){
  if(/^\d{4}-(0[1-9]|1[0-2])$/.test(value)&&value>='1900-01'&&value<='2199-12'){
-  billMonth=value;calendarDay='';redrawFinanceInPlace();
+  billMonth=value;periodOffset=0;calendarDay='';redrawFinanceInPlace();
  }
 }
 
@@ -1396,7 +1396,7 @@ function monthPicker(){
  function paintCalendar(){label.textContent=monthName(shown,true);month.value=shown;days.replaceChildren();
   for(const day of ['Su','Mo','Tu','We','Th','Fr','Sa'])days.append(e('small',day));
   for(let i=0;i<new Date(shown+'-01T00:00:00Z').getUTCDay();i++)days.append(e('span'));
-  for(let day=1;day<=Number(T.monthEnd(shown).slice(-2));day++){const date=shown+'-'+String(day).padStart(2,'0');const button=b(String(day),()=>{billMonth=shown;calendarDay=date;picker.open=false;redrawFinanceInPlace()});button.setAttribute('aria-label',dateLabel(date));button.setAttribute('aria-pressed',String(date===(calendarDay||today())));days.append(button)}
+  for(let day=1;day<=Number(T.monthEnd(shown).slice(-2));day++){const date=shown+'-'+String(day).padStart(2,'0');const button=b(String(day),()=>{billMonth=shown;periodOffset=0;calendarDay=date;picker.open=false;redrawFinanceInPlace()});button.setAttribute('aria-label',dateLabel(date));button.setAttribute('aria-pressed',String(date===(calendarDay||today())));days.append(button)}
  }
  const move=delta=>{const d=new Date(shown+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);const next=d.toISOString().slice(0,7);if(next>='1900-01'&&next<='2199-12'){shown=next;paintCalendar()}};
  month.onchange=()=>{if(/^\d{4}-(0[1-9]|1[0-2])$/.test(month.value)&&month.value>='1900-01'&&month.value<='2199-12'){shown=month.value;paintCalendar()}};
@@ -1979,7 +1979,8 @@ let lastScope,periodOffset=0;
 function financePeriodMode(){try{return localStorage.getItem(preferenceKey()+'-period')==='month'?'month':'paycheck'}catch{return 'paycheck'}}
 function periodDetails(menu,a,period){
  const detail=e('details',undefined,'wb-period-detail');detail.append(e('summary','View calculation'));
- detail.append(e('p','Starting balance · '+dollars(period.opening)));
+ detail.append(e('p','Starting balance / carried forward · '+dollars(period.opening)));
+ if(period.incoming!==undefined)detail.append(e('p','Anticipated income · '+dollars(period.incoming)),e('p','Planned outgoings · '+dollars(period.outgoing)));
  for(const x of period.entries)detail.append(e('p',dateLabel(x.date)+' · '+x.name+' · '+dollars(x.delta)));
  if(period.cushion)detail.append(e('p','Keep in account · '+dollars(period.cushion)));
  detail.append(e('strong','Left after planned activity · '+dollars(period.left)));
@@ -1990,6 +1991,12 @@ function workbook(root,report){
  root.classList.add('budget-sheet');
  const end=T.monthEnd(billMonth),pastMonth=end<today(),currentMonth=billMonth===today().slice(0,7);
  const periodMode=financePeriodMode();
+ const planStart=pastMonth?billMonth+'-01':today();
+ const planBase=pastMonth?C.add(planStart,-1):today();
+ const planSource=pastMonth?balanceModelOn(m,end):m;
+ const planReport=C.forecast(planSource,planBase,Math.max(366,C.day(end)-C.day(planBase)+366));
+ const project=a=>T.monthAccount(a,billMonth,planBase);
+ const paycheckReport={accounts:planReport.accounts.map(project),savings:planReport.savings.map(project)};
  const monthReport=pastMonth?C.forecast(balanceModelOn(m,end),end,0):C.forecast(m,today(),Math.max(0,C.day(end)-C.day(today())));
  const all=billsForMonth(),monthly=T.billMonthRows(all,billMonth);
  const accountPanel=e('section',undefined,'wb-panel finance-account-panel');
@@ -1998,33 +2005,33 @@ function workbook(root,report){
  mode.onchange=()=>{try{localStorage.setItem(preferenceKey()+'-period',mode.value)}catch{}periodOffset=0;render()};
  accountHeading.append(field('Balance view',mode));
  if(periodMode==='paycheck'){
-  const period=select('paycheckPeriod',[['0','Current check'],['1','Next check'],['2','Following check']],String(periodOffset));period.setAttribute('aria-label','Paycheck period');period.onchange=()=>{periodOffset=Number(period.value);render()};accountHeading.append(period);
+  const period=select('paycheckPeriod',[['0',currentMonth?'Current check':'First period in '+monthName(billMonth)],['1','Next check'],['2','Following check']],String(periodOffset));period.setAttribute('aria-label','Paycheck period');period.onchange=()=>{periodOffset=Number(period.value);render()};accountHeading.append(period);
  }
  accountHeading.classList.add('finance-account-heading');accountPanel.append(accountHeading);
- accountPanel.append(e('p',periodMode==='paycheck'?'What’s left before the next paycheck. Bills on payday use that new check unless marked Before deposit. Future checks are estimates; the registers below use the selected month.':'What’s left at the end of the selected month. Future income is an estimate.','wb-period-note'));
+ accountPanel.append(e('p',periodMode==='paycheck'?'What’s left before the next paycheck. Bills on payday use that new check unless marked Before deposit. Periods follow the selected month. Expected income and scheduled bills are included in future estimates.':'What’s left at the end of the selected month. Future income is an estimate.','wb-period-note'));
  const balances=e('div',undefined,'wb-balances');
- for(const a of [...(periodMode==='paycheck'?report:monthReport).accounts,...(periodMode==='paycheck'?report:monthReport).savings].filter(a=>matchesOwner(a.id))){
+ for(const a of [...(periodMode==='paycheck'?paycheckReport:monthReport).accounts,...(periodMode==='paycheck'?paycheckReport:monthReport).savings].filter(a=>matchesOwner(a.id))){
   const tile=e('details',undefined,'wb-balance-menu'),summary=e('summary',undefined,'wb-balance');
   const accountNameNode=applyOwnerAccent(e('strong',a.name,'wb-account-name'),m.accounts.find(x=>x.id===a.id));accountNameNode.prepend(financeGlyph(a.type==='savings'?'savings':'checking'));
   const metrics=e('span',undefined,'wb-account-metrics');
   let selectedPeriod=null;
   if(periodMode==='paycheck'&&a.type!=='savings'){
-   const periods=T.paycheckPeriods(a,today(),C.add(today(),366));
+   const periods=T.paycheckPeriods(a,a.periodStart||today(),C.add(a.periodStart||today(),366));
    selectedPeriod=periods[periodOffset];
    if(selectedPeriod){
     const p=selectedPeriod;
-    metrics.append(e('span',p.next?'Until '+dateLabel(p.next):'Through '+dateLabel(p.end)+' · no next paycheck scheduled','wb-period-range'));
-    const metric=workbookMetric(p.projected?'Estimated left':'Left before next check',p.left,'wb-available');metric.dataset.balanceLevel=availableBalanceLevel(p.left,0);metrics.append(metric);
+    metrics.append(e('span',p.next?dateLabel(p.start)+' – before '+dateLabel(p.next):'Through '+dateLabel(p.end)+' · no next paycheck scheduled','wb-period-range'));
+    const metric=workbookMetric(p.projected||a.monthProjected?'Estimated left':'Left before next check',p.left,'wb-available');metric.dataset.balanceLevel=availableBalanceLevel(p.left,0);metrics.append(metric);
     summary.title='Carries the remainder into the next check. Bills dated on payday use the new check unless explicitly marked Before deposit. Expand for calculation.';
    }else metrics.append(e('span','No paycheck scheduled for this period. Add expected income.'));
   }else if(a.type==='savings'){
    const base=periodMode==='month'&&!pastMonth&&!currentMonth?a.projected:a.current;
-   metrics.append(workbookMetric('Savings balance',base));
+   metrics.append(workbookMetric(a.monthProjected||(!pastMonth&&!currentMonth)?'Estimated savings':'Savings balance',base));
   }else{
    const base=pastMonth?a.current:a.projected;
    const left=base==null?null:base-(pastMonth?0:(a.cushion||0));
    metrics.append(e('span','Through '+dateLabel(end),'wb-period-range'),workbookMetric(pastMonth?'Month-end balance':'Estimated left at month-end',left,'wb-available'));
-   selectedPeriod={opening:a.current,entries:a.future||[],cushion:pastMonth?0:(a.cushion||0),left};
+   selectedPeriod=pastMonth?{opening:a.current,entries:[],cushion:0,left}:T.monthBreakdown(a,billMonth,today());
    summary.title='Recorded balance plus expected income, less remaining outgoings and cushion. Expand for calculation.';
   }
   summary.append(accountNameNode,metrics);
