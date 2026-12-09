@@ -1975,45 +1975,60 @@ function reserveMetric(account,label,total,entries){
   table.append(body);host.append(table,balanceFooter('Total reserved',total));
  })};value.addEventListener('click',open);value.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')open(ev)});return metric;
 }
-let lastScope;
+let lastScope,periodOffset=0;
+function financePeriodMode(){try{return localStorage.getItem(preferenceKey()+'-period')==='month'?'month':'paycheck'}catch{return 'paycheck'}}
+function periodDetails(menu,a,period){
+ const detail=e('details',undefined,'wb-period-detail');detail.append(e('summary','View calculation'));
+ detail.append(e('p','Starting balance · '+dollars(period.opening)));
+ for(const x of period.entries)detail.append(e('p',dateLabel(x.date)+' · '+x.name+' · '+dollars(x.delta)));
+ if(period.cushion)detail.append(e('p','Keep in account · '+dollars(period.cushion)));
+ detail.append(e('strong','Left after planned activity · '+dollars(period.left)));
+ menu.append(detail);
+}
+
 function workbook(root,report){
  root.classList.add('budget-sheet');
  const end=T.monthEnd(billMonth),pastMonth=end<today(),currentMonth=billMonth===today().slice(0,7);
+ const periodMode=financePeriodMode();
  const monthReport=pastMonth?C.forecast(balanceModelOn(m,end),end,0):C.forecast(m,today(),Math.max(0,C.day(end)-C.day(today())));
  const all=billsForMonth(),monthly=T.billMonthRows(all,billMonth);
  const accountPanel=e('section',undefined,'wb-panel finance-account-panel');
  const manage=b('Manage accounts',()=>navigateFinance('Accounts'));manage.prepend(financeGlyph('settings'));manage.classList.add('finance-unified-control');const accountHeading=row(scopeChooser(),monthPicker(),manage);
+ const mode=select('financePeriod',[['paycheck','Check to check'],['month','Month to month']],periodMode);mode.setAttribute('aria-label','Balance view');
+ mode.onchange=()=>{try{localStorage.setItem(preferenceKey()+'-period',mode.value)}catch{}periodOffset=0;render()};
+ accountHeading.append(field('Balance view',mode));
+ if(periodMode==='paycheck'){
+  const period=select('paycheckPeriod',[['0','Current check'],['1','Next check'],['2','Following check']],String(periodOffset));period.setAttribute('aria-label','Paycheck period');period.onchange=()=>{periodOffset=Number(period.value);render()};accountHeading.append(period);
+ }
  accountHeading.classList.add('finance-account-heading');accountPanel.append(accountHeading);
+ accountPanel.append(e('p',periodMode==='paycheck'?'What’s left until the next paycheck. Future checks are estimates; the registers below use the selected month.':'What’s left at the end of the selected month. Future income is an estimate.','wb-period-note'));
  const balances=e('div',undefined,'wb-balances');
- for(const a of [...monthReport.accounts,...monthReport.savings].filter(a=>matchesOwner(a.id))){
+ for(const a of [...(periodMode==='paycheck'?report:monthReport).accounts,...(periodMode==='paycheck'?report:monthReport).savings].filter(a=>matchesOwner(a.id))){
   const tile=e('details',undefined,'wb-balance-menu'),summary=e('summary',undefined,'wb-balance');
   const accountNameNode=applyOwnerAccent(e('strong',a.name,'wb-account-name'),m.accounts.find(x=>x.id===a.id));accountNameNode.prepend(financeGlyph(a.type==='savings'?'savings':'checking'));
   const metrics=e('span',undefined,'wb-account-metrics');
-  if(currentMonth){
-   const amounts=workbookAccountAmounts(a,monthly);
-   metrics.append(workbookMetric('Current balance',a.current));
-   if(a.type!=='savings'||amounts.billsBeforeDeposit)metrics.append(reserveMetric(a,'Bills before next deposit',amounts.billsBeforeDeposit,amounts.bills));
-   if(amounts.pending)metrics.append(reserveMetric(a,'Pending commitments',amounts.pending,amounts.pendingRows));
-   for(const group of amounts.groups)metrics.append(reserveMetric(a,group.label,group.total,group.entries));
-   const availableMetric=workbookMetric('Available',amounts.available,'wb-available');
-   const cushion=Math.max(0,a.cushion||0);
-   const level=availableBalanceLevel(amounts.available,cushion);
-   availableMetric.dataset.balanceLevel=level;
-   if(level==='low')availableMetric.title='Available is below the configured cushion amount ('+dollars(cushion)+'). The cushion is already reserved in the calculation.';
-   metrics.append(availableMetric);
-   if(a.type!=='savings'||amounts.unpaid)metrics.append(workbookMetric('Remaining monthly bills',amounts.unpaid));
-   if(a.type!=='savings'||amounts.expectedIncome)metrics.append(workbookMetric('Expected income',amounts.expectedIncome));
-   if(a.type!=='savings'||a.projected!==a.current)metrics.append(workbookMetric('Projected month-end',a.projected));
-   summary.title='Available subtracts bills due before the next expected deposit, pending commitments, and reserves. Without scheduled income, obligations through month-end are reserved. Expected income is only included in the projection.';
-  }else if(pastMonth){
-   metrics.append(workbookMetric('Calculated month-end',a.current));
-   summary.title='Cleared balance as of month-end using the current saved transaction register. Corrections to past transactions are reflected here.';
+  let selectedPeriod=null;
+  if(periodMode==='paycheck'&&a.type!=='savings'){
+   const periods=T.paycheckPeriods(a,today(),C.add(today(),366));
+   selectedPeriod=periods[periodOffset];
+   if(selectedPeriod){
+    const p=selectedPeriod;
+    metrics.append(e('span',p.next?'Until '+dateLabel(p.next):'Through '+dateLabel(p.end)+' · no next paycheck scheduled','wb-period-range'));
+    const metric=workbookMetric(p.projected?'Estimated left':'Left before next check',p.left,'wb-available');metric.dataset.balanceLevel=availableBalanceLevel(p.left,0);metrics.append(metric);
+    summary.title='Carries the remainder into the next check. Bills on payday are reserved before the deposit unless marked After deposit. Expand for calculation.';
+   }else metrics.append(e('span','No paycheck scheduled for this period. Add expected income.'));
+  }else if(a.type==='savings'){
+   const base=periodMode==='month'&&!pastMonth&&!currentMonth?a.projected:a.current;
+   metrics.append(workbookMetric('Savings balance',base));
   }else{
-   metrics.append(workbookMetric('Projected month-end',a.projected));
-   summary.title='Forecast for the selected future month, not money available today.';
+   const base=pastMonth?a.current:a.projected;
+   const left=base==null?null:base-(pastMonth?0:(a.cushion||0));
+   metrics.append(e('span','Through '+dateLabel(end),'wb-period-range'),workbookMetric(pastMonth?'Month-end balance':'Estimated left at month-end',left,'wb-available'));
+   selectedPeriod={opening:a.current,entries:a.future||[],cushion:pastMonth?0:(a.cushion||0),left};
+   summary.title='Recorded balance plus expected income, less remaining outgoings and cushion. Expand for calculation.';
   }
   summary.append(accountNameNode,metrics);
-  const menu=e('div',undefined,'wb-reconcile-menu');menu.append(b(a.type==='savings'?'Reconcile savings':'Reconcile checking',()=>{tile.open=false;selectOwner(financeOwnerKey(m.accounts.find(x=>x.id===a.id)));reconcileSelected=a.id;tab='Reconcile';render();window.scrollTo(0,0)}));tile.append(summary,menu);tile.name='workbook-reconcile';tile.addEventListener('toggle',()=>{if(tile.open)for(const other of balances.querySelectorAll('details'))if(other!==tile)other.open=false});tile.dataset.accountId=a.id;balances.append(tile)
+  const menu=e('div',undefined,'wb-reconcile-menu');if(selectedPeriod)periodDetails(menu,a,selectedPeriod);menu.append(b(a.type==='savings'?'Reconcile savings':'Reconcile checking',()=>{tile.open=false;selectOwner(financeOwnerKey(m.accounts.find(x=>x.id===a.id)));reconcileSelected=a.id;tab='Reconcile';render();window.scrollTo(0,0)}));tile.append(summary,menu);tile.name='workbook-reconcile';tile.addEventListener('toggle',()=>{if(tile.open)for(const other of balances.querySelectorAll('details'))if(other!==tile)other.open=false});tile.dataset.accountId=a.id;balances.append(tile)
  }const groups=new Map();for(const tile of [...balances.children]){const account=m.accounts.find(a=>a.id===tile.dataset.accountId);const key=financeOwnerKey(account);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(tile)}balances.classList.add('finance-owner-grid');balances.style.setProperty('--owner-columns',String(groups.size===1?1:Math.min(3,groups.size)));balances.dataset.single=String(groups.size===1);for(const tiles of groups.values()){const group=e('div',undefined,'finance-owner-stack');tiles.sort((a,b)=>Number(m.accounts.find(x=>x.id===a.dataset.accountId).type==='savings')-Number(m.accounts.find(x=>x.id===b.dataset.accountId).type==='savings'));group.append(...tiles);balances.append(group)}if(!groups.size)balances.append(e('p','No accounts in this view. Use Manage accounts to add one.','finance-empty-accounts'));accountPanel.append(balances);root.append(accountPanel);
  const grid=e('div',undefined,'wb-grid'),left=e('section',undefined,'wb-panel wb-bills'),right=e('div',undefined,'wb-side');
  const billActions=row(b('Purchase',()=>moneyForm('out',null,scopedChecking())),b('Transfer',()=>transferForm(null,{from:scopedChecking()})),b('＋ Bill',addBill));billActions.classList.add('wb-bill-actions');const heading=row(e('h2','Bills'),billActions);left.append(heading);
@@ -2077,7 +2092,7 @@ function paint(){
  if(['Activity','Forecast'].includes(tab))tab='Overview';
  const scope=preferenceKey();
  if(lastScope!==undefined&&lastScope!==scope){
-  tab=widgetSavings?'Savings':'Overview';horizon=0;billMonth='';billView='All bills';billSearch='';calendarDay='';
+  tab=widgetSavings?'Savings':'Overview';periodOffset=0;horizon=0;billMonth='';billView='All bills';billSearch='';calendarDay='';
   filters.frequency='';historyLimit=24;showAllAttention=false;folded.clear();scheduleSearch=removedSearch=archiveSearch=removedPeriod=reconcileSelected=archiveYear='';archiveTab='Months';removedType='All';
   for(const key of Object.keys(historyFilters))historyFilters[key]='';
   backupText='';backupProblem='';backupOwner=null;

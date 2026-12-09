@@ -147,6 +147,30 @@ function paydayPlan(account,today,fallbackEnd){
  return {cutoff,items:[...before,...orderedPayday],before,onDay,bills,unknown,available,after,
   lowest,firstShort,firstShortBalance,preDeposit,conditionalShortfall,hasPayday};
 }
+// Read-only period projection. Account.current already includes cleared activity.
+function paycheckPeriods(account,today,fallbackEnd){
+ const future=account.future||[];
+ const paydays=[...new Set(future.filter(x=>x.kind==='income'&&(x.expectedDate||x.originalDate||x.date)>=today).map(x=>x.date))].sort();
+ const boundaries=[today,...paydays];
+ const rows=[];let carry=account.current;
+ for(let i=0;i<Math.min(4,boundaries.length);i++){
+  const start=boundaries[i],next=paydays[i],end=next||new Date(Date.parse(start+'T00:00:00Z')+30*86400000).toISOString().slice(0,10);
+  if(end<start)break;
+  // Before/unknown payday bills belong to the preceding check, once only.
+  const early=x=>x.kind==='bill'&&x.delta<0&&x.paydayTiming!=='after';
+  const entries=future.filter(x=>{
+   if(i===0)return x.date<end||(!!next&&x.date===end&&early(x))||(!next&&x.date===end);
+   return (x.date>start||(x.date===start&&!early(x)))&&(x.date<end||(!!next&&x.date===end&&early(x))||(!next&&x.date===end));
+  });
+  const incoming=entries.filter(x=>x.delta>0).reduce((n,x)=>n+x.delta,0);
+  const outgoing=-entries.filter(x=>x.delta<0).reduce((n,x)=>n+x.delta,0);
+  const ending=carry==null?null:carry+incoming-outgoing;
+  const cushion=account.cushion||0;
+  rows.push({start,end,next,opening:carry,incoming,outgoing,ending,left:ending==null?null:ending-cushion,cushion,entries,projected:i>0||incoming>0});
+  carry=ending;if(!next)break;
+ }
+ return rows;
+}
 const arrays=['groups','accounts','income','bills','transfers','ledger','goals','reconciliations'];
 function changes(before,after){const out=[];for(const key of [...arrays,'overrides']){const a=key==='overrides'?before[key]||{}:Object.fromEntries((before[key]||[]).map(x=>[x.id,x])),b=key==='overrides'?after[key]||{}:Object.fromEntries((after[key]||[]).map(x=>[x.id,x]));for(const id of new Set([...Object.keys(a),...Object.keys(b)])){if(JSON.stringify(a[id])===JSON.stringify(b[id]))continue;out.push({key,id,hadBefore:a[id]!==undefined,hadAfter:b[id]!==undefined,before:copy(a[id])??null,after:copy(b[id])??null})}}
  for(const key of ['budgetName']){
@@ -278,5 +302,5 @@ function restorationConflicts(model,core,parts){
  }
  return [...new Set(conflicts)];
 }
-const api={balanceModelOn,restoreModel,restorationConflicts,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
+const api={paycheckPeriods,balanceModelOn,restoreModel,restorationConflicts,financeSetup,splitBillRule,billMonthRows,billTotals,billPayment,paydayPlan,compareBillDue,monthEnd,groups,changes,undo,copy,recoveryParts,restoreParts};root.FinanceTools=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

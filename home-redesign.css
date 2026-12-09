@@ -94,3 +94,12 @@ body.glow-redesign .gh-dialog .gh-option input[type=checkbox]{appearance:none!im
 body.glow-redesign .gh-dialog .gh-option input[type=checkbox]:checked{background:var(--gh-accent)!important;border-color:var(--gh-accent)!important}
 .gh-dialog .gh-option input[type=checkbox]:checked:after{content:'';position:absolute;left:6px;top:3px;width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 body.glow-redesign dialog.gh-dialog .gh-field-checkbox input[type=checkbox]{min-width:38px!important;max-width:38px!important;inline-size:38px!important;flex:0 0 38px!important}
+
+/* Keep existing banner/photo settings; place customization after all cards. */
+body.glow-redesign #content .gh-heading{justify-content:flex-end;margin:24px 0 0}
+.gh-heading .gh-menu>div{top:auto;bottom:calc(100% + 8px);max-width:calc(100vw - 48px)}
+/* Keep the sidebar/profile in place and fill the header's existing row. */
+html body.glow-redesign #appMobileHeader#appMobileHeader{border:0!important;border-radius:0!important;margin-top:0!important;margin-bottom:0!important;outline:0!important;box-sizing:border-box;background-clip:border-box!important}
+html body.glow-redesign #appMobileHeader#appMobileHeader::before{inset:0!important;border-radius:0!important}
+/* Shell theme borders otherwise default to medium (3px), creating an outer gap. */
+html body.glow-redesign:is(body,#headerFlush):is(body,#shellFlush):is(body,#edgeFlush){border-width:0!important}
