@@ -2001,7 +2001,7 @@ function workbook(root,report){
   const period=select('paycheckPeriod',[['0','Current check'],['1','Next check'],['2','Following check']],String(periodOffset));period.setAttribute('aria-label','Paycheck period');period.onchange=()=>{periodOffset=Number(period.value);render()};accountHeading.append(period);
  }
  accountHeading.classList.add('finance-account-heading');accountPanel.append(accountHeading);
- accountPanel.append(e('p',periodMode==='paycheck'?'What’s left until the next paycheck. Future checks are estimates; the registers below use the selected month.':'What’s left at the end of the selected month. Future income is an estimate.','wb-period-note'));
+ accountPanel.append(e('p',periodMode==='paycheck'?'What’s left before the next paycheck. Bills on payday use that new check unless marked Before deposit. Future checks are estimates; the registers below use the selected month.':'What’s left at the end of the selected month. Future income is an estimate.','wb-period-note'));
  const balances=e('div',undefined,'wb-balances');
  for(const a of [...(periodMode==='paycheck'?report:monthReport).accounts,...(periodMode==='paycheck'?report:monthReport).savings].filter(a=>matchesOwner(a.id))){
   const tile=e('details',undefined,'wb-balance-menu'),summary=e('summary',undefined,'wb-balance');
@@ -2015,7 +2015,7 @@ function workbook(root,report){
     const p=selectedPeriod;
     metrics.append(e('span',p.next?'Until '+dateLabel(p.next):'Through '+dateLabel(p.end)+' · no next paycheck scheduled','wb-period-range'));
     const metric=workbookMetric(p.projected?'Estimated left':'Left before next check',p.left,'wb-available');metric.dataset.balanceLevel=availableBalanceLevel(p.left,0);metrics.append(metric);
-    summary.title='Carries the remainder into the next check. Bills on payday are reserved before the deposit unless marked After deposit. Expand for calculation.';
+    summary.title='Carries the remainder into the next check. Bills dated on payday use the new check unless explicitly marked Before deposit. Expand for calculation.';
    }else metrics.append(e('span','No paycheck scheduled for this period. Add expected income.'));
   }else if(a.type==='savings'){
    const base=periodMode==='month'&&!pastMonth&&!currentMonth?a.projected:a.current;

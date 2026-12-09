@@ -156,8 +156,9 @@ function paycheckPeriods(account,today,fallbackEnd){
  for(let i=0;i<Math.min(4,boundaries.length);i++){
   const start=boundaries[i],next=paydays[i],end=next||new Date(Date.parse(start+'T00:00:00Z')+30*86400000).toISOString().slice(0,10);
   if(end<start)break;
-  // Before/unknown payday bills belong to the preceding check, once only.
-  const early=x=>x.kind==='bill'&&x.delta<0&&x.paydayTiming!=='after';
+  // Payday starts a new check period. Only explicitly Before-deposit bills
+  // belong to the preceding check; unknown/default timing follows the new check.
+  const early=x=>x.kind==='bill'&&x.delta<0&&x.paydayTiming==='before';
   const entries=future.filter(x=>{
    if(i===0)return x.date<end||(!!next&&x.date===end&&early(x))||(!next&&x.date===end);
    return (x.date>start||(x.date===start&&!early(x)))&&(x.date<end||(!!next&&x.date===end&&early(x))||(!next&&x.date===end));
