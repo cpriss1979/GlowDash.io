@@ -1,0 +1,14 @@
+DASHBOARD UPDATE — December 9, 2026
+
+Use the files in the vs2_my_dashboard-main folder as your updated dashboard source. Keep the files together; replace the matching files in your existing installation. Reload the page after replacement.
+
+Home: removed the Home heading and subtitle; full-width top bar; Customize Home at the bottom right, with the existing section and arrangement controls.
+Finance: Check to check is the default. Select Current check, Next check, or Following check. Each period carries forward the previous remainder. Select Month to month for the selected calendar month's ending balance/estimate. Expand an account and View calculation to see individual entries.
+
+Bills on payday are reserved before the deposit unless marked After deposit. Future checks and expected income are projections, not confirmed deposits. With no next payday scheduled, the view covers 30 days. Savings keeps its own balance. The bill and income registers still use their selected month.
+
+Your JSON backup is not included or imported. Account records, Firebase configuration, transaction history, and saved Home selections are preserved.
+
+Changed files: index.html, master-redesign.js, master-redesign.css, cash-flow.js, finance-tools.js, finance-workbook.css.
+
+Validation: JavaScript syntax checks and 116 calculation assertions passed, including read-only checks using the supplied backup. Signed-in Firebase and visual browser checks were not performed; local preview was blocked by the environment. This package is based on your supplied vs2_my_dashboard-main.zip.
