@@ -1,0 +1,1 @@
+Copy these original application files over the updated files, then delete finance-refinement.css. This rolls back code only; it does not revert saved financial actions. Keep a current dashboard backup.

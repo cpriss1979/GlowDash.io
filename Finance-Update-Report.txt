@@ -1,0 +1,80 @@
+GlowDash Finance update — December 9, 2026
+
+DELIVERY
+Use GlowDash-Finance-Updated.zip for the complete updated source tree.
+Use GlowDash-Finance-Replacement-Files.zip to replace only the changed application files in the supplied vs1.0.8 source. Keep the new finance-refinement.css beside index.html.
+This is a local source delivery. Nothing was published to GitHub, Sites, or Firebase.
+
+COMPLETED
+- Plain-text, wrapping user navigation, including users with no accounts and no fixed user limit.
+- Per-user All Accounts summaries with prominent current available money, protected cushion, current checking/savings balances and upcoming deposits.
+- Individual checking and savings columns, with multiple accounts per column.
+- Compact register rows, full record text, owner grouping, due-date/name ordering independent of payment status, and existing payment/edit/delete actions.
+- Separate Recurring Income and Recurring Bills pages, secondary-page titles and return navigation preserving owner selection.
+- Compact Manage Accounts, Transfer, Purchase, Bill and other Finance editors; unsaved-change confirmation; purchase description starts empty.
+- Actual Payment Date hidden in the bill editor while its stored value remains available to payment/history logic.
+- Optional savings-goal disclosure; savings balances remain actual bank funds.
+- Paired Undo/Redo controls with conflict checks, atomic transfer reversal/reapplication and redo invalidation after a new action. Redo is session-local and is not advertised as cross-session recovery.
+- Recently Removed text filters and a single checked/unchecked/indeterminate Select All checkbox, visible-selection actions, confirmation and safe permanent recovery deletion.
+- Bottom text navigation, Archive access and a section-selecting Print popup.
+- Finance-only suppression of page layout/image controls and decorative page-title container. Existing theme backgrounds and theme effects remain supported.
+- Responsive desktop/tablet/phone layout and theme-derived surfaces; existing automatic contrast also adapts financial status colors.
+
+APPLICATION FILES MODIFIED
+index.html — references and cache versions.
+cash-flow.js — Finance rendering, forms, current-money presentation, paid-bill removal, Undo/Redo and print selection.
+finance-tools.js — restoration conflict detection compares the resulting restored records, excluding records atomically removed/replaced by the same reversal.
+dashboard-appearance.js — Finance-only exclusion from free container layout and page-image controls; other page paths unchanged.
+dashboard-layout.js — avoids generating a competing legacy print sheet when the selected-section Finance print sheet exists.
+master-redesign.js — preserves Finance secondary-page headings in the shared header; other page headings unchanged.
+
+NEW APPLICATION FILE
+finance-refinement.css — scoped Finance layout, typography, modal, responsive and print overrides.
+
+TEST FILES
+Modified: tests/finance-core.test.mjs, tests/finance-sync.test.mjs, tests/finance-browser.test.mjs.
+New: tests/finance-refinement.test.mjs.
+Test sources and test logs are included in the complete package under validation/ and tests/; tests are not required for the replacement-file installation.
+
+FINANCIAL BEHAVIOR
+The calculation engine (cash-flow-core.js), Firebase synchronization (firebase-sync.js), and sync-core.js are byte-for-byte unchanged.
+Current spendable checking excludes future deposits and savings. The existing check-to-check reservation boundary remains authoritative: obligations before the next deposit are reserved, rather than reserving every later bill in the month immediately.
+Cushion presentation starts with funds after existing obligations, retains up to the target, and displays the remainder as available. Funds below the cushion but not negative display zero spendable plus the actual remaining cushion. Negative underlying funds remain negative. The cushion is not deducted twice.
+Removing a cleared bill no longer implies a bank refund: its one actual payment remains as a standalone ledger transaction, or the existing linked transaction is retained. Restoring/undoing this action restores the bill and removes the detached payment in one change set. Removing an actual ledger transaction still reverses that transaction's effect. No existing record is converted merely by opening this version; this behavior applies to a newly requested removal.
+Permanent recovery deletion changes recovery metadata, not bank balances. Recurring occurrence tombstones remain in place.
+No backup data, starting balance, Firebase project, authentication setting, or live cloud record was changed during development.
+
+AUTOMATED VALIDATION
+37 tests passed, 0 failed:
+- 16 core/synchronization tests.
+- 13 existing Finance browser tests.
+- 8 targeted redesign browser tests, several containing multiple scenarios.
+Covered: current balances, transfers, posted dates, recurring edits and skipped occurrences, pending/cleared payments, linked payments, duplicate income guards, reconciliation, refresh/local persistence, failed-save rollback, mocked sync conflicts, cushion examples and negative funds, future-income exclusion, sorting, multi-user/empty-account layout, atomic Undo/Redo, stale-record protection, paid-bill removal and restore after Redo, unpaid removal and permanent purge, Select All, hidden historical payment dates, selected-section print calls, archive balance consistency and savings allocations.
+All browser tests blocked non-localhost network requests. Tests used fictional data. Supplied-backup review used an isolated browser copy without a live login.
+
+BASELINE TEST REPAIRS
+The untouched baseline initially passed 12/14 core/sync tests. Two test fixtures were stale: the opening-date transfer fixture lacked the explicit repairSides flags required by the existing end-of-day starting-balance model; the Firebase SDK mock lacked initializeFirestore and element.style. These test-only fixes retain production behavior.
+Existing browser fixtures were updated for the now-required empty purchase description, current duplicate-message wording, the existing check-to-check reservation boundary, and the new confirmed restoration/checkbox UI. No production financial engine or sync behavior was changed to make those fixtures pass.
+
+SUPPLIED BACKUP COMPARISON
+On 2026-12-09, original and updated engines returned identical current balances, projections and all generated events through 2027-12-09. Record counts also matched. The original backup file remained unchanged.
+Current balances in the supplied backup: Ricks Checking $20.77; Crystals Checking $141.41; Ricks Savings $0.00; Crystals Savings $0.00.
+Counts: 5 stored accounts (including inactive), 27 bill rules, 15 income rules, 51 ledger records, 9 transfers, 0 goals and 218 audit entries.
+These figures are from the supplied dated backup, not a live bank or Firebase verification.
+
+VISUAL VALIDATION
+Reviewed local Chrome screenshots at 1440, 768 and 390 pixels, the purchase popup, Manage Accounts popup, Iridescent Dream and Midnight Celestial themes. No JavaScript page errors occurred in the final visual run. Document width matched viewport width at all three sizes. Phone cards stack, and Finance popups are bounded to the viewport. Financial tables may scroll horizontally on narrow screens so essential fields remain available.
+Screenshots show an isolated copy of the supplied backup, with the sync label explicitly set to Local-only test preview. They are not evidence of live cloud connectivity.
+The real window.print() call was invoked successfully in headless Chrome. A separate simultaneous PDF request was rejected because the page was already printing; it was removed from validation. The operating-system print dialog and a physical printer were not manually verified. The automated selected-section test separately verified that only the chosen Bills section was assembled and the print call was made.
+
+LIMITATIONS / REMAINING VALIDATION
+- The referenced approved mockup images were not supplied with the accessible attachments. The written specification was used; exact visual matching to those images remains unverified.
+- Live Google sign-in, real Firestore round trips, concurrent signed-in devices and physical phone browsers were not tested. Sync tests use a mock SDK; browser requests to Firebase were blocked.
+- The full browser suite does not exhaust every historical/account combination or every theme preset. No claim is made that every possible financial workflow was tested.
+- Native OS print-dialog interaction remains unverified as described above.
+- Redo history lasts for the current session; persisted audit history and Recently Removed remain the existing longer-term recovery mechanisms.
+
+RESTORE THE PREVIOUS CODE
+GlowDash-Finance-Rollback.zip contains the original versions of the six replaced application files. To undo this code update, copy those files back and remove finance-refinement.css. The rollback ZIP includes its own restore note. Alternatively, use the original vs1.0.8 ZIP you supplied.
+A code rollback does not undo financial actions performed after installing the update. Export the current dashboard backup before any data restore; do not overwrite newer data with the December 9 backup just to revert appearance.
+The complete updated ZIP includes no copy of your financial JSON backup.
