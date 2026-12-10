@@ -258,7 +258,7 @@
     byId('financeNativePrint')?.remove();
   }
   function prepareFinancePrint(){
-    if(page!=='Finances')return;
+    if(page!=='Finances'||byId('financePrintOutput'))return;
     if(byId('financeNativePrint'))return;
     const source=byId('content');if(!source)return;
     clearFinancePrint();

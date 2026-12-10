@@ -282,7 +282,7 @@
     }
   }
   function setupLayout(){
-    if(page==="Overview"){content.style.minHeight="";content.classList.remove("gd-layout-editing");return;}
+    if(page==="Overview"||page==="Finances"){content.style.minHeight="";content.classList.remove("gd-layout-editing");return;}
     if(dragging)return;
     for(const e of entries){
       e.el.querySelectorAll(":scope > .gd-layout-handle,:scope > .gd-layout-size,:scope > .gd-layout-position").forEach(n=>n.remove());
@@ -342,7 +342,7 @@
   }
   function refresh(){
     if(currentPage!==page || currentOwner!==state){editing=false;currentPage=page;currentOwner=state;}
-    if(page==="Overview"){toolbar?.remove();toolbar=null;content.style.minHeight="";scheduleContrast();return;}
+    if(page==="Overview"||page==="Finances"){toolbar?.remove();toolbar=null;content.style.minHeight="";scheduleContrast();return;}
     applyImage();setupLayout();drawToolbar();scheduleContrast();
   }
   window.DashboardAppearance={open,refresh,scheduleContrast,homeImage:imageValue};

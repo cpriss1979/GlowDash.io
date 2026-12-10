@@ -304,9 +304,9 @@ function restoreModel(target,saved){
 // Similar records require review, not automatic deduplication. Legitimate repeat
 // purchases can be explicitly confirmed by the user in the recovery view.
 function restorationConflicts(model,core,parts){
- const candidates=[];
+ const candidates=[],affected=new Set(parts.flatMap(part=>part.changes.map(op=>op.id)));
  for(const part of parts)for(const op of part.changes){
-  const x=op.before||(!op.hadBefore?op.after:null);
+  const x=op.hadBefore?op.before:null;
   if(!x||op.hadBefore&&x.deleted||!['ledger','transfers','overrides'].includes(op.key))continue;
   candidates.push({...x,deleted:false,kind:x.kind||(op.key==='transfers'?'transfer':x.direction==='in'?'money-in':'money-out')});
  }
@@ -314,7 +314,7 @@ function restorationConflicts(model,core,parts){
  for(const x of candidates){
   const date=core.cashDate(x),rows=core.events(model,date||'2199-12-31',{byExpected:true});
   const category=r=>r.kind==='transfer'?'transfer':['income','money-in'].includes(r.kind)?'in':'out';
-  const match=[...rows,...candidates].find(r=>r.id!==x.id&&category(r)===category(x)&&r.account===x.account&&r.from===x.from&&r.to===x.to&&r.amount===x.amount&&core.cashDate(r)===date);
+  const match=[...rows.filter(r=>!affected.has(r.id)),...candidates].find(r=>r.id!==x.id&&category(r)===category(x)&&r.account===x.account&&r.from===x.from&&r.to===x.to&&r.amount===x.amount&&core.cashDate(r)===date);
   if(match)conflicts.push(x.name||'Transaction');
  }
  return [...new Set(conflicts)];
