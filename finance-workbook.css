@@ -1,609 +1,132 @@
-/* Workbook inspired Finance presentation; existing data and controls remain active. */
-#content.finance-workbook{max-width:100%;min-width:0;overflow-x:hidden}
-#content.finance-workbook .finance-workbook-top{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 16px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-color,#f4f0df)}
-#content.finance-workbook .finance-workbook-top h2{margin:0;font-size:22px}
-#content.finance-workbook .finance-workbook-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-#content.finance-workbook .finance-workbook-actions button{min-height:38px;padding:7px 11px!important}
-#content.finance-workbook .finance-account-summary{padding:14px!important;margin:0 0 12px!important}
-#content.finance-workbook .person-budget-selectors{display:flex!important;flex-wrap:wrap;align-items:end!important;gap:10px!important}
-#content.finance-workbook .person-budget-selectors label{flex:1;min-width:150px;margin:0!important}
-#content.finance-workbook .simple-budget-totals{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:12px 0!important}
-#content.finance-workbook .simple-budget-totals>div{padding:11px!important;border:1px solid var(--line)!important;border-radius:8px;background:color-mix(in srgb,var(--panel-color,#f4f0df) 88%,white);min-width:0}
-#content.finance-workbook .simple-budget-totals>div:nth-child(1){border-top:4px solid #48a675!important}
-#content.finance-workbook .simple-budget-totals>div:nth-child(2){border-top:4px solid #65a7df!important}
-#content.finance-workbook .simple-budget-totals>div:nth-child(3){border-top:4px solid #e68d79!important}
-#content.finance-workbook .simple-budget-totals>div:nth-child(4){border-top:4px solid #b58bd5!important}
-#content.finance-workbook .simple-budget-totals strong{font-size:clamp(18px,2vw,27px)!important;overflow-wrap:anywhere}
-#content.finance-workbook .glow-finance-tabs{margin:0 0 12px!important;display:flex;flex-wrap:wrap;gap:6px!important}
-#content.finance-workbook .glow-finance-tabs button{min-height:36px;padding:6px 12px!important}
-#content.finance-workbook .finance-collapsible{margin:0 0 11px!important;border:1px solid var(--line)!important;border-radius:10px!important;overflow:hidden}
-#content.finance-workbook .finance-collapsible>summary{padding:10px 13px!important;background:color-mix(in srgb,var(--panel-color,#f4f0df) 90%,white)}
-#content.finance-workbook .finance-collapsible-body{padding:10px 13px!important}
-#content.finance-workbook .finance-section{margin-top:10px!important;padding:13px!important}
-#content.finance-workbook .table-scroll{max-width:100%;overflow:auto}
-#content.finance-workbook table{width:100%;min-width:0!important;table-layout:auto}
-#content.finance-workbook th,#content.finance-workbook td{padding:7px 9px!important;overflow-wrap:anywhere}
-#content.finance-workbook .finance-workbook-tools{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0}
-#content.finance-workbook .finance-workbook-tools details{position:relative}
-#content.finance-workbook .finance-workbook-tools details>summary{cursor:pointer;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel-color,#f4f0df)}
-#content.finance-workbook .finance-workbook-tools details>div{position:absolute;z-index:25;top:100%;left:0;min-width:190px;padding:8px;background:var(--panel-color,#f4f0df);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #0002;display:grid;gap:5px}
-#content.finance-workbook .finance-workbook-tools details button{width:100%;text-align:left}
-@media(max-width:760px){#content.finance-workbook .finance-workbook-top{grid-template-columns:1fr}.finance-workbook-actions{justify-content:flex-start!important}#content.finance-workbook .simple-budget-totals{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* Coastal Glass owns Finance only. Important declarations in this named layer
+   outrank the legacy unlayered theme rules without escalating selector specificity.
+   The previous accumulated workbook overrides have been replaced, not extended. */
+@layer coastal-finance {
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar){
+ --ink:#294453!important;--muted:#647D89!important;--line:#C8DDE3!important;--green:#9BC8D1!important;--mr-ink:#294453!important;--mr-line:#C8DDE3!important;--mr-panel:#fff!important;
+ color:#294453!important;background:#fff!important;color-scheme:light!important;font:14px/1.5 system-ui,sans-serif!important;text-shadow:none!important;
+}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) *{box-sizing:border-box!important;box-shadow:none!important;text-shadow:none!important;background-image:none!important;border-color:#C8DDE3!important;letter-spacing:normal!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(button,a,summary,input,select,textarea){font:inherit!important;color:#294453!important;outline:none!important;text-decoration:none!important;filter:none!important;transform:none!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(button,a,summary){background:transparent!important;border:0!important;border-radius:4px!important;padding:4px 6px!important;min-height:30px!important;width:auto!important;cursor:pointer!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(button,a,summary):hover{color:#294453!important;background:#DDEEF1!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid #4276B5!important;outline-offset:2px!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(button:disabled,input:disabled,select:disabled){opacity:.45!important;cursor:default!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is([aria-pressed=true],[aria-current=page]){font-weight:700!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(h1,h2,h3,strong,b,span,p,small,label,td,th){color:inherit!important;background-color:transparent!important}
+:is(.coastal-finance,.wb-finance-popup) :is(h2,h3){font-family:inherit!important;font-weight:650!important;margin:0 0 10px!important;padding:0!important;border:0!important}
+:is(.coastal-finance,.wb-finance-popup) h2{font-size:18px!important}
+:is(.coastal-finance,.wb-finance-popup) h3{font-size:15px!important;margin-top:12px!important}
+:is(.coastal-finance,.wb-finance-popup) p{margin:8px 0!important}
+:is(.coastal-finance,.wb-finance-popup) :is(small,.wb-period-range,.muted){color:#647D89!important;font-size:12px!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) :is(input,select,textarea){background:#fff!important;border:1px solid #C8DDE3!important;border-radius:6px!important;min-height:36px!important;padding:6px 9px!important;margin:0!important;max-width:100%!important;color-scheme:light!important}
+:is(.coastal-finance,.wb-finance-popup) label{display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;font-size:13px!important;color:#647D89!important;min-width:0!important}
+:is(.coastal-finance,.wb-finance-popup) label:has(>input[type=checkbox]),:is(.coastal-finance,.wb-finance-popup) .cf-inline-check{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important}
+:is(.coastal-finance,.wb-finance-popup) input[type=checkbox]{appearance:auto!important;accent-color:#9BC8D1!important;width:16px!important;min-height:16px!important;height:16px!important;flex:none!important;order:-1!important}
+:is(.coastal-finance,.wb-finance-popup) [hidden]{display:none!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.primary,button[type=submit]){background:#9BC8D1!important;color:#294453!important;padding:7px 14px!important;border-radius:6px!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.cf-destructive,.finance-danger,.wb-income-delete,[aria-label^="Delete"],.cf-error,.cf-warning,.wb-status.late){color:#C44545!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-restore{color:#27865C!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.cf-actions,.finance-toolbar,.finance-user-nav,.finance-title-links,.wb-filters,.cf-bill-views){display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+#content.coastal-finance{background:#F1F7F8!important;padding:20px!important;display:block!important;max-width:100%!important;min-width:0!important;overflow:visible!important;border:0!important;border-radius:10px!important;position:relative!important}
+.coastal-finance .finance-page-title{display:none!important}
+.coastal-finance .finance-toolbar{margin-bottom:16px!important;min-height:36px!important}
+.coastal-finance .finance-title-links:not([hidden]){margin-bottom:12px!important}
+.coastal-finance .finance-user-nav{gap:14px!important}
+.coastal-finance .finance-user-nav button{padding:0!important;background:transparent!important}
+.coastal-finance .finance-search{display:flex!important;flex-direction:row!important;align-items:center!important;flex:1 1 220px!important;gap:6px!important}
+.coastal-finance .finance-search input{width:100%!important;min-width:100px!important}
+.coastal-finance .finance-undo{margin-left:auto!important;gap:12px!important}
+.coastal-finance .finance-undo button{color:#707B84!important;background:transparent!important;padding:0!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) .finance-glyph{width:17px!important;height:17px!important;flex:none!important;vertical-align:middle!important;color:#647D89!important}
+.coastal-finance :is(.finance-account-panel,.wb-grid,.wb-side){display:block!important;background:transparent!important;border:0!important;padding:0!important;margin:0 0 16px!important;width:100%!important}
+.coastal-finance :is(.wb-panel:not(.finance-account-panel),.cf-card,.wb-schedule-block){background:#fff!important;border:1px solid #C8DDE3!important;border-radius:9px!important;padding:16px!important;margin:0 0 16px!important;min-width:0!important}
+.coastal-finance .finance-account-heading{margin-bottom:12px!important}
+.coastal-finance .finance-account-heading:empty{display:none!important}
+.coastal-finance .finance-owner-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:16px!important}
+.coastal-finance .finance-user-summary{padding:16px!important;border:1px solid #C8DDE3!important;border-radius:9px!important;background:#fff!important;min-width:0!important}
+.coastal-finance .wb-account-metric{display:flex!important;justify-content:space-between!important;gap:12px!important;align-items:baseline!important;padding:5px 0!important;width:100%!important;font-size:14px!important}
+.coastal-finance .wb-account-metric strong{font-weight:600!important;font-size:15px!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;flex-shrink:0!important}
+.coastal-finance .wb-available{display:flex!important;flex-direction:column!important;gap:2px!important;margin:10px 0!important}
+.coastal-finance .wb-available strong{font-size:30px!important;font-weight:650!important;line-height:1.2!important}
+.coastal-finance .finance-account-disclosure{border-top:1px solid #D4E5E9!important;padding:4px 0!important}
+.coastal-finance .finance-account-disclosure>summary{display:list-item!important;padding:0 0 0 4px!important}
+.coastal-finance .finance-account-disclosure>summary .wb-account-metric{display:inline-flex!important;width:calc(100% - 15px)!important}
+.coastal-finance :is(.wb-account-metrics,.wb-reconcile-menu){display:block!important;position:static!important;background:transparent!important;border:0!important;padding:8px 0!important}
+.coastal-finance .finance-expected-link{display:block!important;text-align:left!important;font-size:13px!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.bre-fund,.cf-record,.finance-management-row){background:transparent!important;border:0!important;border-bottom:1px solid #D4E5E9!important;padding:10px 0!important;border-radius:0!important;margin:0!important}
+:is(.coastal-finance,.wb-finance-popup) progress{width:100%!important;height:6px!important;accent-color:#9BC8D1!important}
+:is(.coastal-finance,.wb-finance-popup) progress::-webkit-progress-bar{background:#DDEEF1}:is(.coastal-finance,.wb-finance-popup) progress::-webkit-progress-value{background:#9BC8D1}
+:is(.coastal-finance,.wb-finance-popup) .wb-scroll{width:100%!important;max-width:100%!important;overflow:auto!important}
+:is(.coastal-finance,.wb-finance-popup) table{border-collapse:collapse!important;table-layout:auto!important;width:100%!important;min-width:0!important;font-size:14px!important}
+:is(.coastal-finance,.wb-finance-popup) :is(th,td){text-align:left!important;padding:8px 7px!important;vertical-align:middle!important;border:0!important;border-bottom:1px solid #D4E5E9!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.45!important}
+:is(.coastal-finance,.wb-finance-popup) th{font-size:12px!important;font-weight:600!important;color:#647D89!important;background:#F1F7F8!important}
+:is(.coastal-finance,.wb-finance-popup) tbody tr{background:transparent!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.wb-amount,.wb-schedule-table td:nth-child(2),.wb-schedule-table th:nth-child(2)){text-align:right!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}
+:is(.coastal-finance,.wb-finance-popup) :is(.wb-bill-row-actions,.wb-schedule-actions){display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important;white-space:nowrap!important}
+:is(.coastal-finance,.wb-finance-popup) .wb-bill-row-actions button{padding:2px!important;font-size:13px!important}
+:is(.coastal-finance,.wb-finance-popup) .wb-bill-row-actions svg{width:14px!important;height:14px!important}
+.coastal-finance .wb-filters{margin-bottom:12px!important}
+.coastal-finance :is(.wb-unpaid-total,.finance-bulk-top){display:flex!important;justify-content:space-between!important;gap:12px!important;padding-top:12px!important}
+.coastal-finance .finance-footer{position:static!important;width:100%!important;margin:24px 0 0!important;padding:0!important;background:transparent!important;border:0!important;transform:none!important}
+.coastal-finance .finance-footer nav{display:flex!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:12px!important;margin:0!important;padding:0!important}
+.coastal-finance .finance-footer a{background:transparent!important;padding:0!important;font-size:13px!important}
+.coastal-finance .finance-reconcile-card{max-width:440px!important;margin:0 auto 16px!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-reconcile-metrics{display:grid!important;gap:12px!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-reconcile-metric{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-reconcile-metric input{width:150px!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-reconcile-metric[data-match]{padding:10px!important;background:#DDEEF1!important;border-radius:6px!important}
+:is(.coastal-finance,.wb-finance-popup) [data-match=yes]{color:#27865C!important}
+:is(.coastal-finance,.wb-finance-popup) [data-match=negative]{color:#C44545!important}
+:is(.coastal-finance,.wb-finance-popup) [data-match=no]{color:#94701F!important}
+.wb-finance-popup{width:420px!important;max-width:calc(100vw - 24px)!important;max-height:90dvh!important;padding:20px!important;border:1px solid #C8DDE3!important;border-radius:10px!important;overflow:auto!important}
+.wb-finance-popup::backdrop{background:#20343e66!important}
+.wb-finance-popup .wb-popup-close{position:absolute!important;right:10px!important;top:8px!important;font-size:20px!important}
+.wb-finance-popup h2{padding-right:24px!important}
+.wb-finance-popup :is(.cf-card,.cf-dialog,.wb-popup-body){background:#fff!important;border:0!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+:is(.coastal-finance,.wb-finance-popup) .cf-fields{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:12px 0!important}
+:is(.coastal-finance,.wb-finance-popup) form>.cf-actions{justify-content:flex-end!important;margin-top:16px!important}
+.wb-finance-popup .finance-management-row>span{flex:1!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-notes label{font-size:0!important}
+:is(.coastal-finance,.wb-finance-popup) .finance-notes textarea{font-size:14px!important;width:100%!important}
+.coastal-finance .wb-schedule-account-heading{background:#DDEEF1!important;padding:7px!important;margin-top:12px!important}
+:is(.coastal-finance,.wb-finance-popup,.coastal-calendar) .coastal-month-field{display:inline-flex!important;align-items:center!important;gap:4px!important;border:1px solid #C8DDE3!important;border-radius:6px!important;background:#fff!important;padding:0 6px!important;min-height:36px!important;flex:none!important;width:max-content!important;max-width:100%!important}
+.coastal-range-field{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;width:max-content!important;max-width:100%!important}.coastal-range-field .coastal-date-field{width:180px!important}
+.wb-finance-popup.finance-print-popup{width:370px!important}.finance-print-popup .wb-popup-body>label{margin:8px 0!important}.finance-print-popup .wb-popup-body>.cf-actions:last-child{justify-content:space-between!important;margin-top:14px!important}
+.finance-add-menu>summary{list-style:none!important}.finance-add-menu>summary::-webkit-details-marker{display:none!important}
+.coastal-divider{color:#C8DDE3!important}
+:is(.coastal-finance,.wb-finance-popup) .coastal-date-field{display:flex!important;align-items:center!important;gap:4px!important;width:230px!important;max-width:100%!important;position:relative!important;background:#fff!important;border:1px solid #C8DDE3!important;border-radius:6px!important;padding:0 6px!important}
+:is(.coastal-finance,.wb-finance-popup) .coastal-date-field>input:not(.coastal-date-native){width:100%!important;min-width:0!important;border:0!important;padding:6px 0!important;font-size:13px!important}
+:is(.coastal-finance,.wb-finance-popup) .coastal-date-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;clip-path:inset(50%)!important}
+.coastal-calendar{position:fixed!important;z-index:100000!important;padding:12px!important;border:1px solid #C8DDE3!important;border-radius:8px!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important}
+.coastal-calendar .cf-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;margin:0 0 8px!important}
+.coastal-calendar-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
+.coastal-calendar-days{display:grid!important;grid-template-columns:repeat(7,1fr)!important;gap:3px!important;text-align:center!important}
+.coastal-calendar-grid button,.coastal-calendar-days button{background:#F1F7F8!important;font-size:12px!important;padding:5px 2px!important}
+.coastal-calendar [aria-pressed=true]{background:#9BC8D1!important}
+.coastal-calendar [aria-current=date]{box-shadow:inset 0 0 0 1px #9BC8D1!important}
+.finance-add-menu{position:relative!important}
+.finance-add-options{position:absolute!important;right:0!important;top:100%!important;z-index:20!important;padding:8px!important;width:180px!important;background:#fff!important;border:1px solid #C8DDE3!important;border-radius:8px!important}
+.finance-add-options button{display:block!important;width:100%!important;text-align:left!important}
+@media(max-width:650px){
+ #content.coastal-finance{padding:12px!important}
+ .coastal-finance .finance-search{order:4!important;flex-basis:100%!important}
+ .coastal-finance .wb-table{min-width:0!important}
+ .coastal-finance .wb-table thead{display:none!important}
+ .coastal-finance .wb-table tbody,.coastal-finance .wb-table tr{display:block!important;width:100%!important}
+ .coastal-finance .wb-table tbody tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 10px!important;padding:10px 0!important;border-bottom:1px solid #D4E5E9!important}
+ .coastal-finance .wb-table td{display:block!important;border:0!important;padding:2px!important;text-align:left!important;white-space:normal!important;min-width:0!important}
+ .coastal-finance .wb-table td:first-child,.coastal-finance .wb-table td:last-child,.coastal-finance .wb-table [colspan]{grid-column:1/-1!important}
+ .coastal-finance .wb-table td[data-label]:not([data-label=""]):before{content:attr(data-label)!important;display:block!important;font-size:11px!important;color:#647D89!important}
 
-/* Shared Finance pages, November 2026. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content:has(.finance-toolbar){background:var(--theme-background,var(--mr-panel))!important;color:var(--mr-ink,var(--ink))!important;min-width:0}
-html body.glow-redesign main #content .finance-page-title{text-align:center!important;margin:12px 0 22px!important;font-size:30px!important}
-html body.glow-redesign main #content .finance-toolbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:18px!important;padding:12px 0!important;margin-bottom:18px!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.finance-toolbar>label{min-width:190px}.finance-toolbar .cf-simple-tabs{display:flex;gap:22px}.finance-toolbar>.cf-month-picker{margin-left:auto;position:relative}
-html body.glow-redesign main #content .finance-text-link{display:inline!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--mr-ink,var(--ink))!important;font:500 15px system-ui!important;padding:6px 0!important;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.finance-text-link[aria-current=page]{font-weight:800!important}.finance-return{margin:0 0 18px!important}
-html body.glow-redesign main #content .finance-footer{display:grid!important;gap:18px!important;border-top:1px solid var(--mr-line,var(--line));padding:24px 0!important;margin-top:8px!important;width:100%;background:transparent!important}
-.finance-footer>nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;text-align:left}
-.finance-undo{display:flex;justify-content:flex-end;margin:28px 0 14px}
-html body.glow-redesign main #content:has(.finance-toolbar) :is(.cf-card,.wb-panel,.cf-dialog,.cf-month-picker-panel,.cf-record,.cf-inline-form){background:var(--mr-panel,var(--panel-color))!important;color:var(--mr-ink,var(--ink))!important;border-color:var(--mr-line,var(--line))!important;box-shadow:none!important}
-html body.glow-redesign main #content:has(.finance-toolbar) :is(.cf-card,.wb-panel){padding:14px!important;border-radius:10px!important}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-transaction-row{display:flex!important;align-items:center!important;gap:12px!important;padding:8px 10px!important;min-height:0!important;margin:0!important;border:0!important;border-bottom:1px solid var(--mr-line,var(--line))!important;border-radius:0!important}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-transaction-row:nth-child(even){background:color-mix(in srgb,var(--mr-ink,var(--ink)) 12%,var(--mr-panel,var(--panel-color)))!important}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-transaction-copy{display:grid!important;grid-template-columns:minmax(160px,2fr) minmax(90px,.7fr) minmax(100px,.8fr) minmax(120px,1fr) minmax(70px,.6fr);align-items:center;gap:12px!important;flex:1;min-width:0}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-transaction-copy>*{font:400 13px/1.4 system-ui!important;margin:0!important;padding:0!important;min-height:0!important;overflow-wrap:anywhere}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-row-menu{margin:0!important;padding:0!important;flex:0 0 auto;position:relative}
-html body.glow-redesign main #content:has(.finance-toolbar) .cf-row-menu>summary{padding:5px!important;min-height:0!important}
-.finance-deposit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.finance-deposit-grid .cf-fields{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.finance-deposit-grid [hidden]{display:none!important}
-html body.glow-redesign main #content .finance-deposit-banner{padding:12px!important;margin:12px 0!important;border-left:5px solid var(--mr-accent,var(--green));background:color-mix(in srgb,var(--mr-accent,var(--green)) 18%,var(--mr-panel,var(--panel-color)))!important;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.finance-reconcile-account{margin:12px 0}.finance-reconcile-account>summary{padding:12px;cursor:pointer}
-html body.glow-redesign main #content .cf-month-picker-panel{position:absolute!important;top:100%;right:0;left:auto!important;width:280px!important;max-width:85vw;z-index:80;border:1px solid var(--mr-line,var(--line));border-radius:10px;box-sizing:border-box;padding:12px!important}
-.cf-month-picker-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px}.cf-month-picker-panel .cf-actions{display:flex;justify-content:space-between}.finance-toolbar .cf-add-menu{position:relative}.finance-toolbar .cf-add-menu[open]>.cf-actions{position:absolute;right:0;z-index:85;min-width:160px;padding:12px;background:var(--mr-panel,var(--panel-color));border:1px solid var(--mr-line,var(--line))}
-@media(max-width:900px){html body.glow-redesign main #content:has(.finance-toolbar) .cf-transaction-copy{grid-template-columns:2fr 1fr!important}.finance-deposit-grid{grid-template-columns:1fr}.finance-toolbar>.cf-month-picker{margin-left:0}}
-@media(max-width:500px){.finance-footer>nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.finance-footer .finance-text-link{font-size:13px!important}.finance-toolbar .cf-simple-tabs{gap:16px}}
-html body.glow-redesign main #content .finance-calendar-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;text-align:center;margin:10px 0}
-html body.glow-redesign main #content .finance-calendar-days button{padding:5px 2px!important;min-width:0!important;min-height:30px!important;font-size:13px!important;border-radius:5px!important}
-.finance-calendar-days button[aria-pressed=true]{outline:2px solid var(--mr-accent,var(--green));font-weight:700!important}.cf-month-picker-panel input[type=month]{width:100%;box-sizing:border-box}
-
-/* Finance density and navigation, scoped above dashboard theme overrides. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links{display:flex!important;justify-content:flex-end!important;gap:32px!important;margin:26px 0 22px!important;padding:0 12px!important;background:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-text-link{font-weight:400!important;text-decoration:none!important;padding:8px 0!important;white-space:nowrap}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-text-link[aria-current="page"]{font-weight:750!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-footer{display:block!important;padding:26px 8px!important;margin-top:20px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-footer>nav{display:flex!important;flex-wrap:wrap!important;justify-content:space-evenly!important;gap:16px 24px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-footer .finance-text-link{font-size:14px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.finance-add-button,.cf-add-menu>summary){background:#dce9ff!important;color:#000!important;border:1px solid #a5bde9!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.cf-card,.wb-panel,.finance-account-card,.cf-payday-focus){padding:14px!important;min-height:0!important;margin-block:12px!important;border-radius:10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.cf-group,.cf-payday-other){padding:0!important;margin:8px 0!important;min-height:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.cf-group,.cf-payday-other)>summary{padding:10px 4px!important;min-height:0!important;font-size:15px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-record-grid{display:block!important;padding:0!important;gap:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.cf-transaction-row,.cf-bill-row){padding:8px 10px!important;min-height:0!important;margin:0!important;border-radius:0!important;font:400 14px/1.4 system-ui!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-transaction-copy{display:grid!important;grid-template-columns:minmax(120px,2fr) minmax(80px,.7fr) minmax(100px,1fr) minmax(100px,1fr) minmax(60px,.6fr)!important;gap:12px!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-transaction-copy>*{padding:0!important;margin:0!important;min-height:0!important;font:400 14px/1.4 system-ui!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-cells{padding:0!important;min-height:0!important;gap:10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-cells>*{font-size:14px!important;min-height:0!important;margin:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-details{padding:0!important;margin:0!important;min-height:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-details:not([open])>:not(summary){display:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-details p{padding:0!important;margin:4px 0!important;font-size:14px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(.cf-bill-row,.cf-transaction-row,.finance-upcoming-row) button{padding:6px 10px!important;min-height:30px!important;font-size:14px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-upcoming-row{display:grid!important;grid-template-columns:minmax(140px,2fr) 110px 75px auto auto minmax(90px,1fr)!important;align-items:center!important;gap:8px 12px!important;padding:8px 10px!important;margin:0!important;border-bottom:1px solid var(--mr-line,var(--line))!important;font:400 14px/1.4 system-ui!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-upcoming-row>*{margin:0!important;min-height:0!important;font-size:14px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-upcoming-row>strong{text-align:right!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-running-balance{grid-column:1/-1;font-size:12px!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-month-picker-panel{width:340px!important;max-width:85vw!important;padding:12px!important;background:#fff!important;color:#17233b!important;border-radius:14px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;background:#4169e1!important;color:#fff!important;margin:-12px -12px 12px!important;padding:16px 10px!important;border-radius:13px 13px 0 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-heading strong{color:#fff!important;font-size:19px!important;white-space:nowrap!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-heading button{background:transparent!important;color:#fff!important;padding:4px 8px!important;min-width:28px!important;min-height:30px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;padding:0!important;margin:12px 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-days>*{min-width:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-days button{width:100%!important;height:34px!important;min-height:34px!important;font:500 14px/34px system-ui!important;background:#fff!important;color:#17233b!important;border:0!important;border-radius:5px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-days button[aria-pressed="true"]{background:#4169e1!important;color:white!important;outline:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-calendar-days small{font:600 12px/24px system-ui!important;color:#24375c!important}
-@media(max-width:800px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-transaction-copy{grid-template-columns:2fr 1fr!important}html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-upcoming-row{grid-template-columns:minmax(100px,1fr) auto auto!important}html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links{gap:24px!important}}
-
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-controls{display:flex!important;flex-wrap:wrap;gap:10px!important;justify-content:flex-start!important;align-items:center!important;margin:12px 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-controls .cf-month-picker{position:relative!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-controls .cf-month-picker-panel{left:0!important;right:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-projection{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:10px!important;padding:12px 0!important;margin:0 0 12px!important;border-block:1px solid var(--mr-line,var(--line))}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-projection>div{display:grid!important;gap:5px!important;padding:0!important;font-size:13px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .wb-month-projection>p{grid-column:1/-1;font-size:12px!important;margin:4px 0!important;padding:0!important}
-/* Approved finance refinement: use the active dashboard theme. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links{position:sticky!important;top:var(--finance-nav-top,80px);z-index:15;justify-content:center!important;flex-wrap:wrap!important;align-items:center;gap:6px!important;margin:12px 0!important;padding:8px!important;background:var(--mr-body,var(--panel-color,#f4f0df))!important;border-radius:9px}
-.finance-title-links .finance-text-link,.finance-more>summary{display:block;padding:8px 12px;border-radius:7px;text-decoration:none!important;cursor:pointer;white-space:nowrap}
-.finance-title-links .finance-text-link[aria-current=page]{background:var(--mr-accent,var(--green,#365d48));color:white!important;font-weight:600}
-.finance-more{position:relative}.finance-more>summary{list-style:none}.finance-more>div{position:absolute;right:0;min-width:185px;background:var(--panel-color,#f4f0df);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 8px 20px #0002;z-index:20}
-#content .finance-pair-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px;align-items:stretch}
-#content .finance-pair-card{min-width:0;margin:0!important;padding:14px!important;border:1px solid var(--mr-line,var(--line));border-radius:10px;box-sizing:border-box}
-#content .finance-big-balance{display:block;font-size:26px!important;font-weight:700;line-height:1.3;margin:4px 0 10px}
-#content .finance-pair-card .cf-overview-controls{display:grid;gap:8px}#content .finance-pair-card .cf-overview-controls p{margin:5px 0!important}
-#content .finance-reconcile-card .cf-inline-form{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;width:100%!important;max-width:none!important}
-#content .finance-reconcile-card .cf-fields{display:flex!important;flex-direction:column;gap:8px!important}#content .finance-reconcile-card [hidden]{display:none!important}#content .finance-reconcile-card textarea{min-height:42px!important;height:48px!important}#content .finance-reconcile-card .cf-wide{margin:0!important;display:grid;gap:3px}#content .finance-difference{font-size:20px}#content .finance-reconcile-card button[type=submit]{min-width:110px}
-#content .finance-forecast-account{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}#content .finance-forecast-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-#content .finance-direct-actions{display:flex!important;flex-wrap:wrap;gap:5px;justify-content:flex-end}#content .finance-direct-actions button{padding:5px 8px!important;min-height:30px!important}#content .cf-archived-row[hidden],#content [data-archive-kind][hidden]{display:none!important}
-#content .wb-table td:last-child button{margin:2px;padding:5px 8px!important;min-height:30px!important}
-@media(max-width:720px){#content .finance-pair-grid{grid-template-columns:1fr}#content .finance-forecast-metrics{grid-template-columns:1fr} .finance-more>div{right:auto;left:0}}
-/* Repair bill editor placement and finance navigation cascade. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links{display:flex!important;flex-direction:row!important;gap:8px!important;overflow:visible!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links :is(a.finance-text-link,.finance-more>summary){display:block!important;padding:8px 12px!important;margin:0!important;border-radius:7px!important;white-space:nowrap!important;text-decoration:none!important;line-height:1.4!important;cursor:pointer}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-title-links a[aria-current="page"]{background:var(--mr-accent,var(--green,#782544))!important;color:white!important;font-weight:600!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-more>div{display:none!important;position:absolute!important;right:0;top:100%;width:max-content!important;min-width:190px!important;padding:6px!important;background:var(--mr-panel,var(--panel-color,#fff9ef))!important;border:1px solid var(--mr-line,var(--line))!important;border-radius:8px!important;z-index:30!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-more[open]>div{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .finance-more>div>a{text-align:left!important;width:100%!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-row>.cf-bill-editor{display:block!important;grid-column:1/-1!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:10px 0 0!important;padding:14px!important;word-break:normal!important;overflow-wrap:normal!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-editor .cf-fields{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important;gap:12px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-editor :is(input,select){width:100%!important;min-width:0!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) .cf-bill-editor .cf-payment-preview{grid-column:1/-1!important}
-
-/* One Finance front page: account selection above the register, tools below it. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-title-links{display:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-title-links{position:static!important;justify-content:flex-start!important;background:transparent!important;border:0!important;box-shadow:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-page-title{display:block!important;margin:8px 0 16px!important;text-align:left!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-panel{margin-bottom:18px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading{gap:14px!important;flex-wrap:wrap!important}
-#content .finance-account-heading label{display:grid;gap:5px;flex:1;min-width:160px}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading select{width:100%!important;max-width:420px!important;font-size:16px!important;font-weight:600!important;min-height:42px!important}
-html body.glow-redesign main #content.budget-sheet .finance-account-panel .wb-balances{margin:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-footer>nav{display:flex!important;flex-wrap:wrap!important;justify-content:space-evenly!important;align-items:center!important;gap:14px!important;width:100%!important}
-html body.glow-redesign main #content .finance-footer>nav>a{text-align:center;flex:1 1 180px}
-html body.glow-redesign main #content.budget-sheet .wb-income .wb-month-controls{gap:6px!important}
-html body.glow-redesign main #content.budget-sheet .wb-income .wb-scroll{margin:12px 0}
-
-/* Equal account cards and aligned register actions. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-balances{align-items:stretch!important;grid-auto-rows:1fr}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-balance-menu{height:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-balance{height:100%!important;box-sizing:border-box!important;min-height:82px!important;grid-template-columns:minmax(0,1fr) auto!important;align-content:center!important;gap:6px 10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-balance>small{grid-column:1/-1!important;grid-row:2!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-balance>b{grid-row:1!important;font-size:24px!important;white-space:nowrap}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.wb-bill-actions,.wb-month-next){display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:10px!important;margin:0!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-month-controls{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-month-controls :is(button,a,.cf-month-picker){margin-top:0!important;margin-bottom:0!important;align-self:center!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-month-next>a{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;white-space:nowrap!important;padding:0!important;font:400 13px/1.4 system-ui!important;text-decoration:underline;text-underline-offset:3px}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.wb-bills,.wb-income) :is(td,td button,.finance-deposit-banner,.finance-deposit-banner button,.finance-deposit-banner strong){font:400 13px/1.4 system-ui!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.wb-bills,.wb-income) th{font:600 13px/1.4 system-ui!important}
-
-/* Individual account selector and person accents. */
-#content .finance-scope-field{display:grid;gap:5px;flex:1;min-width:160px;max-width:420px;position:relative;align-self:center}
-#content .finance-scope-label{font-size:13px;font-weight:500}
-html body #content#content .finance-scope-menu{position:relative;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;min-width:0}
-html body #content#content .finance-scope-menu>summary{display:flex!important;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;border:1px solid var(--wb-border,var(--line,#aaa))!important;border-radius:9px!important;min-height:42px;padding:9px 12px!important;font:600 15px system-ui!important;background:var(--wb-panel,var(--card-bg,#fff))!important;color:var(--wb-ink,var(--ink,#222))!important;box-sizing:border-box}
-#content .finance-scope-menu>summary::-webkit-details-marker{display:none}
-#content .finance-scope-menu>summary::after{content:'▾';font-size:12px}
-html body #content#content .finance-scope-options{display:grid;gap:4px;position:absolute;z-index:120;top:calc(100% + 5px);left:0;right:0;max-height:55vh;overflow:auto;padding:6px;background:var(--wb-panel,var(--card-bg,#fff));border:1px solid var(--wb-border,var(--line,#aaa));border-radius:10px;box-shadow:0 8px 20px #0002}
-html body #content#content .finance-scope-options>button{width:100%;text-align:left;justify-content:flex-start;border-radius:6px!important;padding:8px 10px!important;min-height:36px!important;box-shadow:none!important;font:600 14px system-ui!important}
-#content .finance-scope-options>button[aria-pressed=true]::after{content:' ✓';margin-left:auto}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-person-accent,html body #content#content .finance-person-accent{background:var(--finance-person-bg)!important;background-image:none!important;color:var(--finance-person-fg)!important;border-color:var(--finance-person-fg)!important}
-#content .wb-table .finance-person-accent,#content .wb-balance>strong.finance-person-accent{display:inline-block;padding:3px 6px;border-radius:5px;font-weight:600;max-width:100%;box-sizing:border-box}
-
-/* Minimal register actions: theme-aware text, no filled buttons. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action,
-html body #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action {
- display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;
- background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
- color:var(--wb-accent,var(--mr-accent,var(--green,#76264f)))!important;
- padding:5px 6px!important;margin:0!important;min-height:30px!important;min-width:30px!important;width:auto!important;
- font:500 13px/1.4 system-ui!important;white-space:nowrap!important;cursor:pointer;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action[data-bill-action="delete"],
-html body #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action[data-bill-action="delete"]{color:color-mix(in srgb,#a85c5c 78%,var(--wb-ink,var(--ink,#333)))!important}
-#content .wb-minimal-action svg{width:15px;height:15px;flex:none;pointer-events:none}
-html body #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action:hover{text-decoration:underline!important}
-html body #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
-
-/* Compact finance overview: preserve complete words, dates and amounts. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(.finance-toolbar) :is(h1,h2,h3,p,span,strong,small,label,button,a,summary,th,td),
-html body #content#content:has(.finance-toolbar) :is(h1,h2,h3,p,span,strong,small,label,button,a,summary,th,td){word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;text-overflow:clip!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet :is(.wb-panel,.finance-account-panel){padding:10px!important;margin:0!important;min-width:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-account-panel{margin-bottom:10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-page-title{margin:6px 0 10px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-grid{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)!important;gap:10px!important;align-items:start!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-side{display:grid!important;gap:10px!important;min-width:0!important;align-content:start!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-account-heading{gap:8px!important;margin:0 0 6px!important;align-items:end!important}
-html body #content#content.budget-sheet .finance-scope-field{gap:2px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-scope-menu>summary{min-height:32px!important;padding:5px 9px!important;font-size:13px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balances{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))!important;gap:6px!important;grid-auto-rows:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balance-menu{height:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balance{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:5px 12px!important;min-height:0!important;height:auto!important;padding:6px 8px!important}
-#content.budget-sheet .wb-account-name{white-space:nowrap!important;font:600 13px/1.35 system-ui!important;flex:none!important}
-#content.budget-sheet .wb-account-metrics{display:flex!important;flex:1 1 auto!important;justify-content:flex-end!important;align-items:center!important;gap:5px 15px!important;flex-wrap:wrap!important;min-width:0!important}
-#content.budget-sheet .wb-account-metric{display:inline-flex!important;align-items:baseline!important;gap:5px!important;white-space:nowrap!important;font:400 13px/1.35 system-ui!important}
-#content.budget-sheet .wb-account-metric>strong{font:600 13px/1.35 system-ui!important;white-space:nowrap!important}
-#content.budget-sheet .wb-account-metric.wb-available>strong{font:700 15px/1.35 system-ui!important;color:var(--wb-accent,var(--mr-accent,var(--ink)))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-panel h2{font-size:20px!important;line-height:1.25!important;margin:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-panel>.cf-actions{gap:6px!important;margin:0 0 6px!important;padding:0!important;flex-wrap:wrap!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet :is(.wb-bill-actions,.wb-month-next,.wb-month-controls){gap:6px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet :is(.wb-panel,.finance-account-panel) :is(button,input,select){font-size:13px!important;min-height:30px!important;padding:5px 8px!important;margin:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-filters{gap:4px!important;margin:6px 0!important;align-items:center!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-filters input{min-width:110px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-scroll{overflow-x:auto!important;max-width:100%!important;min-width:0!important;margin:4px 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table{width:100%!important;min-width:max-content!important;table-layout:auto!important;border-collapse:collapse!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table :is(th,td){white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important;overflow:visible!important;text-overflow:clip!important;padding:3px 5px!important;height:auto!important;line-height:1.3!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table :is(button,span,strong){white-space:nowrap!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table button.wb-text{padding:2px 0!important;min-height:26px!important;text-align:left!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-table .wb-bill-row-actions button.wb-minimal-action{min-height:26px!important;padding:3px 4px!important;min-width:26px!important}
-#content.budget-sheet .wb-table .finance-person-accent{padding:2px 4px!important;white-space:nowrap!important}
-#content.budget-sheet .wb-unpaid-total{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;padding:5px 5px 0!important;font:600 13px/1.35 system-ui!important;white-space:nowrap!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-undo{margin:8px 0 5px!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-footer{gap:6px!important;padding:8px 0!important;margin:5px 0 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-footer>nav{gap:6px!important}
-html body.glow-redesign main #content.budget-sheet .finance-footer>nav>a{flex:1 1 auto!important;white-space:nowrap!important;padding:3px!important;font-size:13px!important}
-@media(max-width:1050px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-grid{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:600px){#content.budget-sheet .wb-account-metrics{justify-content:flex-start!important}}
-
-/* Compact finance: pinned navigation, context-specific tools and balance status. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer){
- display:flex!important;flex-direction:column!important;align-items:stretch!important;
- min-height:calc(100dvh - var(--finance-viewport-offset,120px))!important;
- box-sizing:border-box!important;overflow:visible!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer)>*{flex-shrink:0;min-width:0;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:not(.budget-sheet):has(> .finance-footer) > .finance-title-links{
- position:sticky!important;top:var(--finance-header-height,80px)!important;z-index:19!important;
- background:var(--mr-panel,var(--panel-color,#f9f5eb))!important;background-image:none!important;
- padding:5px 10px!important;margin:6px 0 10px!important;isolation:isolate;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-toolbar{
- position:relative!important;top:auto!important;z-index:2!important;
- align-items:end!important;gap:10px!important;padding:6px 0!important;margin:0 0 10px!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-undo{
- margin:8px 0 4px!important;padding:0!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-footer{
- position:sticky!important;bottom:var(--finance-bottom-inset,0px)!important;z-index:18!important;
- margin-top:auto!important;padding:8px 0!important;box-sizing:border-box!important;
- background:var(--mr-panel,var(--panel-color,#f9f5eb))!important;background-image:none!important;
- border-radius:0!important;isolation:isolate;overflow-x:auto!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;
- width:100%!important;align-items:center!important;justify-items:center!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav>a{
- white-space:nowrap!important;text-align:center!important;padding:5px 8px!important;font-size:13px!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-schedule-controls{
- display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(max-content,1fr)!important;
- align-items:center!important;gap:8px!important;margin:8px 0!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-schedule-actions{
- display:grid!important;grid-template-columns:repeat(2,minmax(max-content,1fr))!important;
- gap:8px!important;align-items:stretch!important;padding:0!important;margin:0!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-schedule-actions>button{
- width:100%!important;min-height:34px!important;margin:0!important;white-space:nowrap!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-schedule-controls>:is(input,select){width:100%!important;min-width:0!important;margin:0!important;min-height:34px!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-available[data-balance-level="positive"]>strong{color:#238044!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-available[data-balance-level="low"]>strong{color:#a66a00!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-available[data-balance-level="negative"]>strong{color:#c33d3d!important;}
-@media(max-width:750px){
- html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-schedule-controls{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
- #content .finance-schedule-actions{grid-column:1/-1;}
+ .coastal-finance .finance-footer nav{justify-content:flex-start!important}
 }
 @media print{
- html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer){min-height:0!important;}
- html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > :is(.finance-footer,.finance-title-links){position:static!important;}
+ body:has(#financePrintOutput)>:not(#financePrintOutput){display:none!important}
+ #financePrintOutput{display:block!important;color:#000!important;background:white!important;font:11pt/1.4 system-ui!important}
+ #financePrintOutput table{width:100%!important;border-collapse:collapse!important}
+ #financePrintOutput td,#financePrintOutput th{padding:6px!important;color:#000!important;background:white!important;border-bottom:1px solid #ccc!important;overflow-wrap:anywhere!important}
+ #financePrintOutput tr{break-inside:avoid!important}
+ #financePrintOutput h2{break-after:avoid!important}
 }
-
-/* Corrected cumulative Finance layout: fit the available viewport, natural footer. */
-html body.glow-redesign:has(main #content > .finance-footer){overflow-x:hidden!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas)>main:has(#content > .finance-footer){box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:calc(100vw - var(--finance-main-left,0px))!important;margin-right:0!important;overflow-x:clip!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer){width:100%!important;max-width:100%!important;min-width:0!important;container-type:inline-size;overflow:visible!important;min-height:var(--finance-content-min-height,calc(100dvh - 120px))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-footer{position:static!important;bottom:auto!important;z-index:auto!important;margin-top:auto!important;padding:12px 0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important;min-width:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav>a{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;max-width:100%!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) :is(.wb-panel,.cf-card,.wb-grid,.wb-side,.finance-pair-grid,.finance-pair-card,.wb-schedule-block,.wb-schedule-manager,.wb-scroll,.cf-fields){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .wb-scroll{overflow-x:auto!important;width:100%!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) :is(.wb-table,.cf-card table){width:100%!important;min-width:0!important;table-layout:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) :is(.wb-table,.cf-card table) :is(th,td){white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .wb-table td:is(:first-child,:last-child){white-space:nowrap!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-account-metrics{flex-wrap:wrap!important;min-width:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-pair-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-@container (max-width: 940px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-grid{grid-template-columns:minmax(0,1fr)!important}}
-@container (max-width: 640px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-pair-grid{grid-template-columns:minmax(0,1fr)!important}}
-#content .wb-schedule-manager{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-#content .wb-schedule-filterbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
-#content .wb-schedule-filterbar>*{flex:1 1 160px;min-width:0!important;margin:0!important;min-height:34px!important}
-#content .wb-schedule-block{display:grid;gap:6px;padding:10px;border:1px solid var(--wb-border,var(--line));border-radius:9px;background:var(--wb-panel,var(--mr-panel,#fffaf0));grid-template-columns:minmax(0,1fr)}
-#content .wb-schedule-section-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#content .wb-schedule-section-head h3{margin:0!important;font-size:17px!important}
-#content .wb-schedule-section-head button{min-height:32px!important;padding:5px 10px!important;white-space:nowrap!important}
-#content .wb-schedule-account-heading{padding:5px 8px;border-radius:5px;font-weight:600;font-size:13px;margin-top:5px}
-#content .wb-schedule-account-heading .cf-account-label{background:transparent!important;color:inherit!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-schedule-actions button.wb-minimal-action{display:inline-flex!important;align-items:center;gap:4px;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:3px 5px!important;min-height:26px!important;min-width:26px!important;color:var(--wb-accent,var(--mr-accent,#762343))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .wb-schedule-actions button[data-bill-action=delete]{color:#a85c5c!important}
-#content .wb-schedule-table td:nth-child(2),#content .wb-schedule-table td:nth-child(4){white-space:nowrap!important}
-#content .wb-schedule-empty{margin:4px 0!important}
-#wbFinancePopup .cf-inline-check-row,#content .cf-inline-check-row{display:flex!important;flex-wrap:wrap!important;gap:10px 18px!important;align-items:center!important;grid-column:1/-1!important}
-#wbFinancePopup .cf-inline-check,#content .cf-inline-check{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin:0!important;white-space:normal!important}
-#wbFinancePopup .cf-inline-check input,#content .cf-inline-check input{width:auto!important;margin:0!important;flex:none}
-#wbFinancePopup .cf-fields>input[type=hidden],#content .cf-fields>input[type=hidden]{display:none!important}
-#content .finance-reconcile-redesign{padding:10px!important;max-width:100%!important}
-#content .finance-reconcile-picker{margin:0 0 10px!important;gap:8px!important}
-#content .finance-reconcile-picker label{margin:0!important;width:min(100%,420px)}
-#content .finance-reconcile-picker select{width:100%!important;padding:8px!important;min-height:36px!important}
-#content .finance-reconcile-card .finance-reconcile-modern h2{font-size:18px!important;margin:0 0 10px!important}
-#content .finance-reconcile-card .finance-reconcile-modern .cf-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
-#content .finance-reconcile-modern .cf-fields>label{margin:0!important;min-width:0!important}
-#content .finance-reconcile-modern .cf-fields>label:has(textarea){grid-column:1/-1}
-#content .finance-reconcile-modern .cf-fields :is(input,textarea){min-width:0!important;width:100%!important;box-sizing:border-box!important}
-#content .finance-reconcile-modern .finance-reconcile-metrics,#wbFinancePopup .finance-reconcile-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-column:1/-1;gap:0!important;margin:0!important;padding:8px!important;border:1px solid var(--wb-border,var(--line,#aaa));border-radius:8px;background:color-mix(in srgb,var(--wb-accent,var(--green)) 6%,var(--wb-panel,var(--card-bg,#fff)));}
-.finance-reconcile-metric{display:grid;gap:4px;text-align:center;min-width:0;padding:4px 6px}
-.finance-reconcile-metric+.finance-reconcile-metric{border-left:1px solid var(--wb-border,var(--line,#aaa))}
-.finance-reconcile-metric strong{font-size:clamp(15px,1.6vw,22px)!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
-.finance-reconcile-metric small{font-size:12px!important;word-break:normal!important;overflow-wrap:normal!important}
-.finance-reconcile-metric[data-match=yes] strong{color:#238044!important}.finance-reconcile-metric[data-match=no] strong{color:#a66a00!important}
-#content .finance-reconcile-modern .finance-reconcile-help{grid-column:1/-1;font-size:13px!important;margin:0!important;padding:6px 8px;background:color-mix(in srgb,var(--wb-accent,var(--green)) 7%,transparent);border-radius:5px}
-#content .finance-reconcile-modern form>.cf-actions{display:grid!important;grid-template-columns:2fr 1fr;gap:8px!important;margin:8px 0 0!important}
-#content .finance-reconcile-modern form>.cf-actions button{width:100%!important;min-height:34px!important;margin:0!important}
-@container(max-width:500px){#content .finance-reconcile-card .finance-reconcile-modern .cf-fields{grid-template-columns:minmax(0,1fr)!important}html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-
-/* Approved Finance Workbook — December 2, 2026. */
-html:has(#content > .finance-footer),body:has(#content > .finance-footer){overflow-x:clip!important;overscroll-behavior-x:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas)>main:has(#content > .finance-footer){width:calc(100% - var(--finance-main-left,0px))!important;max-width:calc(100% - var(--finance-main-left,0px))!important;min-width:0!important;overflow-x:clip!important;padding-bottom:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer){display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important;max-width:100%!important;min-height:var(--finance-content-min-height)!important;padding-bottom:0!important;margin-bottom:0!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer)>.finance-page-title{position:relative;text-align:center!important;margin:8px 0 10px!important;font:700 30px/1.3 system-ui!important;padding-inline:44px!important}
-#content .finance-page-title #reportPrint{position:absolute!important;right:0;top:50%;transform:translateY(-50%);margin:0!important;float:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer)>.finance-footer{position:static!important;display:block!important;bottom:auto!important;margin-top:auto!important;margin-bottom:0!important;margin-inline:calc(-1 * var(--finance-footer-inset,0px))!important;width:calc(100% + 2 * var(--finance-footer-inset,0px))!important;max-width:none!important;padding:5px 8px!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--wb-panel,var(--mr-panel,var(--panel-color,#fffdf5)))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin:0!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) .finance-footer>nav>a{padding:2px 0!important;margin:0!important;min-height:0!important;line-height:1.45!important;font-size:13px!important;text-align:center!important;border:0!important;box-shadow:none!important}
-#content .finance-glyph{width:16px;height:16px;flex:0 0 16px;vertical-align:middle;stroke-linecap:round;stroke-linejoin:round}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.finance-toolbar,.finance-account-heading){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:center!important;gap:8px!important;padding:0!important;margin:0 0 8px!important;min-width:0!important}
-html body #content#content :is(.finance-toolbar,.finance-account-heading)>.finance-unified-control{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}
-html body #content#content :is(.finance-toolbar,.finance-account-heading) :is(.finance-scope-menu>summary,.cf-month-picker>summary,.finance-search,.finance-date-filter),html body #content#content .finance-account-heading>button,html body #content#content .finance-toolbar>input{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;border:1px solid var(--wb-border,var(--line))!important;border-radius:6px!important;padding:6px 10px!important;min-height:38px!important;height:38px!important;font:500 13px/1.35 system-ui!important;box-sizing:border-box!important;background:var(--wb-panel,var(--mr-panel,#fffdf5))!important;box-shadow:none!important;min-width:0!important}
-html body #content#content .finance-account-heading>button{justify-content:center!important;color:inherit!important}
-html body #content#content .finance-scope-menu>summary>span{flex:1;min-width:0;white-space:normal}
-html body #content#content .finance-scope-menu>summary.finance-person-accent{background:var(--finance-person-bg)!important;color:var(--finance-person-fg)!important}
-#content .finance-search input,#content .finance-date-filter input{margin:0!important;border:0!important;padding:0!important;min-height:0!important;height:auto!important;box-shadow:none!important;min-width:0!important;width:100%!important;background:transparent!important;font:inherit!important;color:inherit!important}
-#content .finance-date-filter button{padding:0!important;min-height:0!important;font-size:11px!important;background:transparent!important;border:0!important;white-space:nowrap}
-#content .finance-toolbar>.finance-date-filter{min-width:0;margin:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balances.finance-owner-grid{display:grid!important;grid-template-columns:repeat(var(--owner-columns,1),minmax(0,1fr))!important;gap:8px!important;grid-auto-rows:1fr;align-items:stretch!important}
-#content .finance-owner-stack{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:8px;min-width:0;align-items:stretch}
-#content .finance-owner-grid[data-single=true] .finance-owner-stack{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .finance-owner-stack .wb-balance{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;padding:0!important;min-height:0!important;overflow:hidden!important;border-radius:7px!important}
-html body #content#content .finance-owner-stack .wb-account-name{display:flex!important;align-items:center!important;gap:6px!important;box-sizing:border-box;width:100%!important;border-radius:0!important;padding:5px 8px!important;font-size:13px!important;white-space:normal!important}
-html body #content#content .finance-owner-stack .wb-account-metrics{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:2px!important;padding:5px 8px 7px!important;margin:0!important;min-width:0!important}
-html body #content#content .finance-owner-stack .wb-account-metrics>*{display:flex!important;justify-content:space-between!important;gap:6px!important;align-items:center!important;font-size:12px!important;white-space:normal!important}
-#content .finance-owner-stack .wb-account-metrics strong{white-space:nowrap!important}
-html body #content#content .finance-reconcile-modern h2{display:flex!important;align-items:center;gap:7px;padding:6px 9px!important;border-radius:5px!important;margin:0 0 8px!important;font:600 15px system-ui!important}
-html body #content#content .finance-reconcile-modern .finance-reconcile-metrics{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;border:0!important;background:transparent!important;padding:0!important}
-html body #content#content .finance-reconcile-modern .finance-reconcile-metric{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--wb-border,var(--line)) 40%,transparent)!important;padding:7px 2px!important;text-align:left!important}
-html body #content#content .finance-reconcile-modern .finance-reconcile-metric strong{font:600 14px system-ui!important}
-html body #content#content .finance-reconcile-modern .finance-reconcile-metric input{width:min(180px,50%)!important;margin:0!important;min-height:32px!important;text-align:right}
-#content .finance-reconcile-metric[data-match=negative] strong{color:#b45353!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern form>.cf-actions{display:flex!important;justify-content:flex-end!important;gap:12px!important;margin:5px 0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern form>.cf-actions button{flex:none!important;width:auto!important;min-width:0!important;min-height:32px!important;padding:5px 12px!important}
-html body #content#content .finance-reconcile-modern .cf-fields{gap:6px!important}
-html body #content#content .finance-reconcile-modern label[hidden]{display:none!important}
-#content .finance-reconcile-modern textarea{min-height:36px!important;height:40px!important}
-#content .finance-bulk-top{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:3px 0!important;position:sticky;top:var(--finance-header-height,0px);z-index:8;background:var(--wb-panel,var(--mr-panel,#fffdf5));padding:4px 0}
-html body #content#content .finance-bulk-top button{background:transparent!important;box-shadow:none!important;border:0!important;margin:0!important;padding:4px!important;min-height:30px!important;font:500 13px system-ui!important;color:var(--wb-ink,var(--ink))!important}
-html body #content#content .finance-bulk-top .finance-restore{color:#23766a!important}
-html body #content#content .finance-bulk-top .finance-danger{color:#b45353!important}
-#content .finance-bulk-top button:disabled{opacity:.4!important}
-#content .finance-removed-table input[type=checkbox]{width:auto!important;margin:0!important}
-#content .finance-removed-table td:nth-child(4) span{display:inline-block;margin:2px}
-#content .finance-archive-records{display:grid;gap:5px;min-width:0}
-html body #content#content .finance-archive-folder{margin:0!important;padding:6px 8px!important;min-width:0!important;border:1px solid var(--wb-border,var(--line))!important;border-radius:6px!important}
-#content .finance-archive-folder>summary{font-weight:600;cursor:pointer;padding:4px!important}
-#content .finance-archive-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;margin-top:6px}
-#content .finance-archive-account{border:1px solid var(--wb-border,var(--line));border-radius:6px;min-width:0;padding:7px;overflow:hidden}
-#content .finance-archive-account h3{padding:5px 8px;margin:0 0 4px!important;font-size:13px!important}
-#content .finance-archive-account>.cf-actions{justify-content:space-between!important;margin:0!important;padding:3px!important;font-size:13px!important}
-#content .finance-archive-account>details{margin:4px 0 0!important;padding:4px!important;min-width:0}
-#content .finance-transactions-compact .cf-transaction-row{padding:5px!important;gap:6px!important;min-height:0!important}
-#content .finance-transactions-compact .cf-transaction-copy{font:400 13px/1.35 system-ui!important}
-#content .finance-transactions-compact .finance-direct-actions{margin:0!important;padding:0!important}
-#content .finance-transactions-compact .finance-direct-actions button{min-height:26px!important;padding:3px 6px!important}
-@container(max-width:760px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balances.finance-owner-grid{grid-template-columns:repeat(min(var(--owner-columns,1),2),minmax(0,1fr))!important}}
-@container(max-width:480px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.finance-toolbar,.finance-account-heading){grid-template-columns:minmax(0,1fr)!important}html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-balances.finance-owner-grid{grid-template-columns:minmax(0,1fr)!important}}
-#financeNativePrint{display:none}
-@media print{body.finance-native-print>:not(#financeNativePrint){display:none!important}body.finance-native-print #financeNativePrint{display:block!important;background:white!important;color:#111!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;font:11pt/1.4 Arial,sans-serif!important}html:has(body.finance-native-print),body.finance-native-print{overflow:visible!important;height:auto!important;width:auto!important;background:white!important}#financeNativePrint table{width:100%;border-collapse:collapse}#financeNativePrint th,#financeNativePrint td{padding:5px;border-bottom:1px solid #ccc;text-align:left}#financeNativePrint thead{display:table-header-group}#financeNativePrint tr{break-inside:avoid}#financeNativePrint h1{font:700 20pt Arial}#financeNativePrint h2{font:600 14pt Arial;break-after:avoid}#financeNativePrint details{display:block}#financeNativePrint .finance-glyph{display:none}}
-
-/* Test visual repair: scoped to finance, preserves theme panel colors and data. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet > .finance-toolbar[hidden]{display:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-page-title{color:var(--finance-page-ink,#171721)!important;display:block!important;position:relative!important;min-height:38px!important;line-height:38px!important;margin:0 0 4px!important;padding:0 48px!important;text-align:center!important;font-family:system-ui,sans-serif!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-page-title #reportPrint{position:absolute!important;top:50%!important;right:0!important;left:auto!important;transform:translateY(-50%)!important;float:none!important;margin:0!important;min-height:34px!important;width:36px!important;padding:6px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > p{color:var(--finance-page-ink,#171721)!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) :is(.wb-panel,.cf-card) :is(h2,h3),html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup :is(h2,h3){font:600 18px/1.35 system-ui,sans-serif!important;letter-spacing:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar :is(.finance-search,.finance-date-filter) input{flex:1 1 0!important;min-width:0!important;max-width:none!important;width:100%!important;border:0!important;border-radius:0!important;outline-offset:2px!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:0!important;height:26px!important;min-height:0!important;color:inherit!important;font:inherit!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-date-filter button{flex:0 0 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important;padding:3px 5px!important;min-height:24px!important;height:24px!important;background:transparent!important;border:0!important;font:500 12px system-ui!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-date-filter{gap:5px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-year-select{height:38px!important;width:100%!important;max-width:none!important;margin:0!important;padding:6px 10px!important;border-radius:6px!important;background:var(--wb-panel,var(--mr-panel))!important;color:var(--mr-ink)!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern :is(.cf-fields,.cf-actions){gap:8px!important;margin-block:5px!important;padding:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern .cf-error:empty,html body.glow-redesign dialog.wb-finance-popup .cf-error:empty{display:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-bulk-top button{width:100%!important;text-align:center!important;justify-content:center!important;min-height:32px!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-bulk-top .finance-restore:not(:disabled){background:#dcebdd!important;color:#285c36!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-bulk-top .finance-danger:not(:disabled){background:#f0d7dd!important;color:#922a42!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup .cf-inline-form{padding:0!important;border:0!important;box-shadow:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup .cf-inline-form form>.cf-actions{justify-content:flex-end!important;gap:8px!important;padding:0!important;margin:12px 0 0!important}
-@media print{html body #content#content .finance-page-title{color:#111!important}}
-
-/* Consolidated release: one toolbar, consistent sizing and readable themes. */
-#content > .finance-toolbar[hidden], #content > .finance-title-links[hidden], #content .finance-reconcile-modern [hidden]{display:none!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet > .finance-title-links.finance-workbook-links{display:flex!important;position:static!important;justify-content:center!important;align-items:center!important;flex-wrap:wrap!important;gap:12px!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet > .finance-title-links.finance-workbook-links a{color:var(--finance-page-ink,#171721)!important;background:transparent!important;min-height:0!important;padding:2px 8px!important;margin:0!important;font:500 13px/1.4 system-ui,sans-serif!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-page-title #reportPrint{display:inline-flex!important;align-items:center!important;justify-content:center!important;max-height:36px!important;box-sizing:border-box!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content :is(.finance-toolbar,.finance-account-heading) :is(.finance-search,.finance-date-filter){box-sizing:border-box!important;display:flex!important;align-items:center!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;gap:6px!important;min-height:38px!important;height:38px!important;padding:6px 10px!important;color:var(--wb-ink,var(--mr-ink))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar :is(.finance-search,.finance-date-filter) :is(input,select){display:block!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;width:100%!important;border:0!important;border-radius:0!important;outline-offset:2px!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:0!important;height:26px!important;min-height:0!important;color:inherit!important;font:inherit!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar:has(>input[name=reconcileDate]){grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading>button{border:1px solid var(--wb-border,var(--mr-line))!important;background:var(--wb-panel,var(--mr-panel))!important;color:var(--wb-ink,var(--mr-ink))!important;min-height:38px!important;height:38px!important;font:500 13px/1.35 system-ui,sans-serif!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) :is(.wb-panel,.cf-card) :is(h2,h3),html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup.wb-finance-popup :is(h2,h3){font-family:system-ui,sans-serif!important;font-size:18px!important;line-height:1.35!important;letter-spacing:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern.finance-reconcile-modern .cf-error:empty,html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup .cf-error:empty{display:none!important;margin:0!important;padding:0!important;min-height:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern.finance-reconcile-modern .cf-fields{margin:0!important;padding:0!important;gap:6px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-reconcile-modern.finance-reconcile-modern form>.cf-actions{margin:8px 0 0!important;padding:0!important;min-height:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-owner-stack .wb-balance-menu,html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-owner-stack .wb-balance{height:100%!important;box-sizing:border-box!important;min-width:0!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-owner-stack .wb-available{margin-top:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-archive-account .finance-person-accent{color:var(--finance-person-fg)!important;background:var(--finance-person-bg)!important}
-@container(max-width:480px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar:has(>input[name=reconcileDate]){grid-template-columns:minmax(0,1fr)!important}}
-
-/* Finance print: native browser dialog, current filtered page. */
-@media print {
- html body.finance-native-print #financeNativePrint, html body.finance-native-print #financeNativePrint * {color:#111!important;background-color:transparent!important;background-image:none!important;text-shadow:none!important;box-shadow:none!important;}
- html body.finance-native-print #financeNativePrint {background:#fff!important;display:block!important;overflow:visible!important;}
- html body.finance-native-print #financeNativePrint :is(.wb-grid,.wb-side,.wb-scroll,.finance-pair-grid,.finance-account-grid,.cf-card,.wb-panel) {display:block!important;width:auto!important;max-width:none!important;height:auto!important;overflow:visible!important;}
- html body.finance-native-print #financeNativePrint table {table-layout:auto!important;min-width:0!important;}
- html body.finance-native-print #financeNativePrint :is(td,th) {white-space:normal!important;overflow-wrap:break-word!important;}
- html body.finance-native-print #financeNativePrint :is(button,input,select,textarea,svg,.finance-no-print) {display:none!important;}
- /* If preparing the print sheet fails, print the current finance page itself. */
- html body.finance-print-fallback > :not(main) {display:none!important;}
- html body.finance-print-fallback > main {margin:0!important;padding:0!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;position:static!important;}
- html body.finance-print-fallback main > :not(#content) {display:none!important;}
- html body.finance-print-fallback #content {display:block!important;min-height:0!important;width:100%!important;max-width:none!important;height:auto!important;overflow:visible!important;padding:0!important;margin:0!important;}
- html body.finance-print-fallback #content :is(.finance-footer,.finance-undo,.finance-title-links,.finance-toolbar,.finance-account-heading,button,input,select,textarea,#reportPrint) {display:none!important;}
- html body.finance-print-fallback #content,html body.finance-print-fallback #content * {color:#111!important;background-color:transparent!important;background-image:none!important;text-shadow:none!important;box-shadow:none!important;}
 }
-
-/* December correction: controls stay on one line and open above sticky rows. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content:has(> .finance-footer) > .finance-toolbar,
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading {
- position:relative!important;z-index:40!important;align-items:center!important;overflow:visible!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar[data-controls="4"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(85px,.4fr) minmax(75px,.35fr)!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar[data-controls="2"]:not(:has(.finance-search)){grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar:has(> input[name=reconcileDate]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar > :is(button,.cf-add-menu,.cf-month-picker,.finance-scope-field,input){margin:0!important;min-width:0!important;max-width:none!important;width:100%!important;box-sizing:border-box!important;align-self:center!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar > button,
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar .cf-add-menu>summary{display:flex!important;align-items:center!important;justify-content:center!important;min-height:38px!important;height:38px!important;box-sizing:border-box!important;padding:6px 10px!important;font:500 13px/1.35 system-ui,sans-serif!important;white-space:nowrap!important;margin:0!important;cursor:pointer}
-html body #content#content .finance-scope-menu[open],html body #content#content .cf-month-picker[open],html body #content#content .cf-add-menu[open],html body #content#content .wb-balance-menu[open]{position:relative!important;z-index:1000!important;overflow:visible!important}
-html body #content#content :is(.finance-scope-options,.cf-month-picker-panel,.cf-add-menu[open]>.cf-actions,.wb-reconcile-menu){z-index:1001!important;isolation:isolate;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-scope-options{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;padding:6px!important;background:var(--wb-panel,var(--mr-panel,#fffdf5))!important;overflow:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-scope-options>button{display:flex!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;white-space:normal!important;justify-content:flex-start!important;text-align:left!important;box-sizing:border-box!important;padding:7px 10px!important;min-height:34px!important;height:auto!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-bulk-top{z-index:5!important}
-html body #content#content .finance-scope-menu>summary>span{min-width:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
-html body #content#content .finance-scope-menu>summary::after{flex:none!important;margin-left:auto!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup.wb-finance-popup .cf-fields :is(input:not([type=checkbox]):not([type=hidden]),select){min-height:40px!important;height:40px!important;box-sizing:border-box!important;width:100%!important;padding:8px 10px!important;margin:0!important;font:500 13px/1.35 system-ui,sans-serif!important;border-radius:6px!important}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup.wb-finance-popup .cf-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup.wb-finance-popup .cf-fields label:has(input[type=checkbox]){flex-direction:row!important;align-items:center!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) dialog.wb-finance-popup.wb-finance-popup [hidden]{display:none!important}
-html body dialog.wb-finance-popup .wb-popup-close{font-size:22px!important;line-height:1!important;min-width:32px!important;min-height:32px!important;padding:3px 8px!important;}
-html body dialog.finance-confirm-dialog{width:min(440px,90vw)!important;max-width:90vw!important;padding:20px!important;}
-html body dialog.finance-confirm-dialog::backdrop{background:rgba(0,0,0,.42)!important;}
-html body dialog.finance-confirm-dialog>.cf-actions{display:flex!important;justify-content:flex-end!important;gap:8px!important;margin-top:18px!important;}
-html body #content#content .finance-reconcile-card>label{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
-html body #content#content .finance-reconcile-card>label>select{height:38px!important;min-width:0;flex:1;}
-@container(max-width:540px){html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media screen{#financeNativePrint{display:none!important}}
-html body #content#content .finance-account-panel:has(details[open]){position:relative!important;z-index:41!important;overflow:visible!important}
-html body #content#content :is(.finance-scope-field,.finance-scope-menu,.finance-account-heading){overflow:visible!important}
-
-/* Combined workbook register: keep action slots aligned and permit normal word wrapping. */
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet > .finance-title-links[hidden]{display:none!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-combined-register .wb-fixed-register-actions,
-#content#content.budget-sheet .wb-combined-register .wb-fixed-register-actions{display:grid!important;grid-template-columns:40px 42px 22px!important;gap:3px!important;align-items:center!important;justify-content:center!important;min-width:110px!important;white-space:nowrap!important;margin:0!important;padding:0!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-combined-register .wb-fixed-register-actions button.wb-minimal-action,
-#content#content.budget-sheet .wb-combined-register .wb-fixed-register-actions button.wb-minimal-action{width:100%!important;min-width:0!important;max-width:100%!important;padding:2px 0!important;gap:2px!important;justify-content:center!important;font-size:12px!important;margin:0!important;}
-#content#content.budget-sheet .wb-fixed-register-actions .wb-minimal-action svg{width:13px!important;height:13px!important;flex:none!important;}
-#content#content.budget-sheet .wb-combined-register .wb-action-spacer{display:block!important;width:40px;height:1px;pointer-events:none;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-combined-register :is(th,td):last-child{text-align:center!important;white-space:nowrap!important;width:116px!important;}
-html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content.budget-sheet .wb-combined-register td:nth-child(2) button.wb-text{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;max-width:100%!important;line-height:1.3!important;text-align:left!important;}
-#content#content.budget-sheet .wb-register-route{display:flex;flex-wrap:wrap;align-items:center;gap:3px;}
-#content#content.budget-sheet .wb-register-route .wb-route-arrow{flex:none;}
-#content#content.budget-sheet .wb-combined-register td:nth-child(4){white-space:nowrap!important;}
-
-/* Itemized reserves and historical income register. */
-html body #content#content .wb-reserve-metric>strong[role=button]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
-html body #content#content .wb-reserve-metric>strong[role=button]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
-#wbFinancePopup .wb-reserve-detail{width:100%;border-collapse:collapse;margin:12px 0}
-#wbFinancePopup .wb-reserve-detail :is(th,td){padding:7px 5px;text-align:left;border-bottom:1px solid var(--line,#b4a8b8)}
-#wbFinancePopup .wb-reserve-detail :is(th,td):last-child{text-align:right;white-space:nowrap}
-html body #content#content .wb-income-register{width:100%;table-layout:auto!important}
-html body #content#content .wb-income-register :is(th,td){font-size:12px!important;padding:4px 3px!important;white-space:normal!important;overflow-wrap:normal!important}
-html body #content#content .wb-income-register :is(th,td):first-child,html body #content#content .wb-income-register .wb-amount{white-space:nowrap!important}
-html body #content#content .wb-income-register .wb-income-row-actions{display:grid!important;grid-template-columns: minmax(32px,auto) 32px 20px;align-items:center;gap:2px!important;white-space:nowrap!important}
-html body #content#content .wb-income-register .wb-income-row-actions button{font-size:11px!important;padding:1px!important;white-space:nowrap!important;min-width:0!important}
-@media print{#financeNativePrint .wb-reserve-metric>strong{text-decoration:none!important}}
-
-/* Finance repair 1: keep currency and income actions on one line. */
-html body #content#content .wb-table td.wb-amount{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;}
-html body #content#content .wb-income-register td:last-child{width:104px!important;min-width:104px!important;white-space:nowrap!important;}
-html body #content#content .wb-income-register .wb-income-row-actions{grid-template-columns:36px 42px 20px!important;gap:3px!important;min-width:104px!important;}
-html body #content#content .wb-income-register .wb-income-row-actions button{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;display:inline-flex!important;gap:2px!important;justify-content:center!important;}
-html body #content#content .wb-income-register .wb-income-row-actions svg{width:12px!important;height:12px!important;flex:none!important;}
-html body #content#content .finance-recovery-table :is(td,th):is(:nth-child(2),:nth-child(5),:nth-child(6)){white-space:nowrap!important;}
-
-/* Keep every income action visible at narrow workbook widths. */
-html body #content#content .wb-income-register .wb-income-row-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;white-space:normal!important}
-html body #content#content .wb-income-register .wb-income-row-actions button{flex:0 0 auto!important;width:auto!important;min-width:36px!important;min-height:28px!important}
-html body #content#content .wb-income-register .wb-income-delete{display:inline-flex!important;visibility:visible!important}
-html body #content#content .wb-income-help{font-size:12px!important;line-height:1.5!important}
-
-/* Keep account summaries compact and visible beside the collapsed mobile rail. */
-#content#content .finance-owner-stack{grid-auto-rows:auto;align-content:start}
-@media(max-width:750px){
- html body.glow-redesign.rail-closed:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas)>main:has(#content>.finance-footer){width:calc(100% - 62px)!important;max-width:calc(100% - 62px)!important}
- html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas) main #content#content .finance-account-heading>button{grid-column:1/-1}
-}
-
-#content .wb-account-metrics { display:flex!important;flex-direction:column!important;gap:8px!important;align-items:flex-end; }
-#content .wb-account-metrics .wb-available strong { font-size:clamp(24px,3vw,36px)!important; }
-#content .wb-period-range,#content .wb-period-note { font-size:14px;line-height:1.5; }
-#content .wb-period-detail { width:100%;padding:12px; }
-#content .wb-period-detail p { margin:8px 0; }
-#content .finance-account-heading { flex-wrap:wrap; }
-#content .finance-account-heading label { display:grid;gap:4px; }
-#content .wb-reconcile-menu:has(.wb-period-detail) { display:flex; flex-wrap:wrap; }
-
-/* Compact theme-aware Finance presentation; no changes to saved geometry. */
-
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar){background:transparent!important;background-image:none!important;--fin-panel:var(--mr-panel,var(--theme-page-panel));--fin-ink:var(--mr-ink,var(--ink));--fin-line:color-mix(in srgb,var(--mr-line,var(--line)) 65%,transparent);--fin-soft:color-mix(in srgb,var(--fin-ink) 4%,var(--fin-panel));color:var(--fin-ink)!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-page-title{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-align:left!important;font:650 clamp(22px,2vw,28px)/1.3 system-ui!important;letter-spacing:-.025em;padding:5px 48px 10px 0!important;margin:0 0 12px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) :is(.wb-panel,.cf-card){background:linear-gradient(125deg,color-mix(in srgb,var(--fin-panel) 94%,var(--mr-accent)),var(--fin-panel))!important;border:1px solid var(--fin-line)!important;border-radius:16px!important;box-shadow:0 3px 14px #0000000a!important;padding:14px!important;margin-bottom:14px!important;min-width:0}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) :is(.wb-panel,.cf-card) h2{font:650 19px/1.3 system-ui!important;letter-spacing:-.02em;margin:0!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) :is(button,select,input,.finance-unified-control,.cf-month-picker>summary){font:500 14px/1.35 system-ui!important;border-radius:10px!important;min-height:36px!important;box-sizing:border-box}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) :is(select,input){background:var(--fin-panel)!important;color:var(--fin-ink)!important;border:1px solid var(--fin-line)!important;padding:7px 10px!important;max-width:100%!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) :is(button,.cf-month-picker>summary){padding:7px 10px!important;box-shadow:none!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) button:focus-visible,html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) select:focus-visible,html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) input:focus-visible{outline:2px solid var(--mr-accent)!important;outline-offset:2px}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading{display:flex!important;align-items:end!important;gap:10px!important;flex-wrap:wrap!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading>*{flex:1 1 170px;min-width:0!important;max-width:100%!important;margin:0!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading label{font-size:12px;gap:5px}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading select{width:100%!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading>.cf-month-picker{align-self:end}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-period-note,html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-income-help{font:400 13px/1.5 system-ui!important;margin:10px 0 14px!important;max-width:90ch;opacity:.8}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-balances.finance-owner-grid{gap:12px!important;grid-auto-rows:auto!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;grid-auto-rows:auto!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-balance-menu{background:var(--fin-soft)!important;border:1px solid var(--fin-line)!important;border-radius:12px!important;overflow:visible!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-balance{padding:12px!important;background:transparent!important;border:0!important;border-radius:12px!important;gap:8px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-account-name{font:600 14px/1.4 system-ui!important;background:transparent!important;color:inherit!important;padding:0!important;gap:7px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-account-metrics{padding:0!important;gap:6px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-account-metrics>*{font-size:13px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-account-metric{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack .wb-account-metric strong{font:700 clamp(24px,2.4vw,32px)/1.2 system-ui!important;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-period-range{font-size:12px!important;opacity:.8}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-grid{gap:16px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-side{min-width:0!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-scroll{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-inline:contain;padding-bottom:4px}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table{table-layout:auto!important;width:100%!important;min-width:max-content!important;border-collapse:collapse!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table :is(th,td){font:400 13px/1.4 system-ui!important;padding:8px 6px!important;white-space:nowrap!important;border:0!important;border-bottom:1px solid var(--fin-line)!important;vertical-align:middle!important;background:transparent!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table th{font-weight:650!important;opacity:.85}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table :is(th:nth-child(4),.wb-amount){text-align:right!important;font-variant-numeric:tabular-nums}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-income-register th:nth-child(3){text-align:right!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table tr:hover{background:color-mix(in srgb,var(--fin-ink) 4%,transparent)!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table .finance-person-accent{background:transparent!important;padding:0!important;color:inherit!important;font-weight:500!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table button{background:transparent!important;border:0!important;box-shadow:none!important;padding:3px 4px!important;font:500 13px/1.4 system-ui!important;min-height:30px!important;white-space:nowrap!important;max-width:none!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table .wb-bill-row-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;min-width:max-content!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table .wb-bill-row-actions button{width:auto!important;flex:none!important;min-width:28px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table .wb-bill-row-actions svg{width:15px!important;height:15px!important;flex:none}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table .wb-status{font:500 12px/1.4 system-ui!important;border-radius:6px;padding:3px 6px;background:var(--fin-soft)!important;color:inherit!important;border:1px solid var(--fin-line)}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-filters{gap:6px!important;margin:12px 0!important;align-items:center}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-filters button{background:transparent!important;border:1px solid var(--fin-line)!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-filters button[aria-pressed=true]{background:color-mix(in srgb,var(--mr-accent) 22%,var(--fin-panel))!important;font-weight:700!important;border-color:var(--mr-accent)!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-filters input{flex:1 1 180px!important;min-width:140px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-unpaid-total{border-top:1px solid var(--fin-line)!important;margin-top:8px!important;padding:12px 0 0!important;font-size:14px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-unpaid-total strong{font-size:18px!important;font-variant-numeric:tabular-nums}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-footer{position:static!important;background:transparent!important;border-top:1px solid var(--fin-line)!important;padding:12px 0!important;margin-top:12px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-footer nav{display:flex!important;justify-content:flex-end!important;flex-wrap:wrap;gap:8px!important;margin:0!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-footer a,html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-goals .finance-text-link{display:inline-flex!important;align-items:center;min-height:36px;padding:7px 11px!important;border:1px solid var(--fin-line)!important;border-radius:10px!important;background:var(--fin-panel)!important;font:500 14px/1.35 system-ui!important;text-decoration:none!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-undo{margin:10px 0!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-goals .cf-actions{align-items:center!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .cf-month-picker-panel{background:var(--fin-panel)!important;color:var(--fin-ink)!important;border:1px solid var(--fin-line)!important;border-radius:12px!important;box-shadow:0 10px 30px #0002!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .cf-month-picker-panel :is(.finance-calendar-heading,button){background:var(--fin-panel)!important;color:var(--fin-ink)!important}
-
-@media(max-width:1250px){html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-grid{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:600px){html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-owner-stack{grid-template-columns:minmax(0,1fr)!important}html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-balances.finance-owner-grid{grid-template-columns:minmax(0,1fr)!important}}
-html body dialog.wb-finance-popup{background:var(--mr-panel)!important;color:var(--mr-ink)!important;border:1px solid var(--mr-line)!important;border-radius:18px!important;box-shadow:0 16px 50px #0003!important}
-html body dialog.wb-finance-popup :is(input,select,textarea){background:var(--mr-panel)!important;color:var(--mr-ink)!important;border:1px solid var(--mr-line)!important;border-radius:9px!important}
-body[data-glow-page="Finances"] :is(.home-journal-sparkles,.midnight-sparkle-band,.glitter-sparkles){pointer-events:none!important;opacity:.16!important}
-
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .finance-account-heading>*{width:auto!important;flex:1 1 180px!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-grid{grid-template-columns:minmax(0,1.35fr) minmax(440px,1fr)!important}
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table :is(td,th){padding:5px 6px!important}
-@media(max-width:1250px){html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-grid{grid-template-columns:minmax(0,1fr)!important}}
-/* Keep actions visible while wider transaction tables scroll horizontally. */
-html body.glow-redesign #content#content#content#content#content#content:has(.finance-toolbar) .wb-table :is(th,td):last-child{position:sticky!important;right:0!important;z-index:2;background:var(--fin-panel)!important;min-width:138px!important;box-shadow:-5px 0 8px color-mix(in srgb,var(--fin-panel) 70%,transparent)}

@@ -3633,7 +3633,7 @@
       }
     } else $("#content")?.classList.remove("mr-content");
     document.body.dataset.glowPage = target;
-    const label = names[target] || target;
+    const label = target === 'Finances' && window.dashboardFinanceTitle ? window.dashboardFinanceTitle() : names[target] || target;
     for (const selector of ["#appPageTitle", "#title"]) {
       const n = $(selector);
       if (n) n.textContent = label;

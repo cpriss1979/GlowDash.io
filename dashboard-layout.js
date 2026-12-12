@@ -378,7 +378,7 @@
   function refresh(){
     applyPage();
     print.remove();
-    if(page==='Calendar'||page==='Finances'){
+    if(page==='Calendar'||page==='Finances'&&!content.classList.contains('coastal-finance')){
       print.title=page==='Calendar'?'Print calendar list':'Print finance report';
       print.setAttribute('aria-label',print.title);
       const host=page==='Finances'?content.querySelector('.finance-page-title')||content.firstElementChild:content;

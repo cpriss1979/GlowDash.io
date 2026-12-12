@@ -1,0 +1,20 @@
+✔ automatic contrast follows light, dark, and transparent nested surfaces (4296.77248ms)
+✔ obsolete text overrides stay stored but automatic contrast controls text (2296.045927ms)
+✔ no empty image area for color-only pages; real images can be behind containers (2958.528132ms)
+✔ other page containers support keyboard movement, size controls and account isolation (3532.866687ms)
+✔ main pages still render without appearance runtime errors (3418.311982ms)
+✔ image settings save through the existing pipeline and leave page content intact (3244.547931ms)
+✔ failed layout save rolls back its preferences (2959.560593ms)
+✔ Home selection, ordering, persistence, appearance and preservation (11310.785582ms)
+✔ All destinations and protected page toolbar (8181.953466ms)
+✔ image uploads, restore, theme contrast, reduced motion and account guards (7737.361689ms)
+✔ legacy selection survives a real browser reload (5832.910511ms)
+✔ polished Home dialogs preserve drafts, expose controls and fit mobile screens (11911.402684ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69951.352685

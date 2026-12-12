@@ -105,7 +105,7 @@ test("main pages still render without appearance runtime errors",async()=>{
  const {page,context,errors}=await open();try{
   for(const route of ["Calendar","Projects","Quick notes","Finances","Journal","Blog","Overview"]){
     await page.evaluate(route=>go(route),route);await settle(page);
-    assert.equal(await page.locator(".gd-page-tools").count(),route==="Overview"?0:1);
+    assert.equal(await page.locator(".gd-page-tools").count(),["Overview","Finances"].includes(route)?0:1);
   }
   assert.deepEqual(errors.filter(e=>!/firebase|Failed to fetch|network|fetch/i.test(e)),[]);
  }finally{await context.close();}

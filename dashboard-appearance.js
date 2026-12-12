@@ -67,7 +67,7 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
         if(scrims.has(el)){const old=scrims.get(el);for(const [key,value,priority] of old)value?el.style.setProperty(key,value,priority):el.style.removeProperty(key);scrims.delete(el);cache.delete(el);}

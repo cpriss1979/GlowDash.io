@@ -1,0 +1,14 @@
+✔ workbook, owners, search, ordering, scoped theme, and responsive layouts (3520.042204ms)
+✔ single calendar owner, month/year selection, modal cleanup, leap day, Escape and focus (2308.079928ms)
+✔ real forms, transfers, bill modes, savings allocations, undo and redo preserve cash (3362.952071ms)
+✔ secondary pages, management, reconcile, archived records and removed selection safety (3337.624833ms)
+✔ print scope, select-all, disabled printing, and print stylesheet output (2278.368296ms)
+✔ manual dates reject invalid days, preserve bounds, clear optional dates and support ranges (1804.897357ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17103.473086
