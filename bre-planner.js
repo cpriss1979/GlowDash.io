@@ -58,6 +58,7 @@
         const title=node('h3',name);title.id='bre-matrix-'+key;
         quadrant.setAttribute('aria-labelledby',title.id);
         quadrant.append(title,node('p',description,'bre-quadrant-description'));
+        PlannerGlass.decorate(quadrant,i,name);
         const rows=node('div',undefined,'bre-quadrant-items');
         const effectiveQuadrant=task=>quadrants.some(([id])=>id===task.quadrant)?task.quadrant:'do';
         for(const task of state.priorities.filter(item=>(showCompleted||!item.done)&&effectiveQuadrant(item)===key)){
@@ -73,7 +74,7 @@
           for(const [target,name] of quadrants)move.add(new Option(name,target));
           move.value=key;
           move.onchange=()=>{task.quadrant=move.value;save();draw();titleFields.get(task.quadrant)?.focus();feedback.textContent='Task moved.'};
-          menu.append(summary,move,button('Delete task',()=>{
+          const actions=node('div',undefined,'pl-actions');menu.append(summary,actions);actions.append(move,button('Delete task',()=>{
             if(!confirm('Delete '+task.title+'?'))return;
             state.priorities=state.priorities.filter(item=>item.id!==task.id);
             save();draw();titleFields.get(key)?.focus();feedback.textContent='Task deleted.';

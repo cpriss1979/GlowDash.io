@@ -166,7 +166,6 @@
     const d=modal('Customize '+(page==='Overview'?'Home':page));
     d.append(button('Dashboard themes',()=>{d.close();window.DashboardThemes.open()}));
     d.append(node('p','Text colors adjust automatically. Choose an image separately to combine it with your colors and designs.'));
-    d.append(button('Page image & layout',()=>{d.close();window.DashboardAppearance?.open()}));
     const draft=structuredClone(state.dashboardPersonalization?.regions?.[route]||{});
     const preview=node('div');preview.className='layout-preview';
     const fields=node('fieldset');
