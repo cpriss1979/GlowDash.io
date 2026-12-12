@@ -63,76 +63,125 @@ test("obsolete text overrides stay stored but automatic contrast controls text",
   assert.equal(await page.locator('.ts-dialog').getByLabel(/text color/i).count(),0);
  }finally{await context.close();}
 });
-test("no empty image area for color-only pages; real images can be behind containers",async()=>{
+test("Planner keeps stored images and layouts without showing customization tools",async()=>{
  const {page,context}=await open();try{
-  await page.evaluate(()=>{state.dashboardAppearanceV2.images={Projects:{mode:"none"}};go("Projects");});
-  assert.equal(await page.locator(".gd-image-area").count(),0);
-  await page.evaluate(()=>{
-    const c=document.createElement("canvas");c.width=2;c.height=2;
-    state.dashboardAppearanceV2.images.Projects={mode:"custom",src:c.toDataURL("image/jpeg"),overlay:true,height:450};render();
-  });await settle(page);
-  assert.equal(await page.locator(".gd-image-area").count(),1);
-  assert.equal(await page.locator("#content").evaluate(el=>el.classList.contains("gd-has-overlay")),true);
-  assert.equal(await page.locator(".gd-image-area").evaluate(el=>Math.round(el.getBoundingClientRect().height)),450);
-  await page.evaluate(()=>{state.dashboardAppearanceV2.images.Projects.overlay=false;render();});
-  assert.equal(await page.locator("#content").evaluate(el=>el.classList.contains("gd-has-overlay")),false);
- }finally{await context.close();}
-});
-test("other page containers support keyboard movement, size controls and account isolation",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>go("Projects"));
-  await page.locator(".gd-page-tools").getByRole("button",{name:"Arrange containers",exact:true}).click();
-  assert.ok(await page.locator(".gd-layout-handle").count());
-  const handle=page.locator(".gd-layout-handle").first();
-  await handle.focus();await handle.press("ArrowDown");
-  let saved=await page.evaluate(()=>Object.values(state.dashboardAppearanceV2.layouts.Projects)[0]);
-  assert.ok(saved.y>=10);
-  await page.locator(".gd-layout-position").first().click();
-  const d=page.getByRole("dialog",{name:/Size & position/});
-  await d.getByLabel("Width (px)",{exact:true}).fill("300");
-  await d.getByLabel("Height (px)",{exact:true}).fill("230");
-  await d.getByRole("button",{name:"Apply",exact:true}).click();
-  saved=await page.evaluate(()=>Object.values(state.dashboardAppearanceV2.layouts.Projects)[0]);
-  assert.equal(saved.w,300);assert.equal(saved.h,230);
-  await page.evaluate(()=>render());
-  assert.equal(await page.locator(".gd-layout-item").first().evaluate(el=>el.style.width),"300px");
-  await page.evaluate(()=>{window.dispatchEvent(new Event("dashboard:account-changing"));state.dashboardAppearanceV2={};state.redesignAppearance={};render();});
-  assert.equal(await page.locator(".gd-layout-item").first().evaluate(el=>el.hasAttribute("data-gd-sized")),false);
-  assert.equal(await page.locator(".gd-layout-editing").count(),0);
+  for(const route of ["Daily priorities","Calendar","Projects","Quick notes"]){
+    const snapshot=await page.evaluate(route=>{
+      const c=document.createElement("canvas");
+      state.dashboardAppearanceV2={images:{[route]:{mode:"custom",src:c.toDataURL(),overlay:true}},layouts:{[route]:{card:{x:25,y:50}}}};
+      const before=JSON.stringify(state.dashboardAppearanceV2);
+      go(route);DashboardAppearance.open();return before;
+    },route);
+    assert.equal(await page.locator(".gd-page-tools,.gd-layout-item,.gd-image-area,.gd-appearance-dialog").count(),0);
+    assert.equal(await page.evaluate(()=>JSON.stringify(state.dashboardAppearanceV2)),snapshot);
+  }
  }finally{await context.close();}
 });
 test("main pages still render without appearance runtime errors",async()=>{
  const {page,context,errors}=await open();try{
   for(const route of ["Calendar","Projects","Quick notes","Finances","Journal","Blog","Overview"]){
     await page.evaluate(route=>go(route),route);await settle(page);
-    assert.equal(await page.locator(".gd-page-tools").count(),["Overview","Finances"].includes(route)?0:1);
+    assert.equal(await page.locator(".gd-page-tools").count(),0);
   }
   assert.deepEqual(errors.filter(e=>!/firebase|Failed to fetch|network|fetch/i.test(e)),[]);
  }finally{await context.close();}
 });
 
-test("image settings save through the existing pipeline and leave page content intact",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>go("Projects"));
-  const before=await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow}));
-  await page.locator(".gd-page-tools").getByRole("button",{name:"Page image & layout",exact:true}).click();
-  const d=page.getByRole("dialog",{name:"Page image & layout",exact:true});
-  await d.getByLabel("Image",{exact:true}).selectOption("none");
-  await d.getByRole("button",{name:"Save image settings",exact:true}).click();
-  assert.equal(await page.evaluate(()=>JSON.parse(window.savedAppearance).dashboardAppearanceV2.images.Projects.mode),"none");
-  assert.deepEqual(await page.evaluate(()=>({projects:state.projects,notes:state.notes,cashFlow:state.cashFlow})),before);
-  await page.evaluate(()=>{state=JSON.parse(window.savedAppearance);render();});
-  assert.equal(await page.locator(".gd-image-area").count(),0);
- }finally{await context.close();}
+test("Planner actions use isolated records and preserve unrelated data", async()=>{
+ const {page:p,context,errors}=await open();
+ p.setDefaultTimeout(3500);
+ p.on("dialog",d=>d.accept());
+ const l=s=>p.locator(s), click=s=>l(s).first().click(), route=n=>p.evaluate(n=>go(n),n);
+ const action=async name=>{
+   await click(".mr-row:visible .mr-menu summary");
+   await l(".mr-menu[open]").getByRole("button",{name,exact:true}).click();
+ };
+ const submit=()=>click(".mr-dialog[open] [type=submit]");
+ try{
+  const before=await p.evaluate(()=>JSON.stringify(state.cashFlow));
+  await route("Daily priorities");
+  const task=l(".bre-quadrant-add input").first();
+  await task.fill("Task one");await task.press("Enter");
+  await click(".bre-task-title");
+  await l("#form [name=title]").fill("Changed");
+  await p.evaluate(()=>form.requestSubmit());
+  await click(".bre-task-menu summary");
+  await l(".bre-task-menu select").selectOption("schedule");
+  assert.equal(await l('[data-quadrant=schedule] .bre-task-title').innerText(),"Changed");
+  await click(".bre-task input");await click(".bre-board-heading input");
+  await click(".bre-task-menu summary");await click(".pl-actions button");
+  assert.equal(await p.evaluate(()=>state.priorities.length),0);
+  await route("Projects");
+  for(const category of ["Work","Church","Technology","Home","Personal","Learning","Uncategorized"]){
+    const add=l('[aria-label="Add project to '+category+'"]');
+    if(!await add.isVisible())await add.locator("..").locator("summary").first().click();
+    await add.click();
+    assert.equal(await l(".mr-dialog [name=category]").inputValue(),category);
+    await l(".mr-dialog [name=title]").fill(category);await submit();
+    const row=l(".mr-row").filter({hasText:category}).first();
+    await row.locator("summary").click();
+    await row.getByRole("button",{name:"Edit",exact:true}).click();
+    await l(".mr-dialog [name=progress]").fill("45");await submit();
+    assert.equal(await row.locator("progress").getAttribute("value"),"45");
+  }
+  await action("Archive");await click(".pl-projects .mr-disclosure:last-child>summary");
+  await click(".pl-projects .mr-disclosure:last-child .mr-menu summary");
+  await click(".mr-menu[open] button:text-is('Restore')");
+  assert.equal(await p.evaluate(()=>state.projects.filter(x=>!x.archived).length),7);
+  await route("Quick notes");
+  for(const t of ["First","Second"]){
+    await l(".pl-editor input").fill(t);await l(".pl-editor textarea").fill("A thought");await click(".pl-editor [type=submit]");
+  }
+  await click(".pl-notes .pl-tone2");
+  for(const s of await l(".mr-row .mr-menu summary").all())await s.click();
+  assert.equal(await l(".mr-menu[open]").count(),1);
+  await p.keyboard.press("Escape");
+  await action("Open");await click("dialog[open] button");
+  await action("Edit");await l(".pl-editor textarea").fill("Edited");await click(".pl-editor [type=submit]");
+  await l(".pl-notes input[type=search]").fill("Edited");
+  assert.equal(await l(".mr-row").count(),1);
+  for(const a of ["Pin","Unpin","Archive","Restore","Delete"])await action(a);
+  assert.equal(await p.evaluate(()=>state.notes.length),1);
+  await click(".pl-editor .mr-page-undo");assert.equal(await p.evaluate(()=>state.notes.length),2);
+  await route("Calendar");
+  assert.equal(await p.evaluate(()=>state.events.length),0);
+  const mode=n=>p.getByRole("button",{name:n,exact:true}).first().click();
+  await mode("Year");await l(".pl-date input").fill("2028");await p.keyboard.press("Tab");
+  assert.equal(await l(".pl-year>button").count(),12);
+  await l(".pl-year>button").nth(1).click();
+  assert.equal(await l(".pl-month button").count(),29);
+  await l(".pl-month button").last().click();
+  await click(".pl-tools .primary");await l(".mr-dialog [name=title]").fill("Leap day");await submit();
+  await click(".pl-event");await l(".mr-dialog [name=allDay]").uncheck();
+  await l(".mr-dialog [name=time]").fill("09:00");await l(".mr-dialog [name=repeat]").selectOption("weekly");await submit();
+  await mode("Week");await click("[aria-label='Next week']");
+  assert.match(await l(".pl-event").innerText(),/Leap day/);
+  await click(".pl-calendar .mr-disclosure>summary");await action("Delete");
+  assert.equal(await p.evaluate(()=>state.events.length),0);
+  await click(".pl-tools .mr-page-undo");assert.equal(await p.evaluate(()=>state.events.length),1);
+  assert.equal(await p.evaluate(()=>JSON.stringify(state.cashFlow)),before);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close()}
 });
-test("failed layout save rolls back its preferences",async()=>{
- const {page,context}=await open();try{
-  await page.evaluate(()=>go("Projects"));
-  await page.locator(".gd-page-tools").getByRole("button",{name:"Arrange containers",exact:true}).click();
-  await page.evaluate(()=>{save=()=>{throw Error("Test storage full");};});
-  const messages=[];page.on("dialog",async d=>{messages.push(d.message());await d.accept();});
-  const handle=page.locator(".gd-layout-handle").first();await handle.focus();await handle.press("ArrowDown");
-  assert.equal(await page.evaluate(()=>Boolean(state.dashboardAppearanceV2.layouts?.Projects)),false);
-  assert.match(messages[0],/could not be saved/);
- }finally{await context.close();}
+
+test("Task colors survive theme changes and Planner fits a narrow screen",async()=>{
+ const {page:p,context}=await open();
+ try{
+  await p.evaluate(()=>go("Daily priorities"));
+  const colors=()=>p.locator(".bre-quadrant").evaluateAll(els=>els.map(n=>getComputedStyle(n).backgroundImage));
+  const original=await colors();
+  assert.equal(new Set(original).size,4);
+  await p.evaluate(()=>DashboardThemes.open());
+  for(const name of ["Iridescent Dream","Apply Entire Theme"])await p.getByRole("button",{name,exact:true}).click();
+  assert.deepEqual(await colors(),original);
+  await p.locator(".sticky-launcher").click();
+  await p.locator(".sticky-tray[open]").waitFor();
+  await p.keyboard.press("Escape");
+  await p.setViewportSize({width:390,height:844});
+  await p.locator("#railToggle").click();
+  for(const name of ["Daily priorities","Projects","Quick notes","Calendar"]){
+    await p.evaluate(n=>go(n),name);await settle(p);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name);
+  }
+ }finally{await context.close()}
 });

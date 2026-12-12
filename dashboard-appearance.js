@@ -18,7 +18,7 @@
   }
   const number = (v,fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
-  let generation=0, editing=false, currentPage=page, currentOwner=state, entries=[], toolbar, imageArea, raf=0, dragging=false;
+  let generation=0, editing=false, currentPage=page, currentOwner=state, entries=[], imageArea, raf=0, dragging=false;
   const customSelector="#digitalClock,#date,#dashboardGreeting,#appPageTitle,#title";
   const originalInk=new WeakMap();
   const colorCanvas=document.createElement('canvas');colorCanvas.width=colorCanvas.height=1;
@@ -67,7 +67,7 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
         if(scrims.has(el)){const old=scrims.get(el);for(const [key,value,priority] of old)value?el.style.setProperty(key,value,priority):el.style.removeProperty(key);scrims.delete(el);cache.delete(el);}
@@ -117,6 +117,7 @@
     }
     return themeImage();
   }
+  const planner=()=>["Daily priorities","Projects","Quick notes","Calendar"].includes(page);
   function applyImage(){
     const config=prefs().images?.[page] || {}, value=imageValue(config);
     const home=content.querySelector(".mr-home-page"), host=home||content;
@@ -124,7 +125,7 @@
     for(const old of content.querySelectorAll(".gd-image-area"))old.remove();
     for(const old of [content,...content.querySelectorAll(".gd-has-overlay")])old.classList.remove("gd-has-overlay");
     imageArea=null;
-    if(!value)return;
+    if(planner()||!value)return;
     imageArea=node("div");imageArea.className="gd-image-area";imageArea.setAttribute("aria-hidden","true");
     host.style.setProperty("--gd-image",value);
     host.style.setProperty("--gd-image-height",clamp(number(config.height,320),80,2000)+"px");
@@ -143,6 +144,7 @@
     wrap.append(input);host.append(wrap);return input;
   }
   function open(){
+    if(planner())return;
     if(page==="Overview" && window.GlowHome){window.GlowHome.banner();return;}
     const owner=state, route=page, epoch=generation, d=dialog("Page image & layout");
     const config=structuredClone(prefs().images?.[route] || {mode:"theme",height:320,overlay:false});
@@ -186,7 +188,7 @@
       if(JSON.stringify(images).length>350000){status.textContent="Remove another page’s uploaded image before adding this one.";return;}
       if(commitPreferences(()=>{write().images=images;})){d.close();render();}
     }));
-    d.append(button("Arrange containers",()=>{d.close();startArranging();}));
+
     d.showModal();
   }
   const containerSelector=".card,.cf-card,.cf-account,.cf-metric,.cf-record,.dashboard-feature > section,.joy-tile,.achievement-tile,.journal-editor,.journal-library,.wb-account-card";
@@ -282,6 +284,7 @@
     }
   }
   function setupLayout(){
+    if(planner()){content.style.minHeight="";return;}
     if(page==="Overview"||page==="Finances"){content.style.minHeight="";content.classList.remove("gd-layout-editing");return;}
     if(dragging)return;
     for(const e of entries){
@@ -314,36 +317,10 @@
     for(const e of entries){if(e.custom)place(e);addHandles(e);}
     content.classList.toggle("gd-layout-editing",editing);extent();
   }
-  function startArranging(){
-    const canvas=content.querySelector(".mr-canvas");
-    if(canvas){
-      const control=content.querySelector("[data-arrange-control]");
-      if(control){const details=control.closest("details");if(details)details.open=true;if(!canvas.classList.contains("mr-arranging"))control.click();canvas.scrollIntoView({block:"start"});}
-      return;
-    }
-    editing=true;setupLayout();drawToolbar();
-  }
-  function resetLayout(){
-    const owner=state,epoch=generation;
-    if(!confirm("Reset container positions and sizes on this page? Your content and image will stay."))return;
-    if(owner!==state || epoch!==generation)return;
-    editing=false;
-    MasterRedesign.change("Reset layout",()=>{
-      if(page==="Overview" && state.redesignLayouts)delete state.redesignLayouts.home;
-      else if(page==="Blog" && state.redesignLayouts)delete state.redesignLayouts.blog;
-      if(write().layouts)delete write().layouts[page];
-    });
-  }
-  function drawToolbar(){
-    if(!toolbar?.isConnected){toolbar=node("div");toolbar.className="gd-page-tools";content.before(toolbar);}
-    toolbar.replaceChildren(button("Page image & layout",open),button(editing?"Done arranging":"Arrange containers",()=>{
-      if(editing){editing=false;setupLayout();drawToolbar();}else startArranging();
-    }),button("Reset layout",resetLayout));
-  }
   function refresh(){
     if(currentPage!==page || currentOwner!==state){editing=false;currentPage=page;currentOwner=state;}
-    if(page==="Overview"||page==="Finances"){toolbar?.remove();toolbar=null;content.style.minHeight="";scheduleContrast();return;}
-    applyImage();setupLayout();drawToolbar();scheduleContrast();
+    if(page==="Overview"||page==="Finances"){content.style.minHeight="";scheduleContrast();return;}
+    applyImage();setupLayout();scheduleContrast();
   }
   window.DashboardAppearance={open,refresh,scheduleContrast,homeImage:imageValue};
   const prior=render;

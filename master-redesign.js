@@ -130,7 +130,7 @@
     d.open = state.redesignFolds?.[key] ?? open;
     d.append(node("summary", label), ...children);
     d.addEventListener("toggle", () => {
-      if (d.isConnected) {
+      if (d.isConnected && !(query && ["Projects","Quick notes"].includes(page))) {
         (state.redesignFolds ??= {})[key] = d.open;
         save();
       }
@@ -434,7 +434,7 @@
         "Learning",
         "Uncategorized",
       ];
-    function editor(x) {
+    function editor(x, category) {
       editRecord(
         list,
         x,
@@ -446,7 +446,7 @@
             "category",
             "Category",
             "select",
-            x?.category || "Uncategorized",
+            x?.category || category || "Uncategorized",
             categories,
           ],
           [
@@ -469,11 +469,11 @@
         }),
       );
     }
-    const p = panel(
-      "Projects",
-      "Larger tasks and ongoing plans.",
-      button("+ Add project", () => editor(), true),
-    );
+    const p = node("section",undefined,"pl-projects");
+    const grid=node("div",undefined,"pl-grid"), other=node("div");
+    const tools=line(search("Search projects",draw),button("+ Add project",()=>editor(),true));
+    tools.classList.add("pl-tools");
+    p.append(tools,grid,other);
     const row = (x) => {
       const r = compact(
         x,
@@ -492,23 +492,27 @@
       r.querySelector(".mr-copy").append(bar);
       return r;
     };
-    for (const category of categories) {
-      const items = list.filter(
-        (x) =>
-          !x.archived &&
-          (categories.includes(x.category) ? x.category : "Uncategorized") ===
-            category,
-      );
-      p.append(
-        disclosure(
-          category + " · " + items.length,
-          "projects:" + category,
-          items.map(row),
-          true,
-        ),
-      );
+    function draw(){
+      grid.replaceChildren();other.replaceChildren();
+      const filtered=list.filter(matched);
+      categories.forEach((category,i)=>{
+        const items=filtered.filter(x=>!isArchived(x)&&(categories.includes(x.category)?x.category:"Uncategorized")===category);
+        const add=button("＋  Add a project…",()=>editor(null,category));
+        add.className="pl-add";
+        add.setAttribute("aria-label","Add project to "+category);
+        if(i<4){
+          const card=node("section");
+          const descriptions=["Career, business and professional goals","Ministry, service and faith-based projects","Devices, software and technology projects","Home, organization and household projects"];
+          card.append(node("h3",category),node("p",descriptions[i]),...items.map(row),add);
+          PlannerGlass.decorate(card,i,category);
+          grid.append(card);
+        }else other.append(disclosure(category+" · "+items.length,"projects:"+category,[...items.map(row),add]));
+      });
+      other.append(archive(filtered,row));
+      [...other.querySelectorAll("details.mr-disclosure>summary")].forEach((el,i)=>PlannerGlass.decorate(el,[4,2,0,3][i],["Personal","Learning","Uncategorized","Archived"][i]));
+      if(query)other.querySelectorAll(".mr-disclosure").forEach(d=>{if(d.querySelector(".mr-row"))d.open=true});
     }
-    p.append(archive(list, row));
+    draw();
     root.append(p);
   }
   function notes(root, brain = false) {
@@ -538,11 +542,17 @@
     text.value = draft?.text || "";
     function load(x) {
       editing = x;
+      if(!brain)editor.querySelector("h3").textContent="Edit Note";
       title.value = x?.title || "";
       text.value = x?.text || "";
       text.focus();
     }
-    if (!brain) editor.append(title);
+    if (!brain) {
+      p.className="pl-notes";p.replaceChildren();
+      editor.className="pl-editor";
+      editor.append(node("h3","New Note"),node("p","Keep a thought, idea, or reminder."),title);
+      PlannerGlass.decorate(editor,4,"Unpinned");
+    }
     editor.append(text, status);
     if (brain) {
       text.oninput = () => {
@@ -576,7 +586,7 @@
       "primary",
     );
     submit.type = "submit";
-    editor.append(submit);
+    editor.append(brain?submit:line(submit));
     editor.onsubmit = (e) => {
       e.preventDefault();
       if (owner !== state || !text.value.trim()) return;
@@ -640,6 +650,16 @@
             (isPinned(x) ? " · Pinned" : ""),
           genericActions(list, x, () => load(x), extra),
         );
+      }
+      if(!brain){
+        ["Pinned","Unpinned","Archived"].forEach((label,i)=>{
+          const group=entries.filter(x=>(isArchived(x)?2:isPinned(x)?0:1)===i);
+          const section=disclosure(label+" · "+group.length,["notes-pinned:false","notes-normal:false","notes-archive:false"][i],group.map(row));
+          PlannerGlass.decorate(section.firstChild,[0,2,3][i],label);
+          if(query)section.open=!!group.length;
+          area.append(section);
+        });
+        return;
       }
       area.append(node("h3", brain ? "Saved brain dumps" : "My notes"));
       area.append(
@@ -916,138 +936,115 @@
     return wrap;
   }
   function calendar(root) {
-    const p = panel(
-      "Calendar",
-      "",
-      button("+ Add event", () => eventEditor(), true),
-    );
-    const mode = ["Day", "Month", "Week", "Year"].includes(view)
-      ? view
-      : "Month";
-    p.append(
-      tabs(["Day", "Month", "Week", "Year"], mode, (v) => {
-        view = v;
-        render();
-      }),
-    );
-    p.append(
-      line(
-        button("Today", () => {
-          selected = day();
-          month = new Date();
-          render();
-        }),
-        node("strong", dateText(selected)),
-      ),
-    );
-    const eventsOn = (d) => data("events").filter((x) => repeatsOn(x, d));
-    function eventButton(x) {
-      const b = button(
-        (x.allDay || !x.time ? "All day · " : x.time + " · ") + x.title,
-        () => eventEditor(x),
-      );
-      b.className = "mr-event";
-      if (x.color) b.style.setProperty("--event-color", x.color);
-      return b;
-    }
+    const p = node("section", undefined, "pl-calendar");
+    const mode = ["Year","Month","Week","Day"].includes(view)?view:"Month";
+    const date = new Date(selected+"T12:00:00"), year=date.getFullYear(), m=date.getMonth();
+    const week = shift(selected,-date.getDay());
     function pick(d) {
-      selected = d;
-      month = new Date(d + "T12:00:00");
+      selected=d;
+      month=new Date(d+"T12:00:00");
       render();
     }
-    if (mode === "Month")
-      p.append(
-        monthGrid(new Date(selected + "T12:00:00"), selected, (d) => { view = "Day"; pick(d); }, (d) => {
-          const list = node("span", undefined, "mr-events");
-          eventsOn(d).forEach((x) => {
-            const b = node("span", x.title, "mr-event-name");
-            b.title = x.title;
-            if (x.color) b.style.borderLeftColor = x.color;
-            list.append(b);
-          });
-          const more = node("span", "", "mr-event-more"); list.append(more);
-          requestAnimationFrame(() => {
-            if (!list.isConnected) return;
-            const fit = () => {
-              const items = [...list.querySelectorAll(".mr-event-name")];
-              items.forEach(el => el.hidden = false); more.hidden = true;
-              const available = list.parentElement.clientHeight - 40;
-              let count = Math.max(0, Math.floor((available - 24) / 25));
-              if (items.length * 25 <= available) count = items.length;
-              items.forEach((el,i) => el.hidden = i >= count);
-              more.textContent = "+" + Math.max(0,items.length-count);
-              more.hidden = items.length <= count;
-            };
-            fit();
-            const observer = new ResizeObserver(() => { if (!list.isConnected) observer.disconnect(); else fit(); });
-            observer.observe(list.parentElement);
-          });
-          return list;
-        }),
-      );
-    else if (mode === "Year") {
-      const year = new Date(selected + "T12:00:00").getFullYear();
-      p.append(
-        line(
-          button("Previous year", () => pick(year - 1 + selected.slice(4))),
-          node("strong", String(year)),
-          button("Next year", () => pick(year + 1 + selected.slice(4))),
-        ),
-      );
-      const grid = node("div", undefined, "mr-year");
-      for (let m = 0; m < 12; m++)
-        grid.append(
-          monthGrid(
-            new Date(year, m, 1),
-            selected,
-            (d) => {
-              selected = d;
-              view = "Day";
-              render();
-            },
-            (d) => (eventsOn(d).length ? "•" : ""),
-          ),
-        );
-      p.append(grid);
-    } else {
-      const start = new Date(selected + "T12:00:00");
-      if (mode === "Week")
-        start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-      p.append(
-        line(
-          button("Previous " + mode.toLowerCase(), () =>
-            pick(shift(selected, mode === "Week" ? -7 : -1)),
-          ),
-          button("Next " + mode.toLowerCase(), () =>
-            pick(shift(selected, mode === "Week" ? 7 : 1)),
-          ),
-        ),
-      );
-      const grid = node("div", undefined, mode === "Week" ? "mr-week" : "");
-      for (let i = 0; i < (mode === "Week" ? 7 : 1); i++) {
-        const d = shift(localDate(start), i),
-          box = node("section", undefined, "mr-day");
-        box.append(node("h3", dateText(d)), node("h4", "All-day"));
-        const events = eventsOn(d);
-        const untimed = events.filter((x) => x.allDay || !x.time);
-        box.append(
-          ...(untimed.length
-            ? untimed.map(eventButton)
-            : [empty("No all-day events.")]),
-        );
-        box.append(node("h4", "Timed events"));
-        box.append(
-          ...events
-            .filter((x) => !x.allDay && x.time)
-            .sort((a, b) => a.time.localeCompare(b.time))
-            .map(eventButton),
-        );
-        grid.append(box);
+    function move(n) {
+      if(mode==="Year") pick(localDate(new Date(year+n,0,1)));
+      else if(mode==="Month") pick(localDate(new Date(year,m+n,1)));
+      else pick(shift(selected,n*(mode==="Week"?7:1)));
+    }
+    const fmt=(d,options)=>new Date(d+"T12:00:00").toLocaleDateString("en-US",options);
+    const stamp=d=>fmt(d,{month:"short",day:"numeric",year:"numeric"});
+    const chooser=node("label",mode==="Week"?stamp(week)+" – "+stamp(shift(week,6)):
+      mode==="Year"?String(year):mode==="Month"?fmt(selected,{month:"long",year:"numeric"}):stamp(selected),"pl-date");
+    const input=node("input");
+    input.type=mode==="Month"?"month":mode==="Year"?"number":"date";
+    input.dataset.usDatePicker="true";
+    input.setAttribute("aria-label","Choose "+mode.toLowerCase());
+    input.value=mode==="Year"?year:mode==="Month"?selected.slice(0,7):selected;
+    if(mode==="Year"){
+      chooser.textContent="";
+      input.min=1000;input.max=9999;
+      input.onkeydown=e=>{if(e.key==="Enter")input.blur()};
+    }else input.onclick=()=>input.showPicker?.();
+    input.onchange=()=>{if(input.value&&input.validity.valid)pick(input.value+(mode==="Year"?"-01-01":mode==="Month"?"-01":""))};
+    chooser.append(input);
+    const arrow=n=>{
+      const b=button(n<0?"‹":"›",()=>move(n));
+      b.setAttribute("aria-label",(n<0?"Previous ":"Next ")+mode.toLowerCase());return b;
+    };
+    const tools=line(tabs(["Day","Week","Month","Year"],mode,v=>{
+      if(v===mode)return;
+      view=v;pick(v==="Year"?day():selected);
+    }),line(arrow(-1),button("Today",()=>pick(day())),chooser,arrow(1)),button("+ Add event",()=>eventEditor(),true));
+    tools.classList.add("pl-tools");
+    p.append(tools);
+    const eventsOn=d=>data("events").filter(x=>repeatsOn(x,d)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+    const untimed=x=>x.allDay||!x.time;
+    function eventButton(x){
+      const b=button((untimed(x)?"":calendarTimeRange(x)+" · ")+x.title,()=>eventEditor(x));
+      b.className="pl-event";b.style.setProperty("--edge",x.color||"var(--accent,#9267cf)");return b;
+    }
+    const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    if(mode==="Year"||mode==="Month"){
+      const mini=mode==="Year", grid=node("div",undefined,mini?"pl-year":"pl-month");
+      for(let i=mini?0:m;i<=(mini?11:m);i++){
+        const first=new Date(year,i,1), offset=first.getDay(), count=new Date(year,i+1,0).getDate();
+        const box=mini?button("",()=>{view="Month";pick(localDate(first))}):grid;
+        if(mini){
+          box.append(node("strong",fmt(localDate(first),{month:"long",year:"numeric"})));
+          grid.append(box);
+        }
+        box.style.setProperty("--weeks",mini?6:Math.ceil((offset+count)/7));
+        days.forEach(d=>box.append(node("b",mini?d.slice(0,2):d)));
+        for(let j=1-offset;j<=count;j++){
+          if(j<1){box.append(node("span"));continue}
+          const d=localDate(new Date(year,i,j)), items=eventsOn(d);
+          const cell=mini?node("span",j):button("",()=>{view="Day";pick(d)});
+          if(!mini){
+            cell.setAttribute("aria-label",stamp(d));
+            cell.append(node("strong",j));
+            for(const x of items){
+              const tag=node("span",x.title,"pl-event");
+              tag.style.setProperty("--edge",x.color||"var(--accent,#9267cf)");cell.append(tag);
+            }
+          }else if(items.length)cell.className="pl-mark";
+          if(d===day())cell.setAttribute("aria-current","date");
+          box.append(cell);
+        }
       }
       p.append(grid);
+    }else if(mode==="Week"){
+      const grid=node("div",undefined,"pl-week");
+      const dates=days.map((_,i)=>shift(week,i)), lists=dates.map(eventsOn);
+      grid.append(node("b",""));
+      dates.forEach((d,i)=>{
+        const b=button(days[i]+" "+fmt(d,{month:"short",day:"numeric"}),()=>{view="Day";pick(d)});
+        if(d===day())b.setAttribute("aria-current","date");grid.append(b);
+      });
+      for(let h=-1;h<24;h++){
+        const label=node("b",h<0?"All-day":calendarClockLabel(h+":00"));
+        grid.append(label);
+        for(const list of lists){
+          const cell=node("div");
+          cell.append(...list.filter(x=>untimed(x)?h===-1:Number(x.time.split(":")[0])===h).map(eventButton));
+          grid.append(cell);
+        }
+        if(h===8)requestAnimationFrame(()=>grid.scrollTop=label.offsetTop-grid.children[0].offsetHeight-grid.children[8].offsetHeight);
+      }
+      p.append(grid);
+    }else{
+      const list=eventsOn(selected);
+      for(const [heading,allDay] of [["All-day",true],["Timed events",false]]){
+        const items=list.filter(x=>!!untimed(x)===allDay);
+        p.append(node("h3",heading),...(items.length?items.map(eventButton):[empty(allDay?"No all-day events.":"No timed events.")]));
+      }
     }
+    const surface=p.querySelector(".pl-month,.pl-week,.pl-year");
+    if(surface)requestAnimationFrame(()=>{
+      if(!surface.isConnected)return;
+      const top=surface.getBoundingClientRect().top+window.scrollY;
+      surface.style.setProperty("--space","calc(100dvh - "+(top+80)+"px)");
+    });
     const schedule = disclosure(
-      "All entries",
+      "All Entries",
       "calendar-entries",
       data("events").map((x) =>
         compact(
@@ -3173,7 +3170,7 @@
       if (
         !(d instanceof HTMLDetailsElement) ||
         !d.isConnected ||
-        d.closest(".mr-menu,.cf-row-menu,.cf-add-menu") ||
+        d.closest(".mr-menu,.bre-task-menu,.finance-add-menu,.cf-row-menu,.cf-add-menu") ||
         d.dataset.mrFold
       )
         return;
@@ -3587,6 +3584,7 @@
     const target = page,
       changed = lastPage !== target || lastOwner !== state;
     if (changed) {
+      PlannerGlass.close(null);
       if (lastOwner !== state) {
         selectedCollection = null;
         selectedTrip = null;
@@ -3629,7 +3627,8 @@
       if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
-        root.append(target === "Overview" ? disclosure("Undo Arrange Home", "home-undo", [undoButton]) : undoButton);
+        const host=root.querySelector(".pl-tools,.pl-editor .mr-line,.mr-heading");
+        if(host)host.append(undoButton);else root.prepend(undoButton);
       }
     } else $("#content")?.classList.remove("mr-content");
     document.body.dataset.glowPage = target;
@@ -3644,6 +3643,12 @@
       b.classList.toggle("active", b.dataset.page === target);
     });
     polishOriginal();
+    for(const h of all("#content .mr-heading>h2,#content>h1,#content>.card>h2")){
+      if([label,target].includes(h.textContent.trim())){
+        const parent=h.parentElement;h.remove();
+        if(parent.matches(".mr-heading")&&!parent.children.length)parent.remove();
+      }
+    }
     restoreFolds();
     applyRegions();
     tickTimer();
