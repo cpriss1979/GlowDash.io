@@ -373,7 +373,7 @@ function incomeForm(r,frequency='monthly',accountId=''){
 }
 function updateRule(list,r,next){
  if(!next.start)throw Error('Choose a schedule date.');
- if(!r){list.push({id:uid(),...next});return}
+ if(!r){if(next.frequency!=='once')next.originalStart=next.start;list.push({id:uid(),...next});return}
  C.reviseSchedule(m,r,next,today());
 }
 function billForm(r){

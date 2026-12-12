@@ -20,22 +20,37 @@ function payday(m,rule,n){
  return add(anchor,shift+offset);
 }
 const steps={monthly:1,bimonthly:2,quarterly:3,annually:12};
+// The cadence anchor can change on revision. Keep the original eligibility
+// boundary independent of it, including for schedules saved before this field.
+function scheduleStart(r){return r.originalStart||r.start}
 function occurrences(r,end){
  if(!r.start||r.start>end)return [];
  if(r.frequency==='once')return [r.start];
+ const floor=scheduleStart(r);
+ if(floor>end)return [];
  const out=[];
- if(r.frequency==='weekly'||r.frequency==='biweekly'){const step=r.frequency==='weekly'?7:14;for(let d=day(r.start),limit=day(end);d<=limit;d+=step)out.push(iso(d));return out}
+ if(r.frequency==='weekly'||r.frequency==='biweekly'){
+  const step=r.frequency==='weekly'?7:14;
+  const anchor=day(r.start),limit=day(end);
+  const first=anchor+Math.max(0,Math.ceil((day(floor)-anchor)/step))*step;
+  for(let d=first;d<=limit;d+=step)out.push(iso(d));
+  return out
+ }
  const step=steps[r.frequency]||1;
  const pattern=weekdayRule(r.rule);
  const first=pattern?.offset>0&&step===1?-1:0;
  const through=pattern?.offset<0?add(end,-pattern.offset):end;
- for(let i=first;;i+=step){const m=month(r.start,i);if(m>through.slice(0,7))break;const d=payday(m,r.rule,Number(r.start.slice(-2)));if(d>=r.start&&d<=end)out.push(d)}
+ for(let i=first;;i+=step){const m=month(r.start,i);if(m>through.slice(0,7))break;const d=payday(m,r.rule,Number(r.start.slice(-2)));if(d>=r.start&&d>=floor&&d<=end)out.push(d)}
  return out
 }
 function init(){return {schema:1,accounts:[],groups:[],income:[],bills:[],transfers:[],ledger:[],overrides:{}}}
 function cashDate(item){
  if(item.status==='cleared')return item.posted||item.date;
  return item.expectedDate||(item.kind==='bill'&&item.status==='planned'?item.preferred||item.date||item.due:item.date);
+}
+function stalePlan(rule,o){
+ return rule&&rule.frequency!=='once'&&o.status==='planned'&&!o.paid&&!o.posted&&!o.cleared&&
+  (o.scheduled||o.due||o.date)<scheduleStart(rule);
 }
 function events(m,end,{byDue=false,byExpected=false}={}){
  const rows=[];
@@ -48,14 +63,25 @@ function events(m,end,{byDue=false,byExpected=false}={}){
    if(r.stop&&scheduled>=r.stop||r.archived&&scheduled>r.archivedOn||r.revisedFrom&&scheduled<r.revisedFrom||(r.excludedOccurrences||[]).includes(scheduled))continue;
    const id=r.id+'|'+scheduled;if(m.overrides[id])continue;
    const due=bill&&r.certainty!=='unknown'?scheduled:null;
-   const date=bill?add(scheduled,r.offset||0):scheduled;
+   const preferred=bill?add(scheduled,r.offset||0):scheduled;
+   const date=bill&&r.frequency!=='once'&&preferred<scheduleStart(r)?scheduleStart(r):preferred;
    // Reviewed monthly/one-time legacy series do not replay previously marked payments.
    if(bill&&r.legacyPaid?.[scheduled.slice(0,7)])continue;
    if((byDue&&bill?scheduled:date)<=end)rows.push({id,ruleId:r.id,scheduled,date,due,amount:r.amount,account:r.account,name:r.name,kind:bill?'bill':'income',status:'planned',certainty:r.certainty,estimatedAmount:!!r.estimatedAmount,notes:r.notes||''});
   }
  }
- for(const o of Object.values(m.overrides)){
+ for(let o of Object.values(m.overrides)){
   const rule=[...m.bills,...m.income].find(r=>r.id===o.ruleId);
+  // Ignore stale generated plans only. Never rewrite stored transactions.
+  if(stalePlan(rule,o))continue;
+  if(rule&&rule.frequency!=='once'&&o.status==='planned'&&!o.paid&&!o.posted&&!o.cleared){
+   const floor=scheduleStart(rule);
+   if(cashDate(o)<floor){
+    const adjusted={...o,date:floor,expectedDate:floor};
+    if(o.preferred)adjusted.preferred=floor;
+    o=adjusted;
+   }
+  }
   const cutoffDate=byDue&&o.kind==='bill'?(o.due||o.scheduled||o.date):cashDate(o);
   const archivedFuture=rule?.archived&&(!rule.archivedOn||(o.scheduled||o.due||o.date)>rule.archivedOn);
   if(!byDue&&!cutoffDate)continue;
@@ -87,6 +113,7 @@ function reviseSchedule(model,rule,next,now){
  const timing=['start','frequency','rule'].some(k=>rule[k]!==next[k]);
  const saved=Object.values(model.overrides||{}).filter(o=>o.ruleId===rule.id);
  if(rule.frequency==='once'&&saved.some(o=>!o.deleted&&!o.skipped&&o.status!=='planned')&&timing)throw Error('This one-time entry is already recorded. Edit the recorded transaction instead.');
+ if(next.frequency!=='once'&&!rule.originalStart)rule.originalStart=rule.frequency==='once'?next.start:rule.start||next.start;
  // For monthly-style rules, allow correcting this month's unpaid due date, even if it has passed.
  // Older months remain as recorded. Weekly schedules preserve occurrences before today.
  const monthly=Boolean(steps[next.frequency]);
@@ -99,7 +126,7 @@ function reviseSchedule(model,rule,next,now){
   for(const o of saved)if(!o.deleted&&!o.skipped&&o.status==='planned'&&(o.scheduled||o.date)>=cutoff){delete model.overrides[o.id];}
   const retained=Object.values(model.overrides).filter(o=>o.ruleId===rule.id);
   const candidate={...rule,...next};
-  const relevant=retained.map(o=>o.scheduled||o.due||o.date).filter(Boolean);
+  const relevant=retained.filter(o=>!stalePlan(rule,o)).map(o=>o.scheduled||o.due||o.date).filter(Boolean);
   const latest=[now,next.start,...relevant].sort().at(-1);
   const candidates=occurrences(candidate,add(latest,370)).filter(d=>!candidate.stop||d<candidate.stop);
   const exclusions=new Set();
