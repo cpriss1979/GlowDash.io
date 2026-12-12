@@ -33,12 +33,14 @@ function splitBillRule(model,core,rule,original,next,newRuleId){
  const boundary=original.scheduled||original.due||original.date;
  const start=next.due||next.preferred||boundary;
  if(!start||!boundary)throw Error('Enter a due date before changing the repeating schedule.');
+ const originalStart=rule.originalStart||rule.start;
+ if(start<originalStart)throw Error('Choose a date on or after the original schedule start.');
  const previous=core.occurrences(rule,core.add(boundary,-1)).at(-1);
  if(previous&&start<=previous)throw Error('Choose a date after the previous occurrence, or edit this bill only.');
  if(rule.stop&&start>=rule.stop)throw Error('Choose a date before the next existing schedule revision, or edit this bill only.');
  const offset=core.day(next.preferred||start)-core.day(start);
  if(Math.abs(offset)>366)throw Error('Choose a preferred date within one year of the due date.');
- const replacement={...rule,id:newRuleId,start,offset,account:next.account,name:next.name,amount:next.amount,
+ const replacement={...rule,id:newRuleId,originalStart,start,offset,account:next.account,name:next.name,amount:next.amount,
   certainty:next.certainty,estimatedAmount:next.estimatedAmount,notes:next.notes};
  delete replacement.revisedFrom;
  replacement.excludedOccurrences=[start]; // selected entry is the original ID, not a duplicate
