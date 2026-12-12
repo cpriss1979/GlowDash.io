@@ -1,0 +1,31 @@
+
+> site-creator-vinext-starter@0.1.0 test:finance
+> node --test tests/finance-core.test.mjs tests/finance-sync.test.mjs
+
+✔ independent balance sequence: expected, received, unpaid, pending, cleared, purchases, transfer, edit, delete, restore, undo, reconciliation, carry forward, serialization (60.772014ms)
+✔ end-of-day starting balances include same-day transfers unless explicitly repaired (0.86328ms)
+✔ cleared cutoff uses posting date even if nominal date is later (0.389994ms)
+✔ repeated schedule edits preserve historical unpaid rows and deleted exceptions (0.923618ms)
+✔ positive weekday offset can cross prior schedule month for monthly recurrence (0.274502ms)
+✔ linked payment restores bank entry on reopen without charging twice (0.310164ms)
+✔ recurrences cover short months, leap year, weekly and biweekly without duplicates (0.327959ms)
+✔ deleted accounts suppress planned schedules, preserving recorded history (0.216324ms)
+✔ recurring date edits retain cleared and skipped months without extra occurrences (0.927843ms)
+✔ bill this-and-future edit preserves posted payment and shifts future schedule once (1.220513ms)
+✔ historical opening snapshots preserve corrected dated transactions and tombstones (0.466346ms)
+✔ failed-edit rollback preserves references and prevents partial mutations (0.516263ms)
+✔ sync serialization preserves finance IDs, tombstones and cents; stale revisions reject (2.443003ms)
+✔ deferred cloud snapshot cannot overwrite dirty conflicted local finance (53.560509ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399.224137
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

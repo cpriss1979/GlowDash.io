@@ -1,0 +1,22 @@
+✔ signed-out startup keeps login available and account gate locked (22.102036ms)
+✔ successful login loads only the signed-in scope and unlocks the dashboard (41.796178ms)
+✔ cache/render errors show recovery controls instead of escaping authentication callback (6.769254ms)
+✔ permission failures remain locked and explain the database rules error (16.249401ms)
+✔ stalled load times out, ignores late results and allows a successful retry (21.413895ms)
+✔ late account response cannot reopen a signed-out dashboard (1.399941ms)
+✔ optional widget failure does not block loading the authenticated cloud record (41.721064ms)
+✔ HTTP fallback recovers cloud data with the same account token and exact document path (1.223184ms)
+✔ HTTP missing document permits an empty account without writing anything (10.414142ms)
+✔ HTTP 403 is an error, never an empty dashboard (1.223925ms)
+✔ HTTP 404 is an error, never an empty dashboard (2.880309ms)
+✔ HTTP results arriving after sign-out cannot apply private data (8.821057ms)
+✔ malformed HTTP records stay locked and cannot replace saved account data (0.985988ms)
+✔ HTTP timeout aborts its request and restores retry controls (13.793195ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 402.88773

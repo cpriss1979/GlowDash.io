@@ -1,0 +1,40 @@
+✔ real forms: purchase, transfer, income, bill states, deletion, undo, reconciliation, refresh and selectors (4370.824207ms)
+✔ historical balances include backdated records saved today (1264.97941ms)
+✔ selector label preserves exact saved account name when name differs from type (1583.161495ms)
+✔ failed persistence cannot report success or mutate saved finance model (3631.732176ms)
+✔ duplicate standalone and recurring income is blocked unless explicitly separate (3810.855684ms)
+✔ saved bank deposit can satisfy scheduled income without increasing cash twice (3891.728191ms)
+✔ account creation preserves exact names, types and unique IDs (3604.167715ms)
+✔ failed edit can be retried without stale references or double entries (2704.061121ms)
+✔ Recently removed restores deleted purchases and both sides of transfers (4506.224039ms)
+✔ pending transfers reserve once and clearing transfers conserves total funds (2487.181462ms)
+✔ check-to-check reserves overdue bills and savings funds; later bills use the next deposit period (2632.060052ms)
+✔ late entry, edit, delete and restore recalculate the previous month and carry forward (3079.952525ms)
+✔ alternate deposit page uses the same duplicate guard (2227.39265ms)
+✔ workbook, owners, search, ordering, scoped theme, and responsive layouts (5134.027763ms)
+✔ single calendar owner, month/year selection, modal cleanup, leap day, Escape and focus (6931.505718ms)
+✔ real forms, transfers, bill modes, savings allocations, undo and redo preserve cash (9592.253105ms)
+✔ secondary pages, management, reconcile, archived records and removed selection safety (9609.679492ms)
+✔ print scope, select-all, disabled printing, and print stylesheet output (5779.380293ms)
+✖ manual dates reject invalid days, preserve bounds, clear optional dates and support ranges (2944.374701ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 18
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80788.972367
+
+✖ failing tests:
+
+test at tests/finance-coastal.test.mjs:51:1
+✖ manual dates reject invalid days, preserve bounds, clear optional dates and support ranges (2944.374701ms)
+  locator.click: Error: strict mode violation: getByRole('button', { name: 'Choose year', exact: true }) resolved to 2 elements:
+      1) <button type="button" aria-label="Choose year" class="secondary cf-control">2026</button> aka getByText('2026', { exact: true })
+      2) <button type="button" aria-label="Choose year" class="secondary cf-control">2028</button> aka getByText('2028')
+  
+  Call log:
+  [2m  - waiting for getByRole('button', { name: 'Choose year', exact: true })[22m
+  
+      at TestContext.<anonymous> (/workspace/GlowDash.io/tests/finance-coastal.test.mjs:58:65)
