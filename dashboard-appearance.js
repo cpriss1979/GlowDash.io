@@ -39,7 +39,7 @@
     return (l+.05)/.05 >= 1.05/(l+.05) ? "#000000" : "#ffffff";
   }
   // Preserve semantic colors when readable; ignore obsolete manual foreground preferences.
-  const scrims=new WeakMap(), semanticInk=new WeakMap();
+  const semanticInk=new WeakMap();
   const luminance=c=>{const a=c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return a[0]*.2126+a[1]*.7152+a[2]*.0722;};
   const contrastRatio=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
   function contrast() {
@@ -67,23 +67,17 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
-        if(scrims.has(el)){const old=scrims.get(el);for(const [key,value,priority] of old)value?el.style.setProperty(key,value,priority):el.style.removeProperty(key);scrims.delete(el);cache.delete(el);}
         el.dataset.autoContrast='';
         let {colors,image}=surface(el);
         const dark=Math.min(...colors.map(c=>contrastRatio([0,0,0],c))),light=Math.min(...colors.map(c=>contrastRatio([255,255,255],c)));
         let ink=dark>=light?'#000000':'#ffffff';
-        // A local solid text surface guarantees contrast over arbitrary photos and opposing gradient stops.
-        if(image||Math.max(dark,light)<4.5){
-          const bg=ink==='#000000'?'#ffffff':'#141320';
-          scrims.set(el,['background-color','background-image','box-decoration-break','-webkit-box-decoration-break'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]));
-          el.style.setProperty('background-color',bg,'important');
-          if(getComputedStyle(el).backgroundImage!=='none')el.style.setProperty('background-image','none','important');
-          el.style.setProperty('box-decoration-break','clone');el.style.setProperty('-webkit-box-decoration-break','clone');
-          colors=ink==='#000000'?[[255,255,255,1]]:[[20,19,32,1]];cache.set(el,{colors,image:false});
-        }
+        // Outline glyphs on unpredictable artwork without painting the text box.
+        const mixed=image||Math.max(dark,light)<4.5;
+        if(mixed)el.dataset.inkEdge=ink==='#000000'?'light':'dark';
+        else delete el.dataset.inkEdge;
         if(el.matches('.cf-status,.cf-warning,.cf-error,.positive,.negative,.success,.danger,[data-status]')){
           if(!semanticInk.has(el))semanticInk.set(el,getComputedStyle(el).color);
           const original=rgba(semanticInk.get(el));

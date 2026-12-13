@@ -3643,10 +3643,10 @@
       b.classList.toggle("active", b.dataset.page === target);
     });
     polishOriginal();
-    for(const h of all("#content .mr-heading>h2,#content>h1,#content>.card>h2")){
+    for(const h of all("#content .mr-heading>h2,#content>h1,#content>.card>h2,#content>.card>.cardhead>h2")){
       if([label,target].includes(h.textContent.trim())){
         const parent=h.parentElement;h.remove();
-        if(parent.matches(".mr-heading")&&!parent.children.length)parent.remove();
+        if(parent.matches(".mr-heading,.cardhead")&&!parent.children.length&&!parent.textContent.trim())parent.remove();
       }
     }
     restoreFolds();
