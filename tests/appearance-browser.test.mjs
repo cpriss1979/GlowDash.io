@@ -185,3 +185,38 @@ test("Task colors survive theme changes and Planner fits a narrow screen",async(
   }
  }finally{await context.close()}
 });
+
+test("Shared titles, transparent text and protected menu interactions",async()=>{
+ const {page:p,context,errors}=await open();
+ try{
+  for(const name of ["Wish List","Bookmarks","Projects","Quick notes","Calendar","Finances"]){
+   await p.evaluate(n=>go(n),name);await settle(p);
+   const title=await p.locator("#appPageTitle").innerText();
+   assert.ok(title);
+   assert.ok(!(await p.locator("#content h1:visible,#content h2:visible").allInnerTexts()).includes(title));
+  }
+  await p.locator(".finance-add-menu summary").click();
+  await p.getByRole("button",{name:"Choose month",exact:true}).press("Enter");
+  assert.equal(await p.locator(".finance-add-menu[open]").count(),0);
+  await p.locator(".finance-add-menu summary").press("Enter");
+  await settle(p);
+  assert.equal(await p.locator(".coastal-calendar").count(),0);
+  await p.keyboard.press("Escape");
+  await p.evaluate(()=>{
+   go("Projects");
+   const box=document.createElement("div");
+   box.style.background="linear-gradient(90deg,#000,#fff)";
+   box.innerHTML="<span id='mixedSample'>Readable</span>";
+   document.querySelector("#content").append(box);
+  });
+  await settle(p);
+  const sample=await p.locator("#mixedSample").evaluate(n=>[getComputedStyle(n).backgroundColor,getComputedStyle(n).textShadow]);
+  assert.equal(sample[0],"rgba(0, 0, 0, 0)");
+  assert.notEqual(sample[1],"none");
+  await p.locator(".pl-tools .primary").click();
+  await p.locator("dialog[open] .gd-dismiss").click();
+  assert.equal(await p.locator(".mr-dialog[open]").count(),0);
+  assert.equal(await p.evaluate(()=>state.projects.length),0);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close()}
+});

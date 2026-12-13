@@ -1399,6 +1399,9 @@ function changeMonth(value){
 // A single popup owner for every Finance calendar, including modal fields.
 let financeCalendar=null;
 function closeFinanceCalendar(restore=false){if(!financeCalendar)return;const {panel,trigger}=financeCalendar;financeCalendar=null;panel.remove();trigger?.setAttribute('aria-expanded','false');if(restore&&trigger?.isConnected)trigger.focus({preventScroll:true})}
+document.addEventListener('toggle',event=>{
+ if(financeCalendar&&event.target.open&&event.target.matches('details.finance-add-menu,details.mr-menu,details.cf-row-menu'))closeFinanceCalendar();
+},true);
 function openFinanceCalendar(trigger,paint){
  closeFinanceCalendar();const panel=e('div',undefined,'coastal-calendar');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Choose date');
  (trigger.closest('dialog')||document.body).append(panel);financeCalendar={panel,trigger};trigger.setAttribute('aria-expanded','true');paint(panel);

@@ -22,14 +22,18 @@ window.PlannerGlass = (() => {
     icon.innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="'+paths[name]+'"/>';
     el.prepend(icon);
   }
-  const menus="details:is(.mr-menu,.bre-task-menu,.finance-add-menu,.cf-row-menu,.cf-add-menu,.gh-menu,.app-nav-group,.cf-month-picker,.cf-nav-menu,.finance-scope-menu)";
+  const menus="details:is(.household-chore-row>details,.glow-overflow,.mr-menu,.bre-task-menu,.finance-add-menu,.cf-row-menu,.cf-add-menu,.gh-menu,.wb-balance-menu,.app-nav-group,.cf-month-picker,.cf-nav-menu,.finance-scope-menu)";
   function close(except){
     for(const d of document.querySelectorAll(menus+"[open]"))if(!d.contains(except))d.open=false;
   }
   document.addEventListener("pointerdown",e=>close(e.target),true);
+  document.addEventListener("focusin",e=>{
+    if(e.target.matches("select,input[type=date],input[type=month],input[type=time]")||e.target.closest(".coastal-calendar"))close(e.target);
+  });
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){const current=e.target.closest(menus);close(null);current?.querySelector("summary")?.focus()}},true);
   document.addEventListener("click",e=>{
-    if(e.target.closest("button")){const d=e.target.closest(menus);if(d&&!e.target.closest("summary"))d.open=false}
+    const d=e.target.closest(menus);
+    if(d&&!d.matches(".cf-month-picker")&&e.target.closest("button,a")&&!e.target.closest("summary"))d.open=false;
   });
   document.addEventListener("toggle",e=>{
     const d=e.target;
@@ -38,14 +42,19 @@ window.PlannerGlass = (() => {
     position(d);
   },true);
   function position(d){
-    const box=d.querySelector(":scope>.mr-menu-items,:scope>.finance-add-options,:scope>.pl-actions");
+    const box=d.querySelector(":scope>.mr-menu-items,:scope>.finance-add-options,:scope>.pl-actions,:scope>.cf-row-menu-items,:scope.gh-menu>div");
+
     if(!box)return;
     const r=d.querySelector("summary").getBoundingClientRect();
     box.style.setProperty("position","fixed","important");
     box.style.setProperty("inset","auto","important");
+    const bottom=innerHeight-(innerWidth<=760?135:82);
+    box.style.setProperty("max-width","calc(100vw - 16px)","important");
+    box.style.setProperty("max-height",Math.max(80,bottom-16)+"px","important");
+    box.style.setProperty("overflow","auto","important");
     const h=box.offsetHeight,w=box.offsetWidth;
     box.style.setProperty("left",Math.max(6,Math.min(innerWidth-w-8,r.right-w))+"px","important");
-    box.style.setProperty("top",Math.max(6,r.bottom+h<innerHeight-(innerWidth<=760?135:82)?r.bottom:r.top-h-8)+"px","important");
+    box.style.setProperty("top",Math.max(6,Math.min(bottom-h-6,r.bottom+h<bottom?r.bottom:r.top-h-8))+"px","important");
   }
   addEventListener("resize",()=>close(null));
   document.addEventListener("scroll",e=>{if(!e.target.closest?.(menus))document.querySelectorAll(menus+"[open]").forEach(position)},true);
