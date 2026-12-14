@@ -1,0 +1,215 @@
+window.RoseDiary = (() => {
+  // Unsaved work follows its owner across ordinary dashboard repaints.
+  const sessions = new WeakMap();
+  const dateOf = key => new Date(key+"T12:00:00");
+  const fullDate = key => dateOf(key).toLocaleDateString("en-US",{dateStyle:"full"});
+  const moods = ["Happy","Calm","Grateful","Hopeful","Tired","Sad","Anxious","Other"];
+
+  async function thumbnail(file,wide) {
+    const bitmap=await createImageBitmap(file);
+    try {
+      const canvas=document.createElement("canvas");
+      canvas.width=wide?460:180;
+      canvas.height=wide?270:150;
+      const scale=Math.max(canvas.width/bitmap.width,canvas.height/bitmap.height);
+      const w=bitmap.width*scale,h=bitmap.height*scale;
+      canvas.getContext("2d").drawImage(bitmap,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+      return canvas.toDataURL("image/jpeg",.76);
+    } finally {bitmap.close()}
+  }
+
+  function paint(root,{node,button,line,menu,compact,change,day,id,now,preview}) {
+    const owner=state;
+    const session=sessions.get(owner)||{date:day(),month:day().slice(0,7)};
+    sessions.set(owner,session);
+    const entries=()=>owner.journal||[];
+    const current=()=>session.edit!=null&&entries().find(x=>x.id===session.edit);
+    const record=current();
+    const draft=session.draft||{title:record?.title||"",text:record?.text||"",mood:record?.mood||"",date:session.date};
+    const date=session.date;
+    const thanks=session.thanks||Array.from({length:4},(_,i)=>({...owner.journalGratitude?.[date]?.[i]}));
+    const diary=node("section",undefined,"rose-diary");
+    const book=node("div",undefined,"rose-book");
+    const left=node("section",undefined,"rose-left"), right=node("section",undefined,"rose-right");
+    book.append(left,right);
+    diary.append(book);
+    root.append(diary);
+    const active=()=>owner===state&&diary.isConnected;
+    function select(key,entry){
+      if(!active())return;
+      if((session.draft||session.thanks)&&!confirm("Discard unsaved diary changes?"))return;
+      Object.assign(session,{date:key,month:key.slice(0,7),edit:entry?.id,draft:null,thanks:null});
+      render();
+    }
+    function commit(label,mutate){
+      if(!active())return;
+      change(label,mutate);
+    }
+    const newEntry=button("＋ New entry",()=>{select(date);root.querySelector(".rose-title")?.focus()});
+    newEntry.className="rose-new";
+    const form=node("form",undefined,"rose-writing");
+    const title=node("input",undefined,"rose-title"),writing=node("textarea");
+    title.placeholder="Entry title ♡";title.value=draft.title;title.setAttribute("aria-label","Entry title");
+    writing.placeholder="Dear diary…";writing.value=draft.text;writing.required=true;
+    writing.setAttribute("aria-label","Writing");
+    const chosen=node("label",fullDate(draft.date)+"  ⌄","rose-date");
+    const picker=node("input");picker.type="date";picker.dataset.usDatePicker="true";
+    picker.value=draft.date;picker.required=true;picker.setAttribute("aria-label","Entry date");
+    picker.onclick=()=>picker.showPicker?.();
+    picker.onchange=()=>{
+      if(!picker.value)return;
+      if(!record&&!session.draft){select(picker.value);return}
+      draft.date=picker.value;session.draft=draft;
+      chosen.firstChild.textContent=fullDate(draft.date)+"  ⌄";
+    };
+    chosen.append(picker);
+    const mood=node("select");mood.setAttribute("aria-label","Feeling");
+    mood.add(new Option("Feeling",""));
+    for(const name of new Set([...moods,draft.mood].filter(Boolean)))mood.add(new Option(name,name));
+    mood.value=draft.mood;
+    function remember(){
+      Object.assign(draft,{title:title.value,text:writing.value,mood:mood.value});
+      session.draft=draft;
+    }
+    title.oninput=writing.oninput=mood.onchange=remember;
+    const tools=node("div",undefined,"rose-format");
+    function preference(key,value){
+      commit("writing preference",()=>{(owner.journalWriting??={})[key]=value});
+    }
+    const prefs=owner.journalWriting||{};
+    for(const [label,key,values] of [
+      ["Font","fontFamily",["RoseScript","serif","sans-serif","cursive"]],
+      ["Size","fontSize",["18px","16px","20px","24px"]],
+      ["Spacing","lineHeight",["1.5","1.8","2"]]
+    ]){
+      const control=node("select");control.setAttribute("aria-label",label);
+      for(const v of new Set([...values,prefs[key]].filter(Boolean)))control.add(new Option(v==="RoseScript"?"Diary":v,v));
+      control.value=prefs[key]||values[0];
+      writing.style.setProperty(key.replace(/[A-Z]/g,c=>"-"+c.toLowerCase()),control.value,"important");
+      control.onchange=()=>preference(key,control.value);
+      tools.append(control);
+    }
+    const color=node("input");color.type="color";color.value=prefs.color||"#412042";
+    color.setAttribute("aria-label","Writing color");color.onchange=()=>preference("color",color.value);
+    writing.style.setProperty("color",color.value,"important");
+    tools.append(color);
+    const submit=node("button",record?"Save changes":"Save entry");submit.type="submit";
+    const actions=line(mood,submit);actions.className="rose-actions";
+    form.append(chosen,tools,title,writing,actions);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!active()||!writing.value.trim())return;
+      if(session.edit&&!current()){alert("This entry is no longer available. Start a new entry to save your writing.");return}
+      const values={date:picker.value,title:title.value,text:writing.value,mood:mood.value,updatedAt:now()};
+      const savedId=session.edit||id();
+      const previous={...session};
+      commit("journal entry",()=>{
+        if(current())Object.assign(current(),values);
+        else (owner.journal??=[]).push({id:savedId,...values});
+        if(session.thanks)(owner.journalGratitude??={})[date]=thanks;
+        Object.assign(session,{edit:savedId,date:values.date,month:values.date.slice(0,7),draft:null,thanks:null});
+      });
+      if(active())Object.assign(session,previous);
+    };
+    left.append(newEntry,form);
+
+    const strip=node("div",undefined,"rose-strip");
+    left.append(strip);
+    for(let i=0;i<4;i++){
+      const photo=node("label",undefined,"rose-photo"),file=node("input");
+      file.type="file";file.accept="image/jpeg,image/png,image/webp";
+      file.setAttribute("aria-label","Replace diary photo "+(i+1));
+      const src=owner.journalPhotos?.[i];
+      if(src?.startsWith("data:image/jpeg;base64,")){
+        const image=node("img");image.src=src;image.alt="Diary photo "+(i+1);photo.append(image);
+      }else photo.append(node("span",i===3?"＋ Photo":"＋"));
+      file.onchange=async()=>{
+        if(!file.files.length)return;
+        try{
+          const data=await thumbnail(file.files[0],i===3);
+          if(active())commit("diary photo",()=>{(owner.journalPhotos??={})[i]=data});
+        }catch{if(active())alert("Unable to read that image. Choose a JPEG, PNG or WebP photo.")}
+      };
+      photo.append(file);
+      (i===3?left:strip).append(photo);
+    }
+
+    const calendar=node("section",undefined,"rose-calendar");
+    const first=dateOf(session.month+"-01");
+    const move=delta=>{
+      session.month=localDate(new Date(first.getFullYear(),first.getMonth()+delta,1)).slice(0,7);
+      render();
+    };
+    const prev=button("‹",()=>move(-1)),next=button("›",()=>move(1));
+    prev.setAttribute("aria-label","Previous month");next.setAttribute("aria-label","Next month");
+    calendar.append(line(prev,node("strong",first.toLocaleDateString("en-US",{month:"long",year:"numeric"})),next));
+    const grid=node("div",undefined,"rose-days");
+    for(const name of ["Su","Mo","Tu","We","Th","Fr","Sa"])grid.append(node("b",name));
+    for(let i=0;i<first.getDay();i++)grid.append(node("span"));
+    const count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    const marked=new Set(entries().filter(x=>!x.archived).map(x=>x.date));
+    for(let i=1;i<=count;i++){
+      const key=session.month+"-"+String(i).padStart(2,"0");
+      const cell=button(String(i),()=>select(key));
+      cell.setAttribute("aria-label",fullDate(key)+(marked.has(key)?", saved entries":""));
+      cell.setAttribute("aria-pressed",String(key===date));
+      if(marked.has(key))cell.classList.add("has-writing");
+      grid.append(cell);
+    }
+    calendar.append(grid);
+    const archive=node("details",undefined,"rose-archive");
+    archive.open=!!session.archive;
+    archive.ontoggle=()=>{if(active())session.archive=archive.open};
+    const showArchive=button("Archive",()=>{archive.open=true;archive.scrollIntoView({block:"center"})});
+    showArchive.className="rose-access";
+    right.append(calendar,showArchive);
+
+    const gratitude=node("form",undefined,"rose-thanks");
+    gratitude.append(node("h3","In every thing give thanks"),node("small","1 Thessalonians 5:18"));
+    thanks.forEach((item,i)=>{
+      const tick=node("input"),note=node("input");
+      tick.type="checkbox";tick.checked=!!item.checked;
+      tick.setAttribute("aria-label","Check gratitude "+(i+1));
+      note.value=item.text||"";note.setAttribute("aria-label","Gratitude "+(i+1));
+      tick.onchange=note.oninput=()=>{
+        item.text=note.value;item.checked=tick.checked;session.thanks=thanks;
+      };
+      gratitude.append(line(tick,note));
+    });
+    const saveThanks=node("button","Save for "+dateOf(date).toLocaleDateString("en-US",{month:"short",day:"numeric"}));
+    saveThanks.type="submit";gratitude.append(saveThanks);
+    gratitude.onsubmit=e=>{
+      e.preventDefault();
+      if(!session.thanks)return;
+      commit("gratitude",()=>{(owner.journalGratitude??={})[date]=thanks;session.thanks=null});
+      if(active())session.thanks=thanks;
+    };
+    right.append(gratitude);
+
+    function row(x){
+      const edit=()=>{select(x.date,x);root.querySelector(".rose-writing textarea")?.focus()};
+      const pinned=x.pinned??x.favorite;
+      const options=menu([
+        ["Edit",edit],
+        [pinned?"Unpin":"Pin",()=>commit("pin",()=>{x.pinned=!pinned;if("favorite" in x)x.favorite=x.pinned})],
+        [x.archived?"Restore":"Archive",()=>commit("archive",()=>{x.archived=!x.archived})],
+        ["Delete",()=>{
+          if(!confirm("Delete this journal entry?"))return;
+          commit("delete",()=>{
+            owner.journal=entries().filter(item=>item!==x);
+            if(session.edit===x.id)session.edit=null;
+          });
+        }]
+      ],(x.title||"Journal entry")+" options");
+      const item=compact({...x,title:(pinned?"♥ ":"")+(x.title||"Journal entry")},[x.date,x.mood,preview(x.text||"")].filter(Boolean).join(" · "),options);
+      item.querySelector(".mr-copy").prepend(button("Open",edit));
+      return item;
+    }
+    const dated=entries().filter(x=>!x.archived&&x.date===date);
+    if(dated.length)diary.append(node("h3",fullDate(date)),...dated.map(row));
+    const archived=entries().filter(x=>x.archived);
+    archive.append(node("summary","Archive · "+archived.length),...archived.map(row));
+    diary.append(archive);
+  }
+  return {paint};
+})();
