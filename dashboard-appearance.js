@@ -67,7 +67,7 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.sanctuary,.rose-diary,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
         el.dataset.autoContrast='';
@@ -111,7 +111,7 @@
     }
     return themeImage();
   }
-  const planner=()=>["Daily priorities","Projects","Quick notes","Calendar"].includes(page);
+  const protectedLayout=()=>["Bible","Journal","Daily priorities","Projects","Quick notes","Calendar"].includes(page);
   function applyImage(){
     const config=prefs().images?.[page] || {}, value=imageValue(config);
     const home=content.querySelector(".mr-home-page"), host=home||content;
@@ -119,7 +119,7 @@
     for(const old of content.querySelectorAll(".gd-image-area"))old.remove();
     for(const old of [content,...content.querySelectorAll(".gd-has-overlay")])old.classList.remove("gd-has-overlay");
     imageArea=null;
-    if(planner()||!value)return;
+    if(protectedLayout()||!value)return;
     imageArea=node("div");imageArea.className="gd-image-area";imageArea.setAttribute("aria-hidden","true");
     host.style.setProperty("--gd-image",value);
     host.style.setProperty("--gd-image-height",clamp(number(config.height,320),80,2000)+"px");
@@ -138,7 +138,7 @@
     wrap.append(input);host.append(wrap);return input;
   }
   function open(){
-    if(planner())return;
+    if(protectedLayout())return;
     if(page==="Overview" && window.GlowHome){window.GlowHome.banner();return;}
     const owner=state, route=page, epoch=generation, d=dialog("Page image & layout");
     const config=structuredClone(prefs().images?.[route] || {mode:"theme",height:320,overlay:false});
@@ -278,7 +278,7 @@
     }
   }
   function setupLayout(){
-    if(planner()){content.style.minHeight="";return;}
+    if(protectedLayout()){content.style.minHeight="";return;}
     if(page==="Overview"||page==="Finances"){content.style.minHeight="";content.classList.remove("gd-layout-editing");return;}
     if(dragging)return;
     for(const e of entries){

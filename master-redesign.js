@@ -42,8 +42,6 @@
     view = "",
     opened = null,
     week = 0,
-    journalDate = day(),
-    journalView = "Calendar",
     selectedCollection = null,
     selectedTrip = null,
     lastPage = "",
@@ -762,131 +760,7 @@
     root.append(p);
   }
   function journal(root) {
-    const list = data("journal");
-    const p = panel(
-      "Journal",
-      dateText(journalDate) +
-        " · " +
-        list.filter((x) => !x.archived).length +
-        " entries",
-      button("+ New entry", () => editor(), true),
-    );
-    function editor(x) {
-      const ed = editForm(
-        "Journal entry",
-        [
-          ["date", "Date", "date", x?.date || journalDate, [], true],
-          [
-            "mood",
-            "Feeling",
-            "select",
-            x?.mood || "",
-            [
-              "",
-              "Happy",
-              "Calm",
-              "Grateful",
-              "Hopeful",
-              "Tired",
-              "Sad",
-              "Anxious",
-              "Other",
-            ],
-          ],
-          ["title", "Title", "text", x?.title],
-          ["text", "Writing", "textarea", x?.text, [], true],
-        ],
-        (v) =>
-          change("Save journal entry", () => {
-            if (x) Object.assign(x, v, { updatedAt: now() });
-            else list.push({ id: id(), ...v, updatedAt: now() });
-          }),
-        "Save entry",
-      );
-      const writing = ed.fields.text;
-      const controls = line();
-      for (const [label, opts, prop] of [
-        ["Font", ["serif", "sans-serif", "cursive"], "fontFamily"],
-        ["Size", ["16px", "18px", "20px", "24px"], "fontSize"],
-        ["Spacing", ["1.5", "1.8", "2"], "lineHeight"],
-      ]) {
-        const [l, i] = field(
-          label,
-          "select",
-          state.journalWriting?.[prop] || opts[0],
-          opts,
-        );
-        i.onchange = () => {
-          writing.style[prop] = i.value;
-          (state.journalWriting ??= {})[prop] = i.value;
-          save();
-        };
-        writing.style[prop] = i.value;
-        controls.append(l);
-      }
-      const [cl, ci] = field(
-        "Writing color",
-        "color",
-        state.journalWriting?.color || "#32234f",
-      );
-      ci.onchange = () => {
-        writing.style.setProperty("color", ci.value, "important");
-        (state.journalWriting ??= {}).color = ci.value;
-        save();
-      };
-      controls.append(cl);
-      ed.form.prepend(
-        disclosure("Writing options", "journal-options", [controls]),
-      );
-    }
-    p.append(
-      tabs(["Calendar", "Entries"], journalView, (v) => {
-        journalView = v;
-        render();
-      }),
-    );
-    if (journalView === "Calendar") {
-      const base = new Date(journalDate + "T12:00:00");
-      p.append(
-        monthGrid(
-          base,
-          journalDate,
-          (d) => {
-            journalDate = d;
-            render();
-          },
-          (d) => (list.some((x) => !x.archived && x.date === d) ? "•" : ""),
-        ),
-      );
-    }
-    const entries = list.filter(
-      (x) =>
-        !x.archived && (journalView === "Entries" || x.date === journalDate),
-    );
-    for (const x of entries)
-      p.append(
-        compact(
-          { ...x, title: x.title || "Journal entry" },
-          dateText(x.date) + " · " + (x.mood || "") + " · " + preview(x.text),
-          genericActions(list, x, () => editor(x)),
-        ),
-      );
-    if (!entries.length)
-      p.append(
-        empty(
-          "No entries for this date. Start a Journal entry when you’re ready.",
-        ),
-      );
-    p.append(
-      archive(list, (x) =>
-        compact(
-          x,
-          dateText(x.date),
-          genericActions(list, x, () => editor(x)),
-        ),
-      ),
-    );
-    root.append(p);
+    window.RoseDiary.paint(root, {node,button,line,menu,compact,change,day,id,now,preview});
   }
   function monthGrid(base, chosen, pick, extra) {
     const wrap = node("div");
@@ -3589,7 +3463,7 @@
         selectedCollection = null;
         selectedTrip = null;
         week = 0;
-        journalDate = day();
+
         mealReturn = false;
       }
       if (
@@ -3627,7 +3501,7 @@
       if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
-        const host=root.querySelector(".pl-tools,.pl-editor .mr-line,.mr-heading");
+        const host=root.querySelector(".rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
         if(host)host.append(undoButton);else root.prepend(undoButton);
       }
     } else $("#content")?.classList.remove("mr-content");
