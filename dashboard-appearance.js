@@ -67,7 +67,7 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.my-glow,.mg-dialog,.sanctuary,.rose-diary,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.habit-glass,.hg-dialog,.ocean-thoughts,.my-glow,.mg-dialog,.sanctuary,.rose-diary,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
         el.dataset.autoContrast='';
@@ -111,7 +111,7 @@
     }
     return themeImage();
   }
-  const protectedLayout=()=>["Blog","Bible","Journal","Daily priorities","Projects","Quick notes","Calendar"].includes(page);
+  const protectedLayout=()=>["Habit Tracker","Brain Dump","Blog","Bible","Journal","Daily priorities","Projects","Quick notes","Calendar"].includes(page);
   function applyImage(){
     const config=prefs().images?.[page] || {}, value=imageValue(config);
     const home=content.querySelector(".mr-home-page"), host=home||content;
