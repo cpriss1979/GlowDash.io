@@ -47,7 +47,7 @@
     ['Overview', 'Home'], ['Calendar', 'Calendar'], ['Daily priorities', 'Tasks'],
     ['Projects', 'Projects'], ['Quick notes', 'Notes'], ['Bookmarks', 'Bookmarks'],
     ['Finances', 'Finances'], ['Amortization', 'Amortization'], ['Collections', 'Collections'], ['Shopping List', 'Shopping List'], ['Wish List', 'Wish List'], ['Time for You', 'Little Joys'], ['Habit Tracker', 'Habit Tracker'],
-    ['Journal', 'Journal'], ['Blog', 'Blog'], ['Brain Dump', 'Brain Dump'], ['Games', 'Games'], ['Badges', 'Badges'], ['Bible', 'Bible']
+    ['Journal', 'Journal'], ['Blog', 'My Glow'], ['Brain Dump', 'Brain Dump'], ['Games', 'Games'], ['Badges', 'Badges'], ['Bible', 'Bible']
   ];
 
   function readGlitterPages(saved) {

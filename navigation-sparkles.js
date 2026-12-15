@@ -4,7 +4,7 @@
  const groups=[
   ['Planner',[['Calendar','Calendar','calendar'],['Daily priorities','Tasks','tasks'],['Projects','Projects','projects'],['Quick notes','Notes','notes']],'calendar'],
   ['Finances',[['Finances','Finances','finances']]],
-  ['Journal & Faith',[['Journal','Journal','journal'],['Bible','Bible','bible'],['Blog','Blog','blog'],['Brain Dump','Brain Dump','notes'],['Habit Tracker','Habit Tracker','habit']],'journal'],
+  ['Journal & Faith',[['Journal','Journal','journal'],['Bible','Bible','bible'],['Blog','My Glow','blog'],['Brain Dump','Brain Dump','notes'],['Habit Tracker','Habit Tracker','habit']],'journal'],
   ['Household',[['Chores','Chores','chores'],['Recipes','Recipes','bible'],['Shopping List','Grocery List','shopping']],'chores'],
   ['Wishes & Gifts',[['Wish List','My Wish List','bookmarks'],['Gift Planner','Gift Planner','gift']],'shopping'],
   ['Wellness',[['Exercise','Exercise','habit'],['Meal Planner','Meal Planner','calendar']],'habit'],

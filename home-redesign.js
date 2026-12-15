@@ -17,7 +17,7 @@
     ['Quick notes','Notes','notes','Planning','Keep a thought close at hand'],
     ['Brain Dump','Brain Dump','brain-dump','Planning','Clear your mind, one thought at a time'],
     ['Calendar','Calendar','calendar','Planning','Your days, thoughtfully planned'],
-    ['Blog','Blog','blog','Personal','Stories and ideas worth sharing'],
+    ['Blog','My Glow','blog','Personal','Stories and ideas worth sharing'],
     ['Chores','Chores','chores','Everyday','A little care for your space'],
     ['Recipes','Recipes','recipes','Everyday','Something lovely to make'],
     ['Meal Planner','Meal Planner','meal-planner','Everyday','Plan something delicious'],
