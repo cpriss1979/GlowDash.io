@@ -53,8 +53,10 @@
     Tasks: "Daily priorities",
     "Packing Checklists": "Packing Checklist",
     Scripture: "Bible",
+    "My Glow": "Blog",
   };
   const names = {
+    Blog: "My Glow",
     Finances: "Finance",
     Overview: "Home",
     "Quick notes": "Notes",
@@ -1040,7 +1042,11 @@
         }),
       );
   }
-  function blog(root) {
+  function blog(host) {
+    const root = MyGlow.paint(host, {node,button,change,editForm,id,dateText,image,
+      reset:()=>{opened=null;view="";},
+      read:x=>{opened=x.id;},create:()=>editor()});
+
     const list = data("blogPosts"),
       p = panel(
         "My Blog",
@@ -1074,7 +1080,7 @@
             "Category",
             "select",
             x?.category || "Personal",
-            ["Personal", "Faith", "Technology", "Family", "Other"],
+            [...new Set(["Personal","Faith","Technology","Family","Other",...list.map(x=>x.category).filter(Boolean)])],
           ],
           [
             "tags",
@@ -1085,62 +1091,72 @@
           ["draft", "Save as draft", "checkbox", x?.draft ?? true],
         ],
         (v) => {
+          const blocks = structuredClone(x?.blocks || []);
+          const body = blocks.filter(block=>block.type==="text");
+          if (!body.length) blocks.unshift({type:"text",text:v.article});
+          else if (v.article !== text.trim()) {
+            // Preserve interleaved photo positions and metadata across edits.
+            const parts=v.article.split(/\n\n/);
+            body.forEach((block,i)=>{
+              block.text=i===body.length-1?parts.slice(i).join("\n\n"):parts[i]||"";
+            });
+          }
+          const first=blocks.find(block=>block.type==="image");
+          if(first && v.image && (!x?.image || first.src===x.image))first.src=v.image;
+          const updated={
+            ...x,id:x?.id||id(),title:v.title,date:v.date,category:v.category,
+            tags:v.tags.split(",").map(t=>t.trim()).filter(Boolean),
+            draft:v.draft,image:v.image||oldImage,blocks,updatedAt:now(),
+          };
+          if(x?.text!==undefined)updated.text=v.article;
+          const bundle=DashboardSyncBridge.snapshot();
+          bundle.state.blogPosts=x?list.map(post=>post===x?updated:post):[...list,updated];
+          if(JSON.stringify(updated).length>JSON.stringify(x||{}).length)DashboardSyncCore.encode(bundle);
           change(v.draft ? "Save draft" : "Publish post", () => {
-            const values = {
-              title: v.title,
-              date: v.date,
-              category: v.category,
-              tags: v.tags
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-              draft: v.draft,
-              image: v.image || oldImage,
-              blocks: [
-                { type: "text", text: v.article },
-                ...(x?.blocks
-                  ?.filter((b) => b.type !== "text")
-                  .map((b, i) =>
-                    i === 0 && b.type === "image" && v.image
-                      ? { ...b, src: v.image }
-                      : b,
-                  ) ||
-                  (v.image || oldImage
-                    ? [{ type: "image", src: v.image || oldImage }]
-                    : [])),
-              ],
-              updatedAt: now(),
-            };
-            if (x) {
-              if (!x.redesignOriginalBlocks)
-                x.redesignOriginalBlocks = structuredClone(x.blocks || []);
-              Object.assign(x, values);
-            } else list.push({ id: id(), ...values });
+            if(x)Object.assign(x,updated);
+            else list.push(updated);
           });
         },
-        "Save draft",
+        x && !x.draft ? "Publish" : "Save draft",
       );
       const publish = button("Publish", () => {
         f.fields.draft.checked = false;
         f.form.requestSubmit();
       });
       f.form.append(publish);
-      f.fields.draft.onchange = () =>
-        (f.form.querySelector("[type=submit]").textContent = f.fields.draft
-          .checked
-          ? "Save draft"
-          : "Publish");
-      addPhotoPicker(f, "image");
+      f.fields.draft.onchange = () => {
+        publish.hidden=!f.fields.draft.checked;
+        f.form.querySelector("[type=submit]").textContent=publish.hidden?"Publish":"Save draft";
+      };
+      f.fields.draft.onchange();
+      f.dialog.classList.add("mg-dialog");
+      const [label,upload]=field("Upload image","file");
+      upload.accept="image/png,image/jpeg,image/webp";
+      upload.onchange=async()=>{
+        if(!upload.files.length)return;
+        const submit=f.form.querySelector("[type=submit]");
+        publish.disabled=submit.disabled=true;
+        try{
+          const src=await MyGlow.resize(upload.files[0],720);
+          f.fields.image.type="hidden";
+          f.fields.image.value=src;
+          f.fields.image.parentElement.hidden=true;
+        }catch(e){alert(e.message)}
+        finally{publish.disabled=submit.disabled=false}
+      };
+      f.form.querySelector(".mr-fields").append(label);
+
     }
     function read(x) {
       opened = x.id;
       render();
     }
+    if(!root)return;
     if (opened) {
       const x = list.find((x) => x.id === opened);
       if (x) {
         p.append(
-          button("Back to blog", () => {
+          button("Back to My Blog", () => {
             opened = null;
             render();
           }),
@@ -1148,7 +1164,8 @@
           node("small", dateText(x.date || x.createdAt)),
           button("Edit", () => editor(x)),
         );
-        if (x.image) p.append(image(x.image, x.title));
+        if (x.image && !x.blocks?.some(b=>b.src===x.image)) p.append(image(x.image, x.title));
+        if (!x.blocks?.some(b=>b.type==="text") && x.text) p.append(node("p",x.text,"mr-article"));
         for (const b of x.blocks || []) {
           if (b.type === "text") p.append(node("p", b.text, "mr-article"));
           else if (b.type === "image")
@@ -1161,7 +1178,7 @@
     const current = view || "All posts";
     p.append(
       tabs(
-        ["All posts", "Personal", "Faith", "Technology", "Family", "Other"],
+        [...new Set(["All posts","Personal","Faith","Technology","Family","Other",...list.map(x=>x.category).filter(Boolean)])],
         current,
         (v) => {
           view = v;
@@ -3501,7 +3518,7 @@
       if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
-        const host=root.querySelector(".rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
+        const host=root.querySelector(".mg-actions,.rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
         if(host)host.append(undoButton);else root.prepend(undoButton);
       }
     } else $("#content")?.classList.remove("mr-content");
