@@ -691,6 +691,125 @@
     draw();
     root.append(p);
   }
+  // Only retain retrieval state during the current visit, never in account data.
+  let thoughts;
+  function brainDump(root) {
+    const owner = state, list = data("notes");
+    const ui = thoughts;
+    const panel = node("section", undefined, "ocean-thoughts");
+    const editor = node("form"), writing = node("textarea");
+    writing.placeholder = "Write whatever is on your mind…";
+    writing.setAttribute("aria-label", "Brain dump");
+    writing.value = owner.brainDumpDraft?.text || "";
+    const status = node("span", ui.message, "ocean-status");
+    status.setAttribute("role", "status");
+    ui.message = "";
+    const submit = node("button", "Save");
+    submit.type = "submit";
+    const actions = line(submit, status);
+    actions.classList.add("ocean-save");
+    editor.append(writing, node("div", undefined, "ocean-divider"), actions);
+    const saved = node("details", undefined, "ocean-saved");
+    // Exclude this session-only disclosure from the dashboard fold preferences.
+    saved.dataset.mrFold = "ocean-session";
+    saved.open = ui.open;
+    saved.ontoggle = () => { if (panel.isConnected) ui.open = saved.open; };
+    const summary = node("summary", "Saved Thoughts");
+    const find = node("input"), filter = node("select"), rows = node("div");
+    find.type = "search";
+    find.placeholder = "Search saved thoughts…";
+    find.setAttribute("aria-label", "Search saved thoughts");
+    find.value = ui.search;
+    filter.setAttribute("aria-label", "Filter saved thoughts");
+    for (const option of ["All", "Pinned", "Active", "Archived"]) filter.add(new Option(option, option));
+    filter.value = ui.filter;
+    const clear = button("Clear draft", () => {
+      if (owner !== state || !confirm("Clear your unsaved draft?")) return;
+      delete owner.brainDumpDraft;
+      save();
+      writing.value = "";
+      clear.hidden = true;
+      status.textContent = "Draft cleared";
+      writing.focus();
+    });
+    clear.hidden = !writing.value;
+    const tools = line(find, filter, clear);
+    tools.classList.add("ocean-tools");
+    saved.append(summary, tools, rows);
+    panel.append(node("h2", "A place to clear your mind."), editor, saved);
+    root.append(panel);
+    writing.oninput = () => {
+      if (owner !== state || !panel.isConnected) return;
+      clear.hidden = !writing.value;
+      owner.brainDumpDraft = {...owner.brainDumpDraft, text: writing.value};
+      save();
+      status.textContent = "Draft saved";
+    };
+    editor.onsubmit = event => {
+      event.preventDefault();
+      if (owner !== state || !panel.isConnected) return;
+      const text = writing.value;
+      if (!text.trim()) { writing.focus(); return; }
+      change("Save thought", () => {
+        const draft = owner.brainDumpDraft;
+        list.push({id:id(), noteSection:"brain-dump", text,
+          title:draft?.title || text.trim().slice(0,45), updatedAt:now(),
+          ...(draft?.color ? {noteColor:draft.color} : {})});
+        delete owner.brainDumpDraft;
+        ui.message = "Thought saved";
+      });
+    };
+    function edit(x) {
+      const f = editForm("Edit thought", [["text","Thought","textarea",x.text,[],true]], v => {
+        if (!v.text) throw Error("Enter a thought.");
+        if (!list.includes(x) || list !== state.notes) throw Error("Reopen this thought to edit it.");
+        change("Edit thought", () => {
+          if (x.title === x.text?.trim().slice(0,45)) x.title = v.text.slice(0,45);
+          x.text = v.text;
+          x.updatedAt = now();
+        });
+      });
+      f.fields.text.focus();
+    }
+    function draw() {
+      ui.search = find.value;
+      ui.filter = filter.value;
+      const q = find.value.trim().toLowerCase();
+      const entries = list.filter(x => x.noteSection === "brain-dump");
+      summary.textContent = "Saved Thoughts · " + entries.length;
+      rows.replaceChildren();
+      const date = x => x.updatedAt || x.noteUpdated || x.date || x.createdAt;
+      const visible = entries.reverse().filter(x => {
+        if (ui.filter === "Pinned" && !isPinned(x)) return false;
+        if (ui.filter === "Active" && isArchived(x)) return false;
+        if (ui.filter === "Archived" && !isArchived(x)) return false;
+        return [x.title,x.text,date(x),dateText(date(x))].join(" ").toLowerCase().includes(q);
+      }).sort((a,b) => Number(isPinned(b))-Number(isPinned(a)) ||
+        (Date.parse(date(b)) || 0)-(Date.parse(date(a)) || 0));
+      for (const x of visible) {
+        const row = node("article"), copy = node("div");
+        const flags = [dateText(date(x)) || "Undated", isPinned(x) && "Pinned", isArchived(x) && "Archived"];
+        copy.append(node("small",flags.filter(Boolean).join(" · ")));
+        if (x.title && !x.text?.trim().startsWith(x.title)) copy.append(node("strong",x.title));
+        copy.append(node("p",preview(x.text) + (x.text?.length > 130 ? "…" : "")));
+        row.append(copy, genericActions(list,x,()=>edit(x),[
+          ["Convert to Note",()=>change("Convert to Note",()=>{
+            list.push({...x,id:id(),noteSection:undefined,archived:false,noteArchived:false});
+            ui.message = "Copied to Notes";
+          })],
+          ["Convert to Task",()=>change("Convert to Task",()=>{
+            data("priorities").push({id:id(),title:preview(x.text || x.title),date:day(),done:false});
+            ui.message = "Copied to Tasks";
+          })],
+        ]));
+        rows.append(row);
+      }
+      if (!visible.length) rows.append(node("p", entries.length ? "No matching thoughts." : "No saved thoughts yet."));
+    }
+    find.oninput = filter.onchange = draw;
+    draw();
+    if (!ui.open || status.textContent === "Thought saved") writing.focus({preventScroll:true});
+  }
   function grocery(root) {
     const list = data("shoppingList");
     const p = panel(
@@ -3450,7 +3569,7 @@
     Overview: home,
     Projects: projects,
     "Quick notes": (r) => notes(r),
-    "Brain Dump": (r) => notes(r, true),
+    "Brain Dump": brainDump,
     "Shopping List": grocery,
     Journal: journal,
     Calendar: calendar,
@@ -3475,6 +3594,7 @@
     const target = page,
       changed = lastPage !== target || lastOwner !== state;
     if (changed) {
+      thoughts = {open:false,search:"",filter:"All",message:""};
       PlannerGlass.close(null);
       if (lastOwner !== state) {
         selectedCollection = null;
@@ -3518,7 +3638,7 @@
       if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
-        const host=root.querySelector(".mg-actions,.rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
+        const host=root.querySelector(".ocean-tools,.mg-actions,.rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
         if(host)host.append(undoButton);else root.prepend(undoButton);
       }
     } else $("#content")?.classList.remove("mr-content");
