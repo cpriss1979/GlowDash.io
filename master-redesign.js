@@ -1374,192 +1374,45 @@
     editor.form.querySelector(".mr-fields").append(l);
   }
   function habits(root) {
-    const list = data("habits"),
-      filter = view || "All habits",
-      p = panel(
-        "Habit Tracker",
-        "Small steps, kept over time.",
-        button("+ Add habit", () => editor(), true),
-      );
-    p.append(
-      tabs(["All habits", "Building", "Breaking"], filter, (v) => {
-        view = v;
-        render();
-      }),
-    );
+    const list=data("habits"), filter=view||"All Habits";
     function editor(x) {
-      const f = editForm(
-        x ? "Edit habit" : "Add habit",
-        [
-          ["name", "Name", "text", x?.name, [], true],
-          [
-            "mode",
-            "Goal",
-            "select",
-            x?.mode || "build",
-            [
-              ["build", "Build"],
-              ["stop", "Break"],
-            ],
-          ],
-          [
-            "type",
-            "Category",
-            "select",
-            x?.type || "Personal",
-            ["Health", "Faith", "Personal", "Home", "Work", "Finance", "Other"],
-          ],
-          ["start", "Start date", "date", x?.start?.slice(0, 10) || day()],
-          ["cost", "Cost saved ($)", "number", x?.cost || 0],
-          [
-            "period",
-            "Rate",
-            "select",
-            x?.period || "daily",
-            ["daily", "weekly", "monthly"],
-          ],
-          ["notes", "Notes", "textarea", x?.notes],
-        ],
-        (v) =>
-          change("Save habit", () => {
-            const values = {
-              ...v,
-              start: v.start + "T00:00:00",
-              cost: Math.max(0, v.cost),
-            };
-            if (x) Object.assign(x, values);
-            else list.push({ id: id(), ...values, checks: [] });
-          }),
-      );
-      function conditional() {
-        for (const k of ["cost", "period"])
-          f.fields[k].closest("label").hidden = f.fields.mode.value === "build";
-      }
-      f.fields.mode.onchange = conditional;
-      conditional();
-    }
-    function row(x) {
-      const checks = [
-        ...new Set(x.checkIns || x.checks || x.checkins || []),
-      ].sort();
-      let streak = 0;
-      let d = checks.includes(day()) ? day() : shift(day(), -1);
-      while (checks.includes(d)) {
-        streak++;
-        d = shift(d, -1);
-      }
-      let best = 0,
-        run = 0,
-        prev = "";
-      for (const d of checks) {
-        run = prev && shift(prev, 1) === d ? run + 1 : 1;
-        best = Math.max(best, run);
-        prev = d;
-      }
-      const built = x.mode === "build",
-        stats = window.HabitTrackerMath?.stats(x) || { saved: 0 };
-      const elapsed = Math.max(
-        0,
-        Math.floor((Date.now() - new Date(x.start)) / 864e5),
-      );
-      const detail =
-        (x.type || "Personal") +
-        " · " +
-        (built ? "Building" : "Breaking") +
-        (x.paused ? " · Paused" : "") +
-        " · " +
-        (built
-          ? "Streak " + streak + " · Best " + best
-          : "Since " +
-            dateText(x.start) +
-            " · " +
-            elapsed +
-            " days · " +
-            money(stats.saved) +
-            " saved · " +
-            money(Number(x.cost || 0)) +
-            "/" +
-            x.period);
-      const checkToday = () =>
-        change("Habit check-in", () => {
-          const values = new Set(x.checkIns || x.checks || x.checkins || []);
-          values.has(day()) ? values.delete(day()) : values.add(day());
-          x.checkIns = [...values];
-          x.checks = x.checkIns;
+      const start=HabitGlass.instant(x?.start||day());
+      const date=Number.isFinite(+start)?localDate(start):day();
+      const time=Number.isFinite(+start)?start.toTimeString().slice(0,5):"00:00";
+      const f=editForm(x?"Edit Habit":"Add Habit",[
+        ["name","Name","text",x?.name,[],true],
+        ["mode","Goal","select",x?(x.mode==="build"?"build":"stop"):(filter==="Breaking"?"stop":"build"),[["build","Build"],["stop","Break"]]],
+        ["type","Category","text",x?.type||"Personal"],
+        ["icon","Illustration","select",x?HabitGlass.illustration(x):"Automatic",["Automatic",...HabitGlass.icons]],
+        ["start","Start date","date",date,[],true],
+        ["time","Start time","time",time,[],true],
+        ["cost","Cost saved ($)","number",x?.cost??0],
+        ["period","Rate","select",x?.period||"daily",["daily","weekly","monthly"]],
+        ["notes","Notes","textarea",x?.notes],
+      ],v=>{
+        if(!v.name)throw Error("Enter a habit name.");
+        const {time:clock,...values}=v;
+        values.start=x?.start&&v.start===date&&clock===time?x.start:v.start+"T"+clock+":00";
+        values.cost=Math.max(0,Number(v.cost));
+        change("Save habit",()=>{
+          if(x)Object.assign(x,values);
+          else list.push({id:id(),...values,checks:[]});
+          if(filter!=="All Habits")view=v.mode==="build"?"Building":"Breaking";
         });
-      const r = compact(
-        x,
-        detail,
-        menu([
-          ["Open", () => readRecord({ ...x, title: x.name })],
-          ["Edit", () => editor(x)],
-          ["Check in / Undo", checkToday],
-          [
-            x.paused ? "Resume" : "Pause",
-            () => change("Pause habit", () => (x.paused = !x.paused)),
-          ],
-          [
-            "Restart",
-            () => {
-              if (
-                confirm(
-                  "Restart the streak from today? Previous check-ins will be retained in history.",
-                )
-              )
-                change("Restart habit", () => {
-                  (x.previousChecks ??= []).push(
-                    ...(x.checkIns || x.checks || []),
-                  );
-                  x.checkIns = [];
-                  x.checks = [];
-                  x.start = now();
-                });
-            },
-          ],
-          [
-            isArchived(x) ? "Restore" : "Archive",
-            () => change("Archive habit", () => (x.archived = !x.archived)),
-          ],
-          ["Delete", () => removeItem(list, x, "habit")],
-        ]),
-      );
-      if (built) {
-        const todayButton = button(
-          checks.includes(day())
-            ? "Completed today · Undo check-in"
-            : "Check in today",
-          checkToday,
-        );
-        todayButton.disabled = Boolean(x.paused);
-        r.append(todayButton);
-        const dates = node("div", undefined, "mr-week-checks");
-        for (let i = 6; i >= 0; i--) {
-          const d = shift(day(), -i),
-            b = button(dateText(d) + (checks.includes(d) ? " ✓" : ""), () =>
-              change("Habit check-in", () => {
-                const s = new Set(x.checkIns || x.checks || []);
-                s.has(d) ? s.delete(d) : s.add(d);
-                x.checkIns = [...s];
-                x.checks = x.checkIns;
-              }),
-            );
-          b.setAttribute("aria-pressed", String(checks.includes(d)));
-          dates.append(b);
-        }
-        r.append(dates);
-      }
-      return r;
+      },"Save habit");
+      f.dialog.classList.add("hg-dialog");
+      const categories=node("datalist");categories.id="hg-categories";
+      for(const label of new Set(["Health","Faith","Personal","Home","Work","Finance","Other","Smoking / vaping","Alcohol","Food / drinks","Shopping / spending","Subscriptions","Gambling","Screen time","Exercise","Hydration","Reading","Prayer","Sleep",...list.map(h=>h.type).filter(Boolean)]))
+        categories.append(new Option(label,label));
+      f.form.append(categories);f.fields.type.setAttribute("list",categories.id);
+      f.fields.cost.min="0";
+      f.fields.mode.onchange=()=>{
+        for(const k of ["cost","period"])f.fields[k].closest("label").hidden=f.fields.mode.value==="build";
+      };
+      f.fields.mode.onchange();f.fields.name.focus();
     }
-    const visible = list.filter(
-      (x) =>
-        !x.archived &&
-        (filter === "All habits" ||
-          (filter === "Building" ? x.mode === "build" : x.mode !== "build")),
-    );
-    p.append(...visible.map(row));
-    if (!visible.length) p.append(empty("Add a habit to begin tracking."));
-    p.append(archive(list, row));
-    root.append(p);
+    HabitGlass.paint(root,{node,button,line,menu,change,editForm,removeItem,id,day,now,shift,dateText,filter,
+      setFilter:value=>{view=value;render()},editor,list});
   }
   function chores(root) {
     const list = data("chores"),
@@ -3594,6 +3447,7 @@
     const target = page,
       changed = lastPage !== target || lastOwner !== state;
     if (changed) {
+      if(target==="Habit Tracker")HabitGlass.reset();
       thoughts = {open:false,search:"",filter:"All",message:""};
       PlannerGlass.close(null);
       if (lastOwner !== state) {
@@ -3638,7 +3492,7 @@
       if (action && target !== "Overview") {
         const undoButton = button("Undo " + action.label, undo);
         undoButton.classList.add("mr-page-undo");
-        const host=root.querySelector(".ocean-tools,.mg-actions,.rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
+        const host=root.querySelector(".hg-nav,.ocean-tools,.mg-actions,.rose-actions,.pl-tools,.pl-editor .mr-line,.mr-heading");
         if(host)host.append(undoButton);else root.prepend(undoButton);
       }
     } else $("#content")?.classList.remove("mr-content");
