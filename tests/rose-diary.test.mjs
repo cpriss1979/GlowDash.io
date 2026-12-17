@@ -26,7 +26,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  const l=s=>p.locator(s), label=name=>p.getByLabel(name,{exact:true});
  const shot=async name=>{
   await p.evaluate(()=>document.fonts.ready);
-  await p.screenshot({path:path.resolve('audit-results/rose/'+name+'.png'),fullPage:true});
+  await p.screenshot({path:path.resolve(process.env.DIARY_SHOTS||'audit-results/rose',name+'.png'),fullPage:true});
  };
  const select=async key=>{await label('Entry date').fill(key);if(await label('Entry date').inputValue()===key)await label('Entry date').dispatchEvent('change')};
  const reload=async()=>p.evaluate(()=>{state=JSON.parse(snapshot);render()});
@@ -42,10 +42,15 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
   await label('Feeling').selectOption('Calm');
   await l('.rose-writing [type=submit]').click();
  }
- assert.equal(await l('.rose-diary>.mr-row').count(),2);
- await l('.rose-diary>.mr-row .mr-copy button').first().click();
+ await l('.rose-days button').last().click();
+ assert.equal(await l('.rose-list>.mr-row').count(),2);
+ await l('.rose-list>.mr-row .mr-copy button').first().click();
  await label('Writing').fill('Time to slow down and enjoy the morning light.');
- await label('Font').selectOption('RoseScript');
+ await label('Font').selectOption('serif');
+ await label('Size').selectOption('24px');
+ await label('Spacing').selectOption('2');
+ await label('Writing color').fill('#234567');
+ await label('Writing color').dispatchEvent('change');
  await l('.rose-writing [type=submit]').click();
  await label('Gratitude 1').fill('A walk in the sunshine');await label('Check gratitude 1').check();
  await l('.rose-thanks button').click();
@@ -62,11 +67,13 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await upload(4,'green');await l('.rose-left>.rose-photo img').waitFor();
  await reload();
  assert.equal(await l('.rose-photo img').count(),2);
+ assert.deepEqual(await label('Writing').evaluate(el=>[el.style.fontFamily,el.style.fontSize,el.style.lineHeight,el.style.color]),['serif','24px','2','rgb(35, 69, 103)']);
  assert.notEqual(await l('.rose-strip img').getAttribute('src'),old);
  await select('2024-02-29');
+ await l('.rose-days button').last().click();
  assert.equal(await label('Gratitude 1').inputValue(),'A walk in the sunshine');
  assert.ok(await label('Check gratitude 1').isChecked());
- await l('.rose-diary>.mr-row .mr-copy button').first().click();
+ await l('.rose-list>.mr-row .mr-copy button').first().click();
  assert.match(await label('Writing').inputValue(),/slow down/);
  assert.equal(await label('Feeling').inputValue(),'Calm');
  const scenes=['japanese-garden','tulip-garden','glandieu-falls','rincon-beach'];
@@ -82,25 +89,39 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await p.evaluate(()=>scrollTo(0,0));
  await shot('writing');
  await l('.rose-access').click();
+ await shot('entries');
+ await l('.rose-archive>summary').click();
  assert.match(await l('.rose-archive').innerText(),/♥ Old/);
  const action=async (s,name)=>{
   await l(s+' .mr-menu summary').first().click();
   await l('.rose-diary .mr-menu[open]').getByRole('button',{name,exact:true}).click();
  };
  await action('.rose-archive','Restore');
- await action('.rose-diary>.mr-row','Pin');
- await action('.rose-diary>.mr-row','Archive');
+ await action('.rose-list>.mr-row:has-text("A quiet morning")','Pin');
+ await action('.rose-list>.mr-row:has-text("A quiet morning")','Archive');
  await action('.rose-archive','Restore');
- p.once('dialog',d=>d.accept());await action('.rose-diary>.mr-row','Delete');
+ p.once('dialog',d=>d.accept());await action('.rose-list>.mr-row:has-text("A quiet morning")','Delete');
  assert.equal(await p.evaluate(()=>state.journal.length),2);
  const surface=()=>l('.rose-left').evaluate(n=>getComputedStyle(n).backgroundImage);
- const paper=await surface();assert.match(paper,/book.png/);
+ const paper=await surface();assert.match(paper,/satin.webp/);
+ await l('.rose-list').getByText('Close',{exact:true}).click();
  await p.evaluate(()=>{state.redesignAppearance={studio:GlowThemeStudio.preset('iridescent-dream')};GlowThemeStudio.apply();render()});
  assert.equal(await surface(),paper);
  await p.evaluate(()=>scrollTo(0,0));
  await shot('theme');
  await p.setViewportSize({width:390,height:844});await l('#railToggle').click();
  await shot('mobile');
+ await l('.rose-days button').last().click();
+ assert.equal(await label('Entry title').inputValue(),'Evening');
+ await label('Writing').fill('A quiet evening.');
+ await l('.rose-writing [type=submit]').click();
+ await reload();
+ await select('2024-02-29');
+ await l('.rose-days button').last().click();
+ assert.equal(await label('Writing').inputValue(),'A quiet evening.');
+ await l('.rose-access').click();
+ await l('.rose-list>.mr-row:has-text("Old") .mr-copy button').click();
+ assert.equal(await label('Writing').inputValue(),'Old text');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
