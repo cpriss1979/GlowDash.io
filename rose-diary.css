@@ -121,26 +121,4 @@ body[data-glow-page="Journal"] #appSyncError{margin:0!important;border-radius:0!
 .rose-diary .rose-book,.rose-diary .rose-left,.rose-diary .rose-right{border-radius:0!important}
 body:has(.rose-diary) .rose-diary{--rose-offset:77px}
 body:has(#appSyncError:not([hidden])) .rose-diary{--rose-offset:136px}
-body[data-glow-page="Journal"]>aside{
- background:linear-gradient(155deg,#74a6db,#28497d 22%,#122b58 62%,#5078af)!important;
- box-shadow:inset -3px 0 9px #cbeaff88!important
-}
-body[data-glow-page="Journal"]>aside :is(.approved-brand,.approved-brand *, .brand,.brand *){color:white!important;text-shadow:0 1px 4px #132b5c!important}
-body[data-glow-page="Journal"]>aside :is(#nav button,#nav summary,.approved-search,.dashboard-utility-bar button,.mobile-nav-toggle){
- color:#102555!important;background:linear-gradient(#f1faff,#bddaff)!important;
- border:1px solid #e4f4ff!important;border-radius:16px!important;box-shadow:0 3px 6px #071a42aa!important
-}
-body[data-glow-page="Journal"]>aside #nav :is(button,summary){margin-block:4px!important}
-body[data-glow-page="Journal"]>aside #nav :is(.active,[aria-current=page],button:hover,summary:hover){
- background:linear-gradient(#ffdaeb,#ff99c9)!important
-}
-body[data-glow-page="Journal"]>aside :is(#nav,.dashboard-utility-bar) :is(button,summary) *{color:#102555!important;text-shadow:none!important}
-body[data-glow-page="Journal"]>aside .approved-search::placeholder{color:#394c72!important}
-body[data-glow-page="Journal"]>#appMobileHeader{
- background:linear-gradient(115deg,#e5efff,#fff6fe 48%,#f9dcef)!important;
- box-shadow:0 2px 8px #514e8955!important
-}
-body[data-glow-page="Journal"]>#appMobileHeader,body[data-glow-page="Journal"]>#appMobileHeader *{
- color:#122252!important;text-shadow:none!important
-}
 }
