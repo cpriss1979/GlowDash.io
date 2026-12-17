@@ -1,7 +1,7 @@
 (function(){
  const books=[['Genesis',50],['Exodus',40],['Leviticus',27],['Numbers',36],['Deuteronomy',34],['Joshua',24],['Judges',21],['Ruth',4],['1 Samuel',31],['2 Samuel',24],['1 Kings',22],['2 Kings',25],['1 Chronicles',29],['2 Chronicles',36],['Ezra',10],['Nehemiah',13],['Esther',10],['Job',42],['Psalms',150],['Proverbs',31],['Ecclesiastes',12],['Song of Solomon',8],['Isaiah',66],['Jeremiah',52],['Lamentations',5],['Ezekiel',48],['Daniel',12],['Hosea',14],['Joel',3],['Amos',9],['Obadiah',1],['Jonah',4],['Micah',7],['Nahum',3],['Habakkuk',3],['Zephaniah',3],['Haggai',2],['Zechariah',14],['Malachi',4],['Matthew',28],['Mark',16],['Luke',24],['John',21],['Acts',28],['Romans',16],['1 Corinthians',16],['2 Corinthians',13],['Galatians',6],['Ephesians',6],['Philippians',4],['Colossians',4],['1 Thessalonians',5],['2 Thessalonians',3],['1 Timothy',6],['2 Timothy',4],['Titus',3],['Philemon',1],['Hebrews',13],['James',5],['1 Peter',5],['2 Peter',3],['1 John',5],['2 John',1],['3 John',1],['Jude',1],['Revelation',22]];
  const chapters=books.flatMap(([name,n],b)=>Array.from({length:n},(_,i)=>({id:b+':'+(i+1),ref:name+' '+(i+1),book:b,chapter:i+1}))),valid=new Set(chapters.map(c=>c.id));
- const topics={Prayer:['Matthew 6:9-13','Philippians 4:6-7','1 Thessalonians 5:17'],Love:['1 Corinthians 13','John 13:34-35','1 John 4:7-8'],Growth:['2 Peter 3:18','Colossians 2:6-7','John 15:5'],Peace:['John 14:27','Philippians 4:6-7','2 Thessalonians 3:16'],Worry:['1 Peter 5:7','Matthew 6:25-34','Psalm 56:3'],Rest:['Matthew 11:28-30','Psalm 23','Hebrews 4'],Joy:['Psalm 118:24','Philippians 4:4','1 Thessalonians 5:16'],Hope:['Romans 15:13','Psalm 42:11','Isaiah 40:31'],Strength:['Philippians 4:13','Isaiah 41:10','Psalm 46:1'],Wisdom:['James 1:5','Proverbs 3:5-6','Proverbs 2'],Gratitude:['1 Thessalonians 5:18','Psalm 100','Colossians 3:15-17'],Forgiveness:['1 John 1:9','Ephesians 4:32','Psalm 103:8-12'],Family:['Colossians 3:12-21','Psalm 127','1 Corinthians 13'],Grief:['Psalm 34:18','Matthew 5:4','Revelation 21:4'],Faith:['Hebrews 11:1','Proverbs 3:5-6','Mark 9:24']};
+ const topics={Healing:['Psalm 147:3','Jeremiah 17:14','James 5:15'],Promises:['2 Corinthians 1:20','Joshua 21:45','Hebrews 10:23'],Prayer:['Matthew 6:9-13','Philippians 4:6-7','1 Thessalonians 5:17'],Love:['1 Corinthians 13','John 13:34-35','1 John 4:7-8'],Growth:['2 Peter 3:18','Colossians 2:6-7','John 15:5'],Peace:['John 14:27','Philippians 4:6-7','2 Thessalonians 3:16'],Worry:['1 Peter 5:7','Matthew 6:25-34','Psalm 56:3'],Rest:['Matthew 11:28-30','Psalm 23','Hebrews 4'],Joy:['Psalm 118:24','Philippians 4:4','1 Thessalonians 5:16'],Hope:['Romans 15:13','Psalm 42:11','Isaiah 40:31'],Strength:['Philippians 4:13','Isaiah 41:10','Psalm 46:1'],Wisdom:['James 1:5','Proverbs 3:5-6','Proverbs 2'],Gratitude:['1 Thessalonians 5:18','Psalm 100','Colossians 3:15-17'],Forgiveness:['1 John 1:9','Ephesians 4:32','Psalm 103:8-12'],Family:['Colossians 3:12-21','Psalm 127','1 Corinthians 13'],Grief:['Psalm 34:18','Matthew 5:4','Revelation 21:4'],Faith:['Hebrews 11:1','Proverbs 3:5-6','Mark 9:24']};
  const teachings=[{name:'Casting Your Cares on God',topics:['Worry','Faith'],ref:'1 Peter 5:5-7',summary:'This teaching connects bringing worries to God with humility and dependence on Him.',url:'https://www.gty.org/blogs/print/B121129/casting-your-cares-on-god'},{name:'The Only Source of Peace',topics:['Peace','Hope'],ref:'2 Thessalonians 3:16, 18',summary:'MacArthur describes the peace in Paul’s prayer as a gracious gift from God, rather than something secured by easy circumstances.',url:'https://www.gty.org/blogs/print/B121204/the-only-source-of-peace'},{name:'Entering into God’s Rest',topics:['Rest','Faith'],ref:'Hebrews 4',summary:'This study distinguishes spiritual rest through faith in Christ from physical comfort or a trouble-free life.',url:'https://www.gty.org/resources/study-guides/print/1609/entering-into-gods-rest'}];
  const verses=[['Psalm 56:3','Whenever I am afraid, I will trust in You.'],['Philippians 4:13','I can do all things through Christ who strengthens me.'],['1 Thessalonians 5:16','Rejoice always,'],['Psalm 118:24','This is the day the LORD has made; We will rejoice and be glad in it.'],['Proverbs 17:22','A merry heart does good, like medicine, But a broken spirit dries the bones.'],['1 Peter 5:7','casting all your care upon Him, for He cares for you.']];
  let tab='Read',query='',result='',topic='',planDay=null,controller=null;
@@ -334,8 +334,8 @@
   planLink.ariaLabel='My Reading Journey';
   const bar=el('progress');
   bar.max=chapters.length;bar.value=read.size;
-  planLink.append(el('strong','Reading Plan'),el('span',days+' / 365 days'),bar,
-   el('span',percent+'% read'),el('span',(365-days)+' days remaining'));
+  planLink.append(el('strong','Reading Plan'),el('span',days+' of 365 days ('+percent+'%)'),bar,
+   el('span',(365-days)+' days remaining'));
   center.append(planLink);
   function explore(name){
    topic=query=name;result='';
@@ -343,9 +343,10 @@
    saveBible();navigate('Topics');
   }
   const tiles=el('div',undefined,'sn-topics');
-  for(const [name,symbol] of Object.entries({Faith:'✝️',Prayer:'🙏',Love:'🩷',Peace:'🕊️',Hope:'🌈',Strength:'🛡️',Wisdom:'📖',Growth:'🌱'})){
+  for(const [i,name] of ['Faith','Prayer','Hope','Love','Healing','Wisdom','Strength','Promises'].entries()){
    const tile=button(name,()=>explore(name));
-   const icon=el('span',symbol);
+   const icon=el('span');
+   icon.style.backgroundPosition=(i%4*100/3)+'% '+(i<4?0:100)+'%';
    icon.ariaHidden='true';
    tile.prepend(icon);tiles.append(tile);
   }
@@ -353,9 +354,6 @@
   const favorites=button('Favorites',()=>navigate('Favorites'));
   favorites.ariaLabel='Manage favorites';
   left.append(favorites);
-  const rows=el('div',undefined,'sn-favorites');
-  model().favorites.slice(0,3).forEach(item=>rows.append(button('♡ '+item.ref,()=>openPassage(item.ref))));
-  left.append(rows);
   const notes=card(right,'notes','Study Notebook');
   const preview=el('div');
   for(const [ref,value] of Object.entries(model().study||{}).reverse().slice(0,4)){

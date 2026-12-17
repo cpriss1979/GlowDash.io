@@ -31,7 +31,7 @@ test('Bible sanctuary and reading journey',async()=>{
  await p.route('https://bible-api.com/**',r=>r.fulfill({json:{verses:[{book_name:'John',chapter:3,verse:16,text:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'}]}}));
  await shot('desktop');
  assert.equal(await l('.sn-journey progress').evaluate(e=>e.value),2);
- for(const topic of ['Prayer','Love']){
+ for(const topic of ['Prayer','Love','Healing','Promises']){
   await click(topic);
   assert.ok(await l('.bible-reference').count()>=3);
   await click('Close');
@@ -65,7 +65,7 @@ test('Bible sanctuary and reading journey',async()=>{
  await l('dialog textarea').fill('A saved study note');
  await click('Save study note');await click('Close');
  assert.equal(await p.evaluate(()=>JSON.parse(snapshot).bible.study['John 3:16'].text),'A saved study note');
- await click('Growth');assert.ok(await l('.bible-reference').count()>=3);await click('Close');
+ await click('Topics');await l('dialog').getByRole('button',{name:'Growth',exact:true}).click();assert.ok(await l('.bible-reference').count()>=3);await click('Close');
  await click('Manage favorites');await p.getByLabel('Note for John 3:16').fill('Reflection');
  await l('.bible-study').last().getByText('Save note').click();
  await click('Close');await l('.sn-links button').click();
