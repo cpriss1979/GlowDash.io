@@ -1,9 +1,8 @@
 @layer sanctuary {
 #content:has(>.sanctuary){display:block!important;background:transparent!important;padding:0!important;border:none!important;box-shadow:none!important}
-.sanctuary{display:grid!important;grid-template-columns:1fr 1fr;gap:var(--gd-gap);color-scheme:light;min-width:0}
-.sanctuary *{box-sizing:border-box;color:#35144e!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
+.sanctuary *{box-sizing:border-box;color:#192255!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
 .sanctuary :is(button,input:not([type=checkbox]),select,textarea){
- font:600 15px/1.25 Georgia,serif!important;background:linear-gradient(#fffdf9,#faebff)!important;border:1px solid #c99687!important;
+ font:600 15px/1.25 Georgia,serif!important;background:linear-gradient(#ffffff,#dfecff)!important;border:1px solid #b6bfe7!important;
  border-radius:18px!important;box-shadow:0 3px 5px #5c205534,inset 0 1px 2px white!important;
  padding:var(--gd-action)!important;min-height:0!important;height:auto!important;max-width:100%;margin:0!important
 }
@@ -11,48 +10,12 @@
 .sanctuary button:hover{filter:brightness(1.06);text-decoration:underline}
 .sanctuary :focus-visible{outline:3px solid #773ba8!important;outline-offset:1px}
 .sanctuary :is(.sn-primary,button[aria-pressed=true],form button[type=submit],.sn-book form button){
- background:linear-gradient(155deg,#ce98fc,#68279a 62%,#b662ef)!important;color:white!important;border-color:#7d3f96!important
+ background:linear-gradient(155deg,#ff92c9,#a21c65 62%,#d6458c)!important;color:white!important;border-color:#7d3f96!important
 }
-.sanctuary .sn-col{display:grid;gap:12px;container-type:inline-size}
-.sanctuary .sn-col:first-child{grid-template-rows:1.15fr 1fr 1fr}
-.sanctuary .sn-col:nth-child(2){grid-template-rows:1fr 1.08fr}
-.sanctuary .sn-art{
- position:relative;min-height:max(224px,40cqw);background:url(assets/sanctuary.png) var(--pos)/202% var(--scale,307%) no-repeat!important;
- border-radius:8% / 16%!important;box-shadow:0 5px 10px #53226363;overflow:hidden;margin:0!important;padding:0!important
-}
-.sanctuary .sn-book{--pos:.6% .9%;min-height:max(260px,46cqw)}
-.sanctuary .sn-topics{--pos:.6% 49%;--scale:316%}
-.sanctuary .sn-favorites{--pos:.6% 96.8%}
-.sanctuary .sn-notes{--pos:99.6% 1%;--scale:214%}
-.sanctuary .sn-verse{--pos:99.6% 96%;--scale:199%}
-.sanctuary .sn-art h2,.sanctuary .sn-art h2 button,.sanctuary .sn-dialog header h2{
- font:700 clamp(27px,7cqw,55px)/1.05 RoseScript,cursive!important;
- margin:0!important;padding:0!important;text-align:center!important;
- background:none!important;border:none!important;box-shadow:none!important;text-shadow:0 2px white!important
-}
-.sanctuary .sn-art h2{position:absolute;top:6%;width:100%}
-.sanctuary .sn-topics h2{top:5%}
-.sanctuary .sn-favorites h2{left:19%;width:64%}
-.sanctuary .sn-book form{position:absolute;bottom:16%;left:9%;width:82%;display:flex;gap:4px}
-.sanctuary .sn-book input{flex:1;background:#fffcfcf7!important;padding:8px 12px!important}
-.sanctuary input::placeholder{color:#57395a!important}
-.sanctuary .sn-journey{position:absolute;bottom:3%;left:50%;transform:translateX(-50%)!important;padding:5px 14px!important;white-space:nowrap!important;width:max-content!important}
-.sanctuary .sn-topics>div{position:absolute;inset:27% 7% 6% 8%;display:flex}
-.sanctuary .sn-topics>div button{width:25%;display:flex;align-items:flex-end;justify-content:center;background:none!important;border:none!important;box-shadow:none!important;padding:0!important;font:bold clamp(15px,3.5cqw,25px)/1 Georgia!important;text-shadow:0 1px 3px white!important}
-.sanctuary .sn-favorites>div,.sanctuary .sn-notes>div{position:absolute;inset:28% 7% 7% 41%;display:flex;flex-direction:column;justify-content:center;gap:2%}
-.sanctuary .sn-favorites>div button,.sanctuary .sn-notes>div button{padding:5px 9px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(14px,2.8cqw,21px)!important;text-align:left}
-.sanctuary .sn-notes>div{inset:21% 25% 25% 16%;justify-content:flex-start;gap:5%}
-.sanctuary .sn-notes>div button:not(.sn-primary),.sanctuary .sn-favorites .sn-manage,.sanctuary .sn-links button{background:none!important;border:none!important;box-shadow:none!important;padding:2px!important}
-.sanctuary .sn-art button:is(.sn-manage,.sn-primary){font-size:14px!important;text-align:center;align-self:center}
-.sanctuary .sn-copy{position:absolute;inset:20% 10% 21%;text-align:center;overflow:auto}
-.sanctuary .sn-copy blockquote{margin:0 auto 2%!important;padding:0!important;background:none!important;border:0!important;font:italic bold clamp(17px,4cqw,31px)/1.2 Georgia!important}
-.sanctuary .sn-copy>button{font-size:clamp(14px,3cqw,21px)!important}
-.sanctuary .sn-links{display:flex;justify-content:center;align-items:center;gap:10px;margin:1% auto;font:600 14px Georgia}
-.sanctuary .sn-copy small{font:12px Georgia;background:#fff7ebc9!important}
-.sanctuary .sn-dialog{margin:auto!important;width:min(850px,96vw)!important;max-width:96vw!important;max-height:92dvh!important;overflow:auto;padding:0!important;border:4px double #bd8440!important;border-radius:26px!important;background:linear-gradient(128deg,#fffaf0,#fff6ec 55%,#efdbff)!important;box-shadow:0 14px 60px #23083070;font:16px/1.45 Georgia,serif}
+.sanctuary .sn-dialog{margin:auto!important;width:min(850px,96vw)!important;max-width:96vw!important;max-height:92dvh!important;overflow:auto;padding:0!important;border:3px solid white!important;border-radius:26px!important;background:linear-gradient(128deg,#fffaff,#fcefff 55%,#ddecff)!important;box-shadow:0 14px 60px #23083070;font:16px/1.45 Georgia,serif}
 .sanctuary .sn-dialog::backdrop{background:#29153c88;backdrop-filter:blur(4px)}
-.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px 8%!important;background:url(assets/sanctuary.png) .6% 36.7%/202% 1170%!important;border-bottom:2px solid #dfb069}
-.sanctuary .sn-dialog header h2{font-size:clamp(26px,4vw,42px)!important;background:#fff4e6e0!important;border-radius:1em!important;padding:0 10px!important}
+.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px 8%!important;background:linear-gradient(120deg,#dceeff,#ffdeef)!important;border-bottom:2px solid #dfb069}
+.sanctuary .sn-dialog header h2{font-size:clamp(26px,4vw,42px)!important;background:transparent!important;border-radius:1em!important;padding:0 10px!important}
 .sanctuary .sn-body{padding:var(--gd-popup)}
 .sanctuary .sn-body :is(.card,.bible-study,.bible-compare-grid>section,details){background:#fffaf4c9!important;border:1px solid #e0c0ab!important;padding:14px!important;border-radius:16px!important;margin:10px 0!important}
 .sanctuary .sn-body .bible-panel>h2{font:700 23px Georgia!important}
@@ -68,16 +31,6 @@
 .sanctuary .sn-grid .sn-chapter{flex-direction:column;margin:0!important}
 .sanctuary .sn-grid button{width:100%;padding:6px 2px!important}
 .sanctuary .sn-body .bible-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-@media(max-width:1100px){
- .sanctuary{grid-template-columns:1fr}
- .sanctuary .sn-notes,.sanctuary .sn-verse{min-height:max(320px,60cqw)}
-}
-@container(max-width:450px){
- .sanctuary .sn-book form{left:5%;width:90%;bottom:21%}
- .sanctuary .sn-copy{inset:18% 8% 16%}
- .sanctuary .sn-art h2,.sanctuary .sn-art h2 button{font-size:25px!important}
- .sanctuary .sn-topics>div button{font-size:14px!important}
-}
 }
 @layer sanctuary {
 .sanctuary .sn-dialog header button,.sanctuary .bible-verse-line button{flex:none;white-space:nowrap}
@@ -85,7 +38,7 @@
 .sanctuary .sn-dialog .bible-verse-line{display:flex;flex-wrap:wrap;gap:6px}
 .sanctuary .sn-dialog .bible-verse-line span{flex:1 1 210px}
 .sanctuary .sn-dialog .bible-study-controls label{flex:1 1 115px}
-.sanctuary .sn-dialog .bible-actions button{color:#35144e!important}
+.sanctuary .sn-dialog .bible-actions button{color:#192255!important}
 .sanctuary .sn-dialog .bible-actions .sn-primary{color:white!important}
 .sanctuary .sn-dialog .bible-actions button[aria-pressed=true]{color:white!important}
 @media(max-width:600px){
@@ -100,4 +53,62 @@
 .sanctuary .sn-dialog header h2{white-space:normal}
 .sanctuary .sn-book form input{width:0!important;min-width:0!important}
 .sanctuary .sn-notes>div{overflow:auto}
+}
+@layer sanctuary {
+#content:has(>.sanctuary){container-type:inline-size}
+.sanctuary{
+ display:grid!important;grid-template-columns:22% 46% 28%;gap:2%;padding:2%!important;
+ min-height:max(680px,100dvh - 124px);color-scheme:light;
+ background:#fcefff url(assets/sanctuary-sky.webp) center/100% 100% no-repeat!important;
+ border-radius:20px;box-sizing:border-box
+}
+body:has(#appSyncError:not([hidden])) .sanctuary{min-height:max(680px,100dvh - 210px)}
+.sanctuary .sn-book,.sanctuary .sn-center,.sanctuary .sn-side{display:flex;flex-direction:column;gap:var(--gd-gap,16px)}
+.sanctuary .sn-script{font:700 clamp(52px,7cqw,112px)/1.2 RoseScript,cursive;text-align:center;text-shadow:0 3px white!important;margin:6% 0}
+.sanctuary .sn-book form{display:flex;position:relative}
+.sanctuary .sn-book input[type=search]{width:100%!important;padding:14px 40px 14px 14px!important}
+.sanctuary .sn-book input::placeholder{color:#29356b!important;opacity:1}
+.sanctuary .sn-book form button{position:absolute;right:4px;top:4px;width:38px!important;padding:0!important;font:700 28px/38px Georgia!important}
+.sanctuary .sn-book>button{font-size:19px!important;text-align:left;padding:12px 18px!important}
+.sanctuary .sn-book>button:before{content:"❖";color:#8149ac;margin-right:10px}
+.sanctuary .sn-book>button:last-of-type:before{content:"★";color:#b34e83}
+.sanctuary .sn-favorites{display:grid;gap:6px}
+.sanctuary .sn-favorites button{background:#fffafbe8!important;padding:7px!important}
+.sanctuary .sn-center{justify-content:center;padding:0 0 3%;margin-top:min(34cqw,40dvh)}
+.sanctuary .sn-journey,.sanctuary .sn-art,.sanctuary .sn-topics button{
+ border:2px solid white!important;border-radius:20px!important;
+ background:linear-gradient(155deg,#fffffffa,#e4effff5 48%,#ffe1f4fa)!important;
+ box-shadow:0 4px 10px #49376a50,inset 0 0 10px #9795e44a!important
+}
+.sanctuary .sn-journey{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:10px;padding:16px!important;font-size:clamp(14px,1.4cqw,21px)!important}
+.sanctuary .sn-journey strong{font-size:1.25em}
+.sanctuary .sn-journey span:nth-child(2),.sanctuary .sn-journey span:last-child{text-align:right}
+.sanctuary .sn-journey progress{grid-column:1/-1;height:16px;appearance:none;border:none;border-radius:16px;overflow:hidden;accent-color:#df408b}
+.sanctuary .sn-journey progress::-webkit-progress-bar{background:#fefaff;box-shadow:inset 0 2px 5px #76548170;border-radius:16px}
+.sanctuary .sn-journey progress::-webkit-progress-value{background:linear-gradient(#ffbede,#d82176);border-radius:16px}
+.sanctuary .sn-topics{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
+.sanctuary .sn-topics button{font-size:clamp(14px,1.5cqw,22px)!important;padding:1.25cqw 2px!important}
+.sanctuary .sn-topics span{display:block;font:clamp(28px,3.6cqw,64px)/1.25 system-ui;filter:drop-shadow(0 3px 3px #80609a44)}
+.sanctuary .sn-side{justify-content:center;padding:12% 0}
+.sanctuary .sn-art{position:relative;padding:16px!important;text-align:center}
+.sanctuary .sn-art h2{font:bold clamp(19px,2cqw,30px) Georgia!important;margin:0 0 12px!important}
+.sanctuary .sn-notes{min-height:235px;padding-left:26px!important;background:repeating-linear-gradient(transparent 0 29px,#accaf0 29px 30px),linear-gradient(#fff,#ffeafa)!important}
+.sanctuary .sn-notes:before{content:"";position:absolute;left:-9px;inset-block:12px;width:24px;background:radial-gradient(ellipse 12px 4px at center,#fff,#7e77a9 70%,#3d3462 90%,transparent) center/100% 22px}
+.sanctuary .sn-notes>div{display:grid;gap:6px;justify-items:center}
+.sanctuary .sn-notes button:not(.sn-primary){width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:#fff9!important;box-shadow:none!important;border:0!important}
+.sanctuary .sn-copy blockquote{font:italic 600 clamp(17px,1.55cqw,24px)/1.4 Georgia!important;background:none!important;margin:0 0 12px!important;padding:0!important;border:0!important}
+.sanctuary .sn-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;font:bold 14px Georgia}
+.sanctuary .sn-copy small{font:12px Georgia}
+@container(max-width:950px){
+ .sanctuary,body:has(#appSyncError:not([hidden])) .sanctuary{grid-template-columns:1fr;gap:16px;padding:48cqw 5% 50px!important;background-size:100% 110cqw!important;background-position:top!important;min-height:0}
+ .sanctuary .sn-book{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .sanctuary .sn-script{position:absolute;top:2cqw;left:2cqw;margin:0;font-size:10cqw}
+ .sanctuary .sn-book form,.sanctuary .sn-favorites{grid-column:1/-1}
+ .sanctuary .sn-favorites{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+ .sanctuary .sn-side,.sanctuary .sn-center{padding:0;margin:0}
+ .sanctuary .sn-topics{padding-top:40px!important}
+ .sanctuary .sn-topics button{padding:10px 0!important;font-size:13px!important}
+ .sanctuary .sn-book>button{font-size:15px!important;padding:10px!important}
+ .sanctuary .sn-journey span:last-child{font-size:12px}
+}
 }
