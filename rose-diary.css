@@ -1,15 +1,15 @@
 @font-face{font-family:RoseScript;src:url(assets/rose-diary/rose.ttf) format("truetype");font-weight:400 700;font-display:swap}
 @layer rose-diary {
 #content:has(>.rose-diary){display:block!important;background:transparent!important;padding:0!important;border:none!important;box-shadow:none!important}
-.rose-diary{color:#192456!important;font:15px/1.4 system-ui!important;container-type:inline-size!important;min-width:0!important}
+.rose-diary{color:var(--reflect-ink)!important;font:15px/1.4 system-ui!important;container-type:inline-size!important;min-width:0!important}
 .rose-book{display:grid!important;grid-template-columns:1fr 1fr!important;position:relative!important;border-radius:3cqw!important;box-shadow:0 9px 24px #44192844!important}
 .rose-left,.rose-right{position:relative!important;min-width:0!important;height:max(650px,100dvh - var(--rose-offset,124px))!important;background:url(assets/rose-diary/satin.webp) left center/200% 100% no-repeat!important}
 .rose-left{border-radius:3cqw 0 0 3cqw!important}
 .rose-right{background-position:right center!important;border-radius:0 3cqw 3cqw 0!important}
-.rose-diary :is(button,input,textarea,select,label,strong,b,h3,small,span,summary){color:#192456!important;background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;line-height:1.2!important;letter-spacing:normal!important;text-transform:none!important;max-width:100%!important;font-family:inherit!important;transform:none!important}
+.rose-diary :is(button,input,textarea,select,label,strong,b,h3,small,span,summary){color:var(--reflect-ink)!important;background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;line-height:1.2!important;letter-spacing:normal!important;text-transform:none!important;max-width:100%!important;font-family:inherit!important;transform:none!important}
 .rose-diary :is(button,summary,select,.rose-date,.rose-photo){cursor:pointer!important}
-.rose-diary :is(.rose-new,.rose-access,.rose-date,.rose-format,.rose-actions button,.rose-thanks button,.mr-copy button,.rose-archive>summary){border-radius:24px!important;padding:7px 13px!important;background:linear-gradient(#fff8ff,#ffc3df)!important;box-shadow:0 3px 5px #79163b47,inset 0 1px 3px white!important;border:1px solid #e8a99e!important;font:600 14px/1.2 system-ui!important}
-.rose-diary :is(.rose-new,.rose-actions button[type=submit]){color:white!important;background:linear-gradient(#f87a9b,#a31349)!important;border-color:white!important;text-shadow:0 1px 3px #782044!important}
+.rose-diary :is(.rose-new,.rose-access,.rose-date,.rose-format,.rose-actions button,.rose-thanks button,.mr-copy button,.rose-archive>summary){border-radius:24px!important;padding:7px 13px!important;background:linear-gradient(#fff8ff,#ffc3df)!important;box-shadow:0 3px 5px #79163b47,inset 0 1px 3px white!important;border:1px solid #df8db6!important;font:600 14px/1.2 system-ui!important}
+.rose-diary :is(.rose-new,.rose-actions button[type=submit]){color:white!important;background:var(--reflect-berry)!important;border-color:white!important;text-shadow:0 1px 3px #782044!important}
 .rose-date input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;cursor:pointer!important}
 .rose-diary .rose-format,.rose-diary .rose-actions,.rose-calendar>.mr-line,.rose-thanks>.mr-line{display:flex!important;align-items:center!important;gap:5px!important;justify-content:space-between!important;flex-wrap:nowrap!important;margin:0!important}
 .rose-format input[type=color]{width:25px!important;height:25px!important;flex:none!important}
@@ -52,7 +52,7 @@
 .rose-diary .rose-thanks button{padding:4px 12px!important}
 .rose-tabs{position:absolute!important;top:8%!important;left:23%!important;display:flex!important;gap:6px!important}
 .rose-diary .rose-tabs button{border-radius:16px 16px 4px 4px!important;font-size:clamp(14px,1.4cqw,21px)!important}
-.rose-diary .rose-tabs .rose-new{background:linear-gradient(white,#b5d9ff)!important;color:#192456!important;text-shadow:none!important}
+.rose-diary .rose-tabs .rose-new{background:linear-gradient(white,#b5d9ff)!important;color:var(--reflect-ink)!important;text-shadow:none!important}
 .rose-writing{position:absolute!important;inset:18% 10% 12% 9%!important;display:flex!important;flex-direction:column!important;gap:10px!important}
 .rose-writing>.mr-line,.rose-tabs,.rose-format,.rose-actions,.rose-feeling{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:8px!important;margin:0!important}
 .rose-diary .rose-writing :is(.rose-title,.rose-date,.rose-feeling select){background:linear-gradient(white,#f1f5ff)!important;border-radius:22px!important;box-shadow:inset 0 1px 5px #92749c66,0 2px 4px #8f649244!important;padding:7px 12px!important}
@@ -67,7 +67,7 @@
 .rose-writing textarea{background:repeating-linear-gradient(transparent 0 calc(1lh - 1px),#80a6d899 calc(1lh - 1px) 1lh),radial-gradient(ellipse 35% 60% at bottom right,#fff8fcdf 54%,transparent)!important;background-origin:content-box,padding-box!important;border-radius:0!important;padding-bottom:8px!important}
 .rose-diary .rose-actions{justify-content:center!important;flex-wrap:wrap!important;margin-right:12%!important}
 .rose-diary .rose-actions button[type=submit]{font:700 21px RoseScript!important;padding:8px 26px!important}
-.rose-diary .rose-list{width:min(560px,90vw)!important;max-height:78dvh!important;overflow:auto!important;background:linear-gradient(145deg,#fff4fb,#e3f2ff)!important;border:4px solid white!important;border-radius:22px!important;padding:20px!important;color:#192456!important}
+.rose-diary .rose-list{width:min(560px,90vw)!important;max-height:78dvh!important;overflow:auto!important;background:linear-gradient(145deg,#fff4fb,#e3f2ff)!important;border:4px solid white!important;border-radius:22px!important;padding:20px!important;color:var(--reflect-ink)!important}
 .rose-list::backdrop{background:#24214755!important;backdrop-filter:blur(3px)!important}
 .rose-list>.mr-line{display:flex!important;justify-content:space-between!important}
 .rose-list h3{font:700 28px RoseScript!important}
@@ -78,7 +78,7 @@
 body:has(#appSyncError:not([hidden])) .rose-diary{--rose-offset:210px}
 .rose-diary .rose-thanks input[type=checkbox]{color-scheme:light!important;width:16px!important;height:16px!important}
 .rose-diary .rose-feeling select,.rose-diary .rose-format select{color-scheme:light!important}
-.rose-diary .rose-days [aria-pressed=true]{background:linear-gradient(#ff8ebb,#bc165d)!important;color:white!important;border-radius:20px!important}
+.rose-diary .rose-days [aria-pressed=true]{background:var(--reflect-berry)!important;color:white!important;border-radius:20px!important}
 .rose-diary .rose-list .mr-copy{display:block!important}
 .rose-diary .rose-list .mr-copy button{float:right!important;width:auto!important}
 .rose-diary .rose-thanks h3{color:#212259!important}
@@ -121,26 +121,4 @@ body[data-glow-page="Journal"] #appSyncError{margin:0!important;border-radius:0!
 .rose-diary .rose-book,.rose-diary .rose-left,.rose-diary .rose-right{border-radius:0!important}
 body:has(.rose-diary) .rose-diary{--rose-offset:77px}
 body:has(#appSyncError:not([hidden])) .rose-diary{--rose-offset:136px}
-body[data-glow-page="Journal"]>aside{
- background:linear-gradient(155deg,#74a6db,#28497d 22%,#122b58 62%,#5078af)!important;
- box-shadow:inset -3px 0 9px #cbeaff88!important
-}
-body[data-glow-page="Journal"]>aside :is(.approved-brand,.approved-brand *, .brand,.brand *){color:white!important;text-shadow:0 1px 4px #132b5c!important}
-body[data-glow-page="Journal"]>aside :is(#nav button,#nav summary,.approved-search,.dashboard-utility-bar button,.mobile-nav-toggle){
- color:#102555!important;background:linear-gradient(#f1faff,#bddaff)!important;
- border:1px solid #e4f4ff!important;border-radius:16px!important;box-shadow:0 3px 6px #071a42aa!important
-}
-body[data-glow-page="Journal"]>aside #nav :is(button,summary){margin-block:4px!important}
-body[data-glow-page="Journal"]>aside #nav :is(.active,[aria-current=page],button:hover,summary:hover){
- background:linear-gradient(#ffdaeb,#ff99c9)!important
-}
-body[data-glow-page="Journal"]>aside :is(#nav,.dashboard-utility-bar) :is(button,summary) *{color:#102555!important;text-shadow:none!important}
-body[data-glow-page="Journal"]>aside .approved-search::placeholder{color:#394c72!important}
-body[data-glow-page="Journal"]>#appMobileHeader{
- background:linear-gradient(115deg,#e5efff,#fff6fe 48%,#f9dcef)!important;
- box-shadow:0 2px 8px #514e8955!important
-}
-body[data-glow-page="Journal"]>#appMobileHeader,body[data-glow-page="Journal"]>#appMobileHeader *{
- color:#122252!important;text-shadow:none!important
-}
 }

@@ -1,8 +1,8 @@
 @layer sanctuary {
 #content:has(>.sanctuary){display:block!important;background:transparent!important;padding:0!important;border:none!important;box-shadow:none!important}
-.sanctuary *{box-sizing:border-box;color:#192255!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
+.sanctuary *{box-sizing:border-box;color:var(--reflect-ink)!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
 .sanctuary :is(button,input:not([type=checkbox]),select,textarea){
- font:600 15px/1.25 Georgia,serif!important;background:linear-gradient(#ffffff,#dfecff)!important;border:1px solid #b6bfe7!important;
+ font:600 15px/1.25 Georgia,serif!important;background:var(--reflect-pearl)!important;border:1px solid #b6bfe7!important;
  border-radius:18px!important;box-shadow:0 3px 5px #5c205534,inset 0 1px 2px white!important;
  padding:var(--gd-action)!important;min-height:0!important;height:auto!important;max-width:100%;margin:0!important
 }
@@ -10,11 +10,11 @@
 .sanctuary button:hover{filter:brightness(1.06);text-decoration:underline}
 .sanctuary :focus-visible{outline:3px solid #773ba8!important;outline-offset:1px}
 .sanctuary :is(.sn-primary,button[aria-pressed=true],form button[type=submit],.sn-book form button){
- background:linear-gradient(155deg,#ff92c9,#a21c65 62%,#d6458c)!important;color:white!important;border-color:#7d3f96!important
+ background:var(--reflect-berry)!important;color:white!important;border-color:#7d3f96!important
 }
 .sanctuary .sn-dialog{margin:auto!important;width:min(850px,96vw)!important;max-width:96vw!important;max-height:92dvh!important;overflow:auto;padding:0!important;border:3px solid white!important;border-radius:26px!important;background:linear-gradient(128deg,#fffaff,#fcefff 55%,#ddecff)!important;box-shadow:0 14px 60px #23083070;font:16px/1.45 Georgia,serif}
 .sanctuary .sn-dialog::backdrop{background:#29153c88;backdrop-filter:blur(4px)}
-.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px 8%!important;background:linear-gradient(120deg,#dceeff,#ffdeef)!important;border-bottom:2px solid #dfb069}
+.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px 8%!important;background:linear-gradient(120deg,#dceeff,#ffdeef)!important;border-bottom:2px solid #da8bb4}
 .sanctuary .sn-dialog header h2{font-size:clamp(26px,4vw,42px)!important;background:transparent!important;border-radius:1em!important;padding:0 10px!important}
 .sanctuary .sn-body{padding:var(--gd-popup)}
 .sanctuary .sn-body :is(.card,.bible-study,.bible-compare-grid>section,details){background:#fffaf4c9!important;border:1px solid #e0c0ab!important;padding:14px!important;border-radius:16px!important;margin:10px 0!important}
@@ -38,7 +38,7 @@
 .sanctuary .sn-dialog .bible-verse-line{display:flex;flex-wrap:wrap;gap:6px}
 .sanctuary .sn-dialog .bible-verse-line span{flex:1 1 210px}
 .sanctuary .sn-dialog .bible-study-controls label{flex:1 1 115px}
-.sanctuary .sn-dialog .bible-actions button{color:#192255!important}
+.sanctuary .sn-dialog .bible-actions button{color:var(--reflect-ink)!important}
 .sanctuary .sn-dialog .bible-actions .sn-primary{color:white!important}
 .sanctuary .sn-dialog .bible-actions button[aria-pressed=true]{color:white!important}
 @media(max-width:600px){
@@ -78,7 +78,7 @@ body:has(#appSyncError:not([hidden])) .sanctuary{min-height:max(680px,100dvh - 2
 .sanctuary .sn-journey,.sanctuary .sn-art,.sanctuary .sn-topics button{
  border:2px solid white!important;border-radius:20px!important;
  background:linear-gradient(155deg,#fffffffa,#e4effff5 48%,#ffe1f4fa)!important;
- box-shadow:0 4px 10px #49376a50,inset 0 0 10px #9795e44a!important
+ box-shadow:0 4px 10px #163a7852,inset 0 0 10px #9795e44a!important
 }
 .sanctuary .sn-journey{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;text-align:left;gap:10px;padding:16px!important;font-size:clamp(14px,1.35cqw,21px)!important}
 .sanctuary .sn-journey strong{font-size:1.25em}

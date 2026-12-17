@@ -98,12 +98,12 @@
 body>main:has(#content>.my-glow){padding:0!important}
 body>main:has(#content>.my-glow) #appSyncError{margin:0!important;padding:6px 14px!important;border-radius:0!important}
 .my-glow{
- --ink:#1a214f;--glass:linear-gradient(145deg,#ffffffeb,#f8fcffdb 52%,#ffeaf7ed);
- background:linear-gradient(90deg,#b3ddff99,transparent 27%) left bottom/100% calc(100% - 23vw) no-repeat,
+ --ink:var(--reflect-ink);--glass:linear-gradient(145deg,#ffffffeb,#f8fcffdb 52%,#ffeaf7ed);
+ background:var(--reflect-plaid),linear-gradient(90deg,#b3ddff99,transparent 27%) left bottom/100% calc(100% - 23vw) no-repeat,
  url(assets/my-glow-plaid.webp) center top/100% auto no-repeat,
  repeating-linear-gradient(45deg,#f8d9ec66 0 30px,transparent 30px 60px),
  repeating-linear-gradient(-45deg,#d4e6ff99 0 30px,#fff6fcaa 30px 60px),#f5edff!important;
- min-height:calc(100dvh - 77px);border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2% 36px!important
+ min-height:100dvh;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2% 36px!important
 }
 .my-glow .mg-brand{background:none!important;height:auto;font-size:clamp(52px,6.7cqw,105px)!important;padding:1.3cqw 0 0;text-align:center;color:#151b51!important}
 .my-glow .mg-brand:after{content:"────  ♡  ────";display:block;font:18px Georgia;color:#d54089}
@@ -111,7 +111,7 @@ body>main:has(#content>.my-glow) #appSyncError{margin:0!important;padding:6px 14
 .my-glow .mg-split{grid-template-columns:1.9fr 1fr;gap:2cqw;align-items:start!important}
 .my-glow :is(.mg-panel,.mg-body>.mr-panel),.mg-dialog,.my-glow button.mg-post{
  background:linear-gradient(var(--tint),transparent),var(--glass,linear-gradient(#fffaff,#e6f2ff))!important;
- border:1px solid white!important;box-shadow:0 4px 12px #51468538,inset 0 0 8px #fff!important;
+ border:1px solid #f499bf!important;box-shadow:0 4px 12px #18346a40,inset 0 0 8px #fff!important;
  border-radius:19px!important;padding:16px!important;margin:0!important
 }
 .my-glow .mg-side .mg-profile{display:flex;flex-direction:column;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
@@ -119,7 +119,7 @@ body>main:has(#content>.my-glow) #appSyncError{margin:0!important;padding:6px 14
 .my-glow button.mg-portrait img{width:100%!important;height:100%!important;aspect-ratio:1;transform:none}
 .my-glow .mg-portrait span{font-size:17px}
 .my-glow .mg-side{padding-top:3cqw}
-.my-glow .mg-side .mg-panel{background:linear-gradient(130deg,#d5ebfff5,#ffffffbb 75%,#ffe5f6cc)!important}
+.my-glow .mg-side .mg-panel{background:linear-gradient(145deg,#a8d6fff5,#fcfdffee 55%,#ffdaebed)!important}
 .my-glow .mg-heading{justify-content:space-between}
 .my-glow .mg-heading h2,.my-glow .mg-heading h2 button{font:bold clamp(16px,1.55cqw,24px)/1.25 Georgia!important}
 .my-glow .mg-heading h2 button{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-shadow:none!important}
@@ -127,11 +127,11 @@ body>main:has(#content>.my-glow) #appSyncError{margin:0!important;padding:6px 14
 .my-glow .mg-quote{min-height:0!important;text-align:left}
 .my-glow .mg-nav{background:none;border:none;box-shadow:none;gap:6px;padding:0}
 .my-glow .mg-nav button,.my-glow .mg-heading>button,.mg-dialog button[aria-pressed=true],.mg-dialog button[type=submit],.my-glow .mg-feed-head button{
- background:linear-gradient(#ff9ecf,#c02670)!important;border:1px solid white!important;color:white!important;border-radius:22px!important;font-size:15px!important
+ background:var(--reflect-berry)!important;border:1px solid white!important;color:white!important;border-radius:22px!important;font-size:15px!important
 }
 .my-glow .mg-nav button:not([aria-pressed=true]){background:linear-gradient(#fff,#d4eaff)!important;color:#202651!important;text-shadow:none!important}
 .my-glow .mg-feed-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
-.my-glow .mg-body .mg-feed-head button{background:linear-gradient(#ff94c2,#b91662)!important;color:white!important;font:700 26px/1 Georgia!important;width:42px!important;padding:7px!important}
+.my-glow .mg-body .mg-feed-head button{background:var(--reflect-berry)!important;color:white!important;font:700 26px/1 Georgia!important;width:42px!important;padding:7px!important}
 .my-glow button.mg-post{display:flex!important;text-align:left;align-items:center;gap:16px;width:100%!important;font-weight:400!important}
 .my-glow .mg-post img{width:32%;aspect-ratio:1.2;object-fit:cover;flex:none;border-radius:14px;box-shadow:0 2px 6px #31357344}
 .my-glow .mg-post h3{font:bold clamp(19px,1.7cqw,26px)/1.2 Georgia!important}

@@ -86,3 +86,43 @@
     :root{--gd-page:12px;--gd-panel:12px;--gd-gap:12px;--gd-cell:7px;--gd-action:7px 10px;--gd-field:8px;--gd-popup:14px;--gd-title:18px;--gd-body:14px;--gd-section:17px;--gd-meta:12px}
   }
 }
+
+/* Reflect uses the dashboard header and sidebar. My Glow retains the Blog route. */
+@layer reflect-navigation {
+ body:is([data-glow-page="Journal"],[data-glow-page="Bible"],[data-glow-page="Blog"],
+         [data-glow-page="Brain Dump"],[data-glow-page="Habit Tracker"]) {
+  --reflect-blue:linear-gradient(155deg,#184779,#092958 30%,#061e45 68%,#103b70);
+  --reflect-ink:#102653;
+  --reflect-berry:linear-gradient(#f78aba,#bd185e 52%,#991045);
+  --reflect-pearl:linear-gradient(145deg,#fffaff,#c9e5ff 36%,#fff8fc 67%,#ffd6e9);
+  --reflect-plaid:repeating-linear-gradient(90deg,#1c478b33 0 8px,transparent 8px 13px,#18539855 13px 15px,transparent 15px 42px,#e4428840 42px 49px,transparent 49px 54px,#da377a58 54px 56px,transparent 56px 88px),
+    repeating-linear-gradient(0deg,#1c478b33 0 8px,transparent 8px 13px,#18539855 13px 15px,transparent 15px 42px,#e4428840 42px 49px,transparent 49px 54px,#da377a58 54px 56px,transparent 56px 88px);
+  & > main {background:var(--reflect-plaid),linear-gradient(120deg,#e2f0ff,#ffe8f4)!important}
+  & > aside {
+   background:var(--reflect-blue)!important;
+   box-shadow:inset -3px 0 9px #cbeaff88!important
+  }
+  & > aside :is(.approved-brand,.approved-brand *, .brand,.brand *){color:white!important;text-shadow:0 1px 4px #132b5c!important}
+  & > aside :is(#nav button,#nav summary,.approved-search,.dashboard-utility-bar button,.mobile-nav-toggle){
+   color:#102555!important;background:linear-gradient(#f1faff,#bddaff)!important;
+   border:1px solid #e4f4ff!important;border-radius:16px!important;box-shadow:0 3px 6px #071a42aa!important
+  }
+  & > aside #nav :is(button,summary){margin-block:4px!important}
+  & > aside #nav :is(.active,[aria-current=page],button:hover,summary:hover){
+   background:linear-gradient(#ffdaeb,#ff99c9)!important
+  }
+  & > aside :is(#nav,.dashboard-utility-bar) :is(button,summary) *{color:#102555!important;text-shadow:none!important}
+  & > aside .approved-search::placeholder{color:#394c72!important}
+
+  &.rail-closed > aside #mobileCurrentPage {display:none!important}
+  & > #appMobileHeader {
+   background:var(--reflect-blue)!important;
+   box-shadow:0 2px 8px #122b5855!important;
+   & :is(.app-home-logo,#appSettingsButton){display:none!important}
+   &, & * {color:white!important;text-shadow:0 1px 3px #122b58!important}
+  }
+ }
+ /* Blog already has its own masthead. The sidebar still provides Sync. */
+ body[data-glow-page="Blog"] > #appMobileHeader {display:none!important}
+ body[data-glow-page="Blog"] > main {margin-top:0!important}
+}
