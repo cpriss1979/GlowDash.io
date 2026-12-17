@@ -91,7 +91,13 @@
 @layer reflect-navigation {
  body:is([data-glow-page="Journal"],[data-glow-page="Bible"],[data-glow-page="Blog"],
          [data-glow-page="Brain Dump"],[data-glow-page="Habit Tracker"]) {
-  --reflect-blue:linear-gradient(155deg,#74a6db,#28497d 22%,#122b58 62%,#5078af);
+  --reflect-blue:linear-gradient(155deg,#184779,#092958 30%,#061e45 68%,#103b70);
+  --reflect-ink:#102653;
+  --reflect-berry:linear-gradient(#f78aba,#bd185e 52%,#991045);
+  --reflect-pearl:linear-gradient(145deg,#fffaff,#c9e5ff 36%,#fff8fc 67%,#ffd6e9);
+  --reflect-plaid:repeating-linear-gradient(90deg,#1c478b33 0 8px,transparent 8px 13px,#18539855 13px 15px,transparent 15px 42px,#e4428840 42px 49px,transparent 49px 54px,#da377a58 54px 56px,transparent 56px 88px),
+    repeating-linear-gradient(0deg,#1c478b33 0 8px,transparent 8px 13px,#18539855 13px 15px,transparent 15px 42px,#e4428840 42px 49px,transparent 49px 54px,#da377a58 54px 56px,transparent 56px 88px);
+  & > main {background:var(--reflect-plaid),linear-gradient(120deg,#e2f0ff,#ffe8f4)!important}
   & > aside {
    background:var(--reflect-blue)!important;
    box-shadow:inset -3px 0 9px #cbeaff88!important
@@ -116,15 +122,7 @@
    &, & * {color:white!important;text-shadow:0 1px 3px #122b58!important}
   }
  }
- body[data-glow-page="Blog"] > #appMobileHeader {
-  & .app-header-copy {
-   text-align:center!important;
-   align-items:center!important;
-  }
-  & #appSyncIndicator {text-align:center!important}
-  @media(min-width:751px){
-   & .app-header-copy {grid-column:2!important}
-   & #dashboardGreeting {grid-column:1!important;text-align:left!important}
-  }
- }
+ /* Blog already has its own masthead. The sidebar still provides Sync. */
+ body[data-glow-page="Blog"] > #appMobileHeader {display:none!important}
+ body[data-glow-page="Blog"] > main {margin-top:0!important}
 }

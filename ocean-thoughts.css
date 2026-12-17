@@ -2,7 +2,7 @@
 #content:has(>.ocean-thoughts){display:block!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
 .ocean-thoughts{
   --sea:url(assets/ocean-thoughts.png);
-  --rim:inset 0 1px 6px #fff,0 5px 12px #5348934a;
+  --rim:inset 0 1px 6px #fff,0 5px 12px #16366855;
   container-type:inline-size;position:relative;isolation:isolate;color-scheme:light;
   background:var(--sea) center 46%/100% 210% no-repeat!important;
   border:3px solid #fff!important;border-radius:clamp(24px,3vw,46px)!important;
@@ -16,7 +16,7 @@
   z-index:-1;pointer-events:none;box-shadow:inset 0 0 12px white
 }
 .ocean-thoughts::after{inset:auto 0 0;height:clamp(85px,12vw,210px);background-position:bottom center;background-size:100% 360%;mask-image:linear-gradient(transparent,black 24%)}
-.ocean-thoughts *{box-sizing:border-box;min-width:0;color:#341955!important;font:500 16px/1.4 system-ui,sans-serif!important;text-shadow:none!important}
+.ocean-thoughts *{box-sizing:border-box;min-width:0;color:var(--reflect-ink)!important;font:500 16px/1.4 system-ui,sans-serif!important;text-shadow:none!important}
 .ocean-thoughts h2{
   display:flex;align-items:center;height:clamp(80px,10vw,170px);padding:0 20% 0 8%!important;margin:0!important;
   background:none!important;font:700 clamp(25px,3.35cqw,52px)/1.1 RoseScript,cursive!important;
@@ -43,7 +43,7 @@
 .ocean-thoughts :is(button,input,select,summary){
   min-height:40px!important;height:auto!important;max-width:100%;border:2px solid #fff!important;
   border-radius:26px!important;box-shadow:var(--rim)!important;padding:var(--gd-action)!important;
-  background:linear-gradient(115deg,#e4ddffd9,#d0f6ffac,#d4ddffca)!important;
+  background:linear-gradient(115deg,#ffdbeddf,#c9e8ffda,#bbd6f8dc)!important;
   font-weight:650!important;margin:0!important
 }
 .ocean-thoughts :is(button,summary){cursor:pointer}
@@ -51,7 +51,7 @@
 .ocean-thoughts .ocean-save{gap:12px;margin:0 0 18px!important}
 .ocean-thoughts .ocean-save button{
   display:inline-flex!important;align-items:center;justify-content:center;gap:12px;
-  background:linear-gradient(153deg,#d9f9ff,#bee6ff 22%,#fff8ff 55%,#d8b3fb 95%)!important;
+  background:var(--reflect-pearl)!important;
   padding:8px 32px!important;font-size:21px!important;font-weight:750!important
 }
 .ocean-thoughts .ocean-save button:before{content:"";width:42px;height:34px;background:var(--sea) 2.45% 2.15%/1360% auto;mask-image:radial-gradient(ellipse,black 52%,transparent 73%)}

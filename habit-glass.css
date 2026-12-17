@@ -1,13 +1,13 @@
 @layer habit-glass {
 #content:has(>.habit-glass){display:block!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
 .habit-glass,.hg-dialog{
- --jewel:url(assets/habit-glass.png);--gloss:linear-gradient(154deg,#fde4ffcb,#cfb7f8c4 33%,#fff2eddf 70%,#e4ccffdb);
+ --jewel:url(assets/habit-glass.png);--gloss:var(--reflect-pearl);
  --depth:inset 0 2px 6px white,0 4px 9px #6d3b9280;
  color-scheme:light;border:2px solid #fff!important;border-radius:30px!important;
  background:var(--jewel) top center/100% 138.2% no-repeat!important;box-shadow:var(--depth)!important;
 }
 .habit-glass{container-type:inline-size;padding:clamp(68px,8vw,154px) 3.2% clamp(70px,8vw,150px)!important}
-:is(.habit-glass,.hg-dialog) *{box-sizing:border-box;min-width:0;color:#30144f!important;font:600 16px/1.3 Georgia,serif!important;text-shadow:none!important;overflow-wrap:anywhere}
+:is(.habit-glass,.hg-dialog) *{box-sizing:border-box;min-width:0;color:var(--reflect-ink)!important;font:600 16px/1.3 Georgia,serif!important;text-shadow:none!important;overflow-wrap:anywhere}
 :is(.habit-glass,.hg-dialog) :is(button,summary,input:not([type=checkbox]),select,textarea){
  background:var(--gloss)!important;border:1px solid white!important;border-radius:22px!important;box-shadow:var(--depth)!important;
  padding:var(--gd-action)!important;min-height:0!important;height:auto!important;margin:0!important;max-width:100%
@@ -15,7 +15,7 @@
 :is(.habit-glass,.hg-dialog) :is(button,summary){cursor:pointer}
 :is(.habit-glass,.hg-dialog) :is(button,summary):hover{filter:brightness(1.08);text-decoration:underline}
 :is(.habit-glass,.hg-dialog) :focus-visible{outline:3px solid #552397!important;outline-offset:2px}
-:is(.habit-glass,.hg-dialog) :is(.primary,button[aria-pressed=true]){background:linear-gradient(#edcaff,#963dd3 48%,#5a199a 70%,#af57ef)!important;color:white!important;text-shadow:0 1px 2px #3a0752!important}
+:is(.habit-glass,.hg-dialog) :is(.primary,button[aria-pressed=true]){background:var(--reflect-berry)!important;color:white!important;text-shadow:0 1px 2px #3a0752!important}
 :is(.habit-glass,.hg-dialog) .hg-icon{
  width:clamp(38px,4.4cqw,68px);aspect-ratio:1;display:inline-block;flex:none;
  background:var(--jewel) var(--x) 94%/800% auto!important;
@@ -32,13 +32,13 @@
 .habit-glass :is(.hg-tools,.hg-nav){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .habit-glass .hg-tools button{font-size:clamp(16px,1.7cqw,22px)!important;flex:0 1 18%}
 .habit-glass .hg-tools button:last-child{margin-left:auto!important}
-.habit-glass .hg-tools button:nth-child(2){background:linear-gradient(#faffe9,#c5f8d2)!important;color:#235432!important;text-shadow:none!important}
+.habit-glass .hg-tools button:nth-child(2){background:linear-gradient(#effaff,#badfff)!important;color:var(--reflect-ink)!important;text-shadow:none!important}
 .habit-glass .hg-tools button:nth-child(3){background:linear-gradient(#ffedf8,#e6c4ff)!important;color:#572856!important;text-shadow:none!important}
 .habit-glass .hg-tools button[aria-pressed=true]{outline:2px solid #8b44b9!important}
 .habit-glass .hg-nav{margin:14px 0!important;justify-content:center}
 .habit-glass .hg-board{background:linear-gradient(114deg,#ffffff7a,#efddffaa,#ffe7f9a8)!important}
 .habit-glass .hg-row{display:grid;grid-template-columns:minmax(0,3.9fr) repeat(7,1fr) 1.8fr 50px;align-items:center;gap:4px;text-align:center;padding:8px;border-radius:24px}
-.habit-glass .hg-row[data-goal]{margin-top:8px;border:1px solid white;box-shadow:inset 0 1px 6px white,0 2px 6px #73418e40;background:linear-gradient(99deg,#ccf6d3,#f4fff4ed 48%,#d5f9e3)!important}
+.habit-glass .hg-row[data-goal]{margin-top:8px;border:1px solid white;box-shadow:inset 0 1px 6px white,0 2px 6px #73418e40;background:linear-gradient(99deg,#b8ddff,#f4fbffed 48%,#cde6ff)!important}
 .habit-glass .hg-row[data-goal=stop]{background:linear-gradient(102deg,#ffd8ec,#fff3fa,#ebd5ff)!important}
 .habit-glass .hg-name{display:flex;align-items:center;text-align:left;gap:8px}
 .habit-glass button.hg-title{font:bold clamp(17px,1.7cqw,23px)/1.2 Georgia!important;padding:0!important;text-align:left;background:none!important;box-shadow:none!important;border:none!important}
@@ -58,7 +58,7 @@
 .habit-glass .hg-progress{margin:16px 10% 10px;text-align:center}
 .habit-glass progress{display:block;appearance:none;width:96%;margin:8px auto;height:22px;border-radius:20px;overflow:hidden}
 .habit-glass progress::-webkit-progress-bar{background:#f6eeff;box-shadow:inset 0 2px 6px #9359c5}
-.habit-glass progress::-webkit-progress-value{background:linear-gradient(165deg,#bd6dff,#743aff,#ffa0e1);border-radius:20px;box-shadow:inset 0 2px 5px white}
+.habit-glass progress::-webkit-progress-value{background:linear-gradient(165deg,#75b8ff,#315ea3,#eb5494);border-radius:20px;box-shadow:inset 0 2px 5px white}
 .habit-glass .hg-archive{background:transparent!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
 .habit-glass .hg-archive>summary{margin:auto!important;width:fit-content}
 .hg-dialog{width:min(660px,94vw)!important;max-width:94vw!important;max-height:92dvh!important;overflow:auto!important;padding:58px 5% 72px!important;text-align:center}
@@ -98,7 +98,7 @@
 .hg-dialog{isolation:isolate;background:var(--jewel) center 42%/100% 400%!important}
 .hg-dialog::before,.hg-dialog::after{height:120px}
 .habit-glass .hg-summary{margin-inline:10%}
-.habit-glass .hg-tools button.primary{background:linear-gradient(#efaefb,#963dd3 48%,#5a199a 70%,#af57ef)!important;color:white!important}
+.habit-glass .hg-tools button.primary{background:var(--reflect-berry)!important;color:white!important}
 .hg-dialog h2{text-shadow:0 1px 4px white!important}
 @container(max-width:850px){.habit-glass .hg-summary{margin-inline:0}}
 }
