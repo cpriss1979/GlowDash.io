@@ -20,29 +20,23 @@
 :is(.my-glow,.mg-dialog) :is(button.primary,button[aria-pressed=true],button[type=submit]),.my-glow .mg-heading button,.my-glow .mg-nav button{
  background:linear-gradient(#f6c8ff,#9863c3 45%,#6a3697 66%,#d2a0ef)!important;color:white!important;text-shadow:0 1px 2px #401653!important;border:1px solid #fff7dd!important
 }
-.my-glow .mg-brand{background:var(--art) center top/100% 500%!important;height:clamp(105px,11cqw,190px);text-align:center;font:700 clamp(48px,7cqw,108px)/1.15 RoseScript,cursive!important;text-shadow:0 2px white,0 0 12px #fff9dd,0 0 24px white!important;border-radius:24px 24px 0 0}
+.my-glow .mg-brand{text-align:center;font:700 clamp(48px,7cqw,108px)/1.15 RoseScript,cursive!important;text-shadow:0 2px white,0 0 12px #fff9dd,0 0 24px white!important;border-radius:24px 24px 0 0}
 .my-glow .mg-nav{display:flex;flex-wrap:wrap;padding:5px;background:linear-gradient(90deg,#ce9adf,#f7d4ff,#b37bd5);border-radius:0 0 24px 24px;border:1px solid #ffecbc;box-shadow:0 3px 8px #501c7466}
 .my-glow .mg-nav button{flex:1 0 auto;font-size:clamp(15px,1.34cqw,22px)!important;padding:9px!important;border-radius:9px!important}
-.my-glow .mg-nav button:before{content:attr(data-icon);font-size:1.25em;margin-right:6px}
-.my-glow .mg-nav button[aria-pressed=true]{background:linear-gradient(#ffe7d5,#e38eaa 57%,#9a506e)!important;box-shadow:0 0 9px #fff8a3,inset 0 0 5px #fff8ae!important}
+
+
 .my-glow :is(.mg-columns,.mg-split,.mg-grid,.mg-collections){display:grid;gap:12px;align-items:start}
 .my-glow .mg-columns{grid-template-columns:20% 1fr;padding:14px 6px 6px}
 .my-glow .mg-split{grid-template-columns:1.38fr 1fr}
 .my-glow :is(.mg-stack,.mg-side,.mg-body,.mg-panel,.mg-profile,.mg-body form){display:flex;flex-direction:column;gap:12px}
-.my-glow :is(.mg-panel,.mg-profile,.mg-body>.mr-panel),.mg-dialog{
- border:2px solid #e7b174!important;border-radius:24px!important;
- background:linear-gradient(var(--tint),var(--tint)),var(--art) 99.1% 42.3%/197% 199%!important;
- box-shadow:inset 0 0 4px 2px #fff,0 3px 7px #54147555!important;padding:14px clamp(14px,1.8cqw,30px) 30px!important;margin:0!important
-}
 .my-glow .mg-heading{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
 .my-glow .mg-heading button{padding:5px 10px!important;font-size:14px!important}
 .my-glow :is(h2,h3),.mg-dialog h2{font:700 clamp(25px,2.6cqw,43px)/1.06 RoseScript,cursive!important;margin:0!important;text-shadow:0 1px white,0 0 5px white!important;background:transparent!important;text-align:center}
 .my-glow h3{font-size:clamp(22px,2.1cqw,32px)!important;text-align:left}
 .my-glow :is(p,blockquote){white-space:pre-line;font-size:16px!important;line-height:1.4!important;margin:4px 0!important}
-.my-glow .mg-profile{padding:0 0 16px!important;align-items:center;overflow:hidden;gap:7px;background:linear-gradient(135deg,#fde8fb,#f9e0ff,#dcc7ff)!important}
-.my-glow .mg-portrait{display:grid;place-items:center;width:100%;aspect-ratio:1;background:var(--art) left 42%/208% 194%!important}
-.my-glow .mg-portrait img{width:57%!important;aspect-ratio:1;height:auto!important;border-radius:50%!important;object-fit:cover;transform:translate(2%,0)}
-.my-glow .mg-portrait span{font-size:52px}
+.my-glow .mg-profile{align-items:center;gap:7px}
+.my-glow .mg-portrait{display:grid;place-items:center}
+.my-glow .mg-portrait img{border-radius:50%!important;object-fit:cover}
 .my-glow .mg-profile h2{padding:0 8px}
 .my-glow .mg-feature{display:grid;grid-template-columns:41% 1fr;gap:12px;align-items:center}
 .my-glow .mg-icon{background:var(--art) var(--pos) 98.8%/600% 372%!important;aspect-ratio:1;border-radius:14px}
@@ -55,7 +49,6 @@
 .my-glow .mg-strip button{flex:1 1 48px;max-width:150px;padding:3px!important;font-size:13px!important}
 .my-glow .mg-tile{display:flex;align-items:center;flex-direction:column;gap:5px;width:100%}
 .my-glow .mg-tile :is(.mg-icon,img){width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
-.my-glow .mg-quote{text-align:center;min-height:150px;justify-content:center}
 .my-glow .mg-quote blockquote{font:700 24px/1.15 RoseScript,cursive!important;background:none!important;border:0!important;padding:6px!important}
 .my-glow .mg-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .my-glow .mg-grid .mg-tile{max-width:310px;justify-self:center}
@@ -67,15 +60,13 @@
 .my-glow .mr-panel img,.mg-dialog img{max-width:100%;max-height:46vh;object-fit:contain}
 .my-glow .mr-menu-items{background:#fff2ff!important}
 .mg-dialog{background:linear-gradient(130deg,#fff8ed,#ffeaff,#eee3ff)!important;max-height:90vh!important;overflow:auto!important;padding:var(--gd-popup)!important}
-.mg-dialog form>img{display:block;margin:8px auto}
+.mg-dialog form>img{display:block;margin:8px auto;max-height:22dvh!important;border-radius:14px}
 @container(max-width:960px){
  .my-glow .mg-columns{grid-template-columns:200px 1fr}
  .my-glow :is(.mg-split,.mg-collections){grid-template-columns:1fr}
 }
 @container(max-width:650px){
  .my-glow .mg-columns{grid-template-columns:1fr;padding:10px 0}
- .my-glow .mg-profile{display:grid;grid-template-columns:40% 1fr;padding:4px!important}
- .my-glow .mg-portrait{grid-row:1/4;border-radius:16px}
  .my-glow .mg-brand{font-size:10cqw!important;height:19cqw}
  .my-glow .mg-nav button{font-size:14px!important;padding:7px 4px!important}
  .my-glow .mg-feature{grid-template-columns:1fr}
@@ -84,8 +75,7 @@
 }
 }
 @layer my-glow {
-.my-glow .mg-portrait{aspect-ratio:1.21}
-.my-glow .mg-portrait img{width:58%!important;aspect-ratio:1/1.02}
+
 .my-glow .mg-copy button{margin:3px!important}
 .my-glow[data-tab="0"] .mg-stack:last-child .mg-panel{gap:6px;padding:10px 20px 17px!important}
 .my-glow[data-tab="0"] .mg-stack:last-child .mg-row{padding:1px 6px!important}
@@ -97,11 +87,86 @@
 .my-glow[data-tab="4"] .mg-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
 .my-glow[data-tab="5"] .mg-row{flex-direction:column;gap:10px;padding:12px!important}
 .my-glow[data-tab="5"] .mg-row .mg-icon{width:128px;height:128px}
-.my-glow .mg-body .mr-blog-card{overflow:auto!important}
 .my-glow .mr-blog-card summary{padding:2px 10px!important}
 .my-glow .mr-blog-card .mr-menu{margin:3px!important}
 }
 @layer my-glow {
 .my-glow .mg-strip .mg-tile{max-width:150px!important}
 .mg-dialog button[hidden]{display:none!important}
+}
+@layer my-glow {
+body>main:has(#content>.my-glow){padding:0!important}
+body>main:has(#content>.my-glow) #appSyncError{margin:0!important;padding:6px 14px!important;border-radius:0!important}
+.my-glow{
+ --ink:#1a214f;--glass:linear-gradient(145deg,#ffffffeb,#f8fcffdb 52%,#ffeaf7ed);
+ background:linear-gradient(90deg,#b3ddff99,transparent 27%) left bottom/100% calc(100% - 23vw) no-repeat,
+ url(assets/my-glow-plaid.webp) center top/100% auto no-repeat,
+ repeating-linear-gradient(45deg,#f8d9ec66 0 30px,transparent 30px 60px),
+ repeating-linear-gradient(-45deg,#d4e6ff99 0 30px,#fff6fcaa 30px 60px),#f5edff!important;
+ min-height:calc(100dvh - 77px);border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 2% 36px!important
+}
+.my-glow .mg-brand{background:none!important;height:auto;font-size:clamp(52px,6.7cqw,105px)!important;padding:1.3cqw 0 0;text-align:center;color:#151b51!important}
+.my-glow .mg-brand:after{content:"────  ♡  ────";display:block;font:18px Georgia;color:#d54089}
+.my-glow .mg-columns{grid-template-columns:22% 1fr;gap:2cqw;padding:1.2cqw 0}
+.my-glow .mg-split{grid-template-columns:1.9fr 1fr;gap:2cqw;align-items:start!important}
+.my-glow :is(.mg-panel,.mg-body>.mr-panel),.mg-dialog,.my-glow button.mg-post{
+ background:linear-gradient(var(--tint),transparent),var(--glass,linear-gradient(#fffaff,#e6f2ff))!important;
+ border:1px solid white!important;box-shadow:0 4px 12px #51468538,inset 0 0 8px #fff!important;
+ border-radius:19px!important;padding:16px!important;margin:0!important
+}
+.my-glow .mg-side .mg-profile{display:flex;flex-direction:column;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
+.my-glow button.mg-portrait{width:70%!important;aspect-ratio:1!important;border-radius:50%!important;padding:0!important;border:6px double white!important;background:linear-gradient(145deg,#fff,#b8dcff,#ffdaed)!important;box-shadow:0 3px 10px #52519155,0 0 0 3px #f499c5!important;overflow:hidden}
+.my-glow button.mg-portrait img{width:100%!important;height:100%!important;aspect-ratio:1;transform:none}
+.my-glow .mg-portrait span{font-size:17px}
+.my-glow .mg-side{padding-top:3cqw}
+.my-glow .mg-side .mg-panel{background:linear-gradient(130deg,#d5ebfff5,#ffffffbb 75%,#ffe5f6cc)!important}
+.my-glow .mg-heading{justify-content:space-between}
+.my-glow .mg-heading h2,.my-glow .mg-heading h2 button{font:bold clamp(16px,1.55cqw,24px)/1.25 Georgia!important}
+.my-glow .mg-heading h2 button{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--ink)!important;text-shadow:none!important}
+.my-glow .mg-side .mg-heading button{font-size:18px!important;padding:4px 8px!important}
+.my-glow .mg-quote{min-height:0!important;text-align:left}
+.my-glow .mg-nav{background:none;border:none;box-shadow:none;gap:6px;padding:0}
+.my-glow .mg-nav button,.my-glow .mg-heading>button,.mg-dialog button[aria-pressed=true],.mg-dialog button[type=submit],.my-glow .mg-feed-head button{
+ background:linear-gradient(#ff9ecf,#c02670)!important;border:1px solid white!important;color:white!important;border-radius:22px!important;font-size:15px!important
+}
+.my-glow .mg-nav button:not([aria-pressed=true]){background:linear-gradient(#fff,#d4eaff)!important;color:#202651!important;text-shadow:none!important}
+.my-glow .mg-feed-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.my-glow .mg-body .mg-feed-head button{background:linear-gradient(#ff94c2,#b91662)!important;color:white!important;font:700 26px/1 Georgia!important;width:42px!important;padding:7px!important}
+.my-glow button.mg-post{display:flex!important;text-align:left;align-items:center;gap:16px;width:100%!important;font-weight:400!important}
+.my-glow .mg-post img{width:32%;aspect-ratio:1.2;object-fit:cover;flex:none;border-radius:14px;box-shadow:0 2px 6px #31357344}
+.my-glow .mg-post h3{font:bold clamp(19px,1.7cqw,26px)/1.2 Georgia!important}
+.my-glow .mg-post.mg-image-only{flex-direction:column;gap:4px}
+.my-glow .mg-post.mg-image-only img{width:100%;aspect-ratio:auto;max-height:36vh;object-fit:contain}
+.my-glow .mg-post small{display:block;color:#96356b!important;margin:6px 0}
+.my-glow .mg-favorites{display:grid;gap:6px;max-height:245px;overflow-y:auto}
+.my-glow .mg-favorites[data-key=photos]{grid-template-columns:repeat(3,1fr)}
+.my-glow .mg-favorites button{display:flex!important;align-items:center;gap:8px;padding:4px!important;text-align:left;background:#ffffff88!important;border:none!important;box-shadow:none!important}
+.my-glow .mg-favorites img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.my-glow .mg-favorites .mg-icon{width:38px;flex:none}
+.my-glow .mr-blog-card{overflow:visible!important}
+.mg-dialog{width:min(560px,94vw)!important;margin:auto!important}
+.mg-dialog [hidden]{display:none!important}
+.mg-dialog.mg-choices[open],.mg-dialog .mg-answers{display:grid!important;gap:10px;grid-template-columns:1fr!important}
+.mg-dialog.mg-choices{width:min(340px,94vw)!important}
+.mg-dialog .mg-answer{display:grid;grid-template-columns:1fr 1.2fr auto auto;gap:4px;align-items:center}
+.mg-dialog .mg-answer :is(input,select,textarea){width:100%!important;padding:8px!important}
+.mg-dialog .mg-answer input[readonly]{background:none!important;border:0!important;box-shadow:none!important}
+.mg-dialog .mg-answer button{padding:7px!important}
+@container(max-width:900px){
+ .my-glow .mg-columns{grid-template-columns:29% 1fr}
+ .my-glow .mg-split{grid-template-columns:1fr}
+}
+@container(max-width:640px){
+ .my-glow .mg-columns{grid-template-columns:1fr}
+ .my-glow .mg-side .mg-profile{flex-direction:row;justify-content:center}
+ .my-glow button.mg-portrait{width:90px!important}
+ .my-glow .mg-brand{font-size:12cqw!important}
+ .my-glow button.mg-post{flex-direction:column;align-items:stretch}
+ .my-glow .mg-post img{width:100%;aspect-ratio:1.8}
+ .my-glow .mg-side{padding:0}
+}
+@media(max-width:560px){
+ .mg-dialog .mg-answer{grid-template-columns:1fr auto auto}
+ .mg-dialog .mg-answer input:first-child{grid-column:1/-1}
+}
 }
