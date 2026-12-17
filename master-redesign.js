@@ -1164,7 +1164,7 @@
   function blog(host) {
     const root = MyGlow.paint(host, {node,button,change,editForm,id,dateText,image,
       reset:()=>{opened=null;view="";},
-      read:x=>{opened=x.id;},create:()=>editor()});
+      read:x=>{opened=x.id;},create:mode=>editor(null,mode)});
 
     const list = data("blogPosts"),
       p = panel(
@@ -1172,7 +1172,7 @@
         "Your stories, thoughts, and discoveries.",
         button("+ New post", () => editor(), true),
       );
-    function editor(x) {
+    function editor(x,mode) {
       const text =
         x?.blocks
           ?.filter((b) => b.type === "text")
@@ -1185,9 +1185,9 @@
       const f = editForm(
         x ? "Edit post" : "New post",
         [
-          ["title", "Title", "text", x?.title, [], true],
+          ["title", "Title", "text", x?.title, [], mode!=="image" && !(x && !x.title)],
           ["date", "Date", "date", x?.date?.slice(0, 10) || day()],
-          ["article", "Article", "textarea", text, [], true],
+          ["article", "Article", "textarea", text, [], mode!=="image" && !(oldImage && !text)],
           [
             "image",
             "Image URL",
@@ -1210,9 +1210,11 @@
           ["draft", "Save as draft", "checkbox", x?.draft ?? true],
         ],
         (v) => {
+          if((mode==="both"||mode==="image")&&!v.image)throw Error("Choose an image or enter its URL.");
+          if(!v.article&&!v.image&&!oldImage)throw Error("Add text or an image.");
           const blocks = structuredClone(x?.blocks || []);
           const body = blocks.filter(block=>block.type==="text");
-          if (!body.length) blocks.unshift({type:"text",text:v.article});
+          if (!body.length && v.article) blocks.unshift({type:"text",text:v.article});
           else if (v.article !== text.trim()) {
             // Preserve interleaved photo positions and metadata across edits.
             const parts=v.article.split(/\n\n/);
@@ -1250,13 +1252,26 @@
       f.fields.draft.onchange();
       f.dialog.classList.add("mg-dialog");
       const [label,upload]=field("Upload image","file");
+      if(mode==="text"){
+        f.fields.image.parentElement.hidden=true;
+        label.hidden=true;
+      }
+      if(mode==="image"){
+        f.fields.article.parentElement.hidden=true;
+        f.fields.title.placeholder="Optional";
+      }
       upload.accept="image/png,image/jpeg,image/webp";
+      const preview=node("img");
+      preview.alt="Post preview";
+      if(oldImage){preview.src=oldImage;f.form.prepend(preview)}
       upload.onchange=async()=>{
         if(!upload.files.length)return;
         const submit=f.form.querySelector("[type=submit]");
         publish.disabled=submit.disabled=true;
         try{
           const src=await MyGlow.resize(upload.files[0],720);
+          preview.src=src;
+          f.form.prepend(preview);
           f.fields.image.type="hidden";
           f.fields.image.value=src;
           f.fields.image.parentElement.hidden=true;

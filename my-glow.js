@@ -2,7 +2,6 @@ window.MyGlow=(()=>{
   'use strict';
   const sessions=new WeakMap();
   const tabs=['Home','My Blog','About Me','Interests','Gallery','Currently Loving','Customize'];
-  const icons=['⌂','✎','♙','♡','▧','♫','⚙'];
   const art=['Laptop','Microphone','Lake','Camera','Painting','Books'];
   const types=['Music','Books','Movies','Little joys'];
   async function resize(file,limit){
@@ -20,6 +19,7 @@ window.MyGlow=(()=>{
   function paint(host,{node:n,button:b,change,editForm,id,dateText,image,reset,read,create}){
     const owner=state, ui=sessions.get(owner)||{tab:0,album:''};
     sessions.set(owner,ui);
+    const initial=owner.myGlow;
     const g={photos:[],albums:[],interests:[],loving:[],...owner.myGlow};
     const posts=(owner.blogPosts||[]).filter(x=>!x.archived&&!x.draft)
       .sort((a,b)=>String(b.date||b.createdAt).localeCompare(String(a.date||a.createdAt)));
@@ -31,7 +31,7 @@ window.MyGlow=(()=>{
       if(size)el.classList.add('mg-'+size);return el;
     };
     function save(label,patch){
-      if(owner!==state||!root.isConnected)throw Error('Reopen My Glow before saving.');
+      if(owner!==state||owner.myGlow!==initial||!host.querySelector(".my-glow"))throw Error('Reopen My Glow before saving.');
       const next={...g,...patch};
       const bundle=DashboardSyncBridge.snapshot();
       bundle.state.myGlow=next;
@@ -66,47 +66,111 @@ window.MyGlow=(()=>{
       parent.append(pick,input);
     }
     function editProfile(){
-      const fields=[['name','Display name'],['summary','About Me summary','textarea'],['story','Personal introduction','textarea'],
-        ['things','Favorite things (one per line)','textarea'],['values','Personal values (one per line)','textarea'],
-        ['quote','Personal quote','textarea'],['source','Attribution']];
-      form('Edit profile',fields.map(([k,l,t])=>[k,l,t,g[k]]),v=>save('Edit profile',v));
+      let photo=g.photo;
+      const f=form('Edit profile',[['name','Display name','text',g.name]],v=>save('Edit profile',{...v,photo}));
+      const preview=image(photo,'Profile preview');
+      preview.hidden=!photo;
+      const upload=n('input'),label=n('label','Profile photo');
+      upload.type='file';upload.accept='image/jpeg,image/png,image/webp';
+      label.append(upload);
+      const remove=b('Remove photo',()=>{photo='';preview.hidden=true;upload.value=''});
+      upload.onchange=async()=>{
+        if(!upload.files.length)return;
+        const submit=f.form.querySelector('[type=submit]');
+        upload.disabled=remove.disabled=submit.disabled=true;
+        try{photo=await resize(upload.files[0],400);preview.src=photo;preview.hidden=false}
+        catch(e){alert(e.message)}
+        finally{upload.disabled=remove.disabled=submit.disabled=false}
+      };
+      f.form.prepend(preview,label,remove);
+    }
+    const suggested=['Birthday','Relationship status','Work','Education'];
+    const legacy={summary:'About me',story:'Personal introduction',things:'Favorite things',values:'Personal values'};
+    const answers=[...suggested.map(key=>({key,question:key})),...Object.entries(legacy)
+      .filter(([key])=>g[key]).map(([key,question])=>({key,question,answer:g[key]}))];
+    for(const entry of g.answers||[]){
+      const match=answers.find(x=>x.key===entry.key);
+      if(match)Object.assign(match,entry);
+      else answers.push({...entry});
+    }
+    function editAbout(){
+      const rows=[];
+      const f=form('About Me',[],()=>{
+        const patch={answers:[]};
+        for(const {entry,q,a,heart,row} of rows){
+          if(!row.isConnected)continue;
+          const answer=a.value.trim(),question=q.value.trim();
+          if(entry.key in legacy)patch[entry.key]=answer;
+          if(!answer)continue;
+          if(!question)throw Error('Add a question for each answer.');
+          patch.answers.push({...entry,question,answer,favorite:heart.getAttribute('aria-pressed')==='true'});
+        }
+        save('About Me',patch);
+      });
+      const grid=f.form.querySelector('.mr-fields');
+      grid.classList.add('mg-answers');
+      function add(entry){
+        const row=div('answer'),q=n('input'),relationship=entry.key==='Relationship status';
+        q.value=entry.question||'';q.placeholder='Question';q.ariaLabel='Question';
+        q.readOnly=!!entry.question&&!entry.custom;
+        const a=n(relationship?'select':entry.key in legacy?'textarea':'input');
+        if(relationship)for(const value of ['','Single','Married'])a.add(new Option(value||'Choose status',value));
+        if(entry.key==='Birthday'){a.type='date';a.dataset.usDatePicker='true'}
+        a.value=entry.answer||'';a.placeholder='Answer';a.ariaLabel=entry.question||'Answer';
+        const heart=b('♥',()=>heart.setAttribute('aria-pressed',String(heart.getAttribute('aria-pressed')!=='true')));
+        heart.ariaLabel='Favorite '+(entry.question||'answer');
+        heart.setAttribute('aria-pressed',String(!!entry.favorite));
+        const del=b('×',()=>{if(entry.custom)row.remove();else{a.value='';heart.setAttribute('aria-pressed','false')}});
+        del.ariaLabel='Delete '+(entry.question||'answer');
+        row.append(q,a,heart,del);grid.append(row);rows.push({entry,q,a,heart,row});
+        return q;
+      }
+      answers.forEach(add);
+      grid.after(b('+ Add question',()=>add({key:id(),custom:true}).focus()));
+      grid.before(n('p','Heart the answers you want to show on your page.'));
+    }
+    function editQuote(){
+      const f=form('Favorite Quote',[['quote','Quote','textarea',g.quote],['source','Attribution','text',g.source]],v=>save('Favorite Quote',v));
+      if(g.quote)f.form.append(b('Remove quote',()=>{save('Remove quote',{quote:'',source:''});f.dialog.close()}));
     }
     const mast=div('mast'),brand=div('brand'),nav=div('nav');
-    brand.textContent='My Glow';mast.append(brand,nav);root.append(mast);
+    brand.textContent='My Glow';mast.append(brand);root.append(mast);
     nav.setAttribute('role','group');nav.ariaLabel='My Glow sections';
     tabs.forEach((title,i)=>{
-      const btn=b(title,()=>goTab(i));btn.ariaLabel=title;btn.dataset.icon=icons[i];
+      if(!ui.tab&&![1,6].includes(i))return;
+      const btn=b(!ui.tab&&i===1?'Manage posts':title,()=>i===2?editAbout():goTab(i));
+      btn.ariaLabel=btn.textContent;
       btn.setAttribute('aria-pressed',String(ui.tab===i));nav.append(btn);
     });
     const columns=div('columns'),side=div('side'),body=div('body');
     columns.append(side,body);root.append(columns);
-    const profile=div('profile'),frame=div('portrait');
-    if(g.photo)frame.append(image(g.photo,'Profile photo'));
-    else frame.append(n('span','♡'));
-    profile.append(frame,n('h2',g.name||'My Glow'));
-    picker(profile,g.photo?'Replace photo':'Add profile photo',false,photos=>save('Profile photo',{photo:photos[0].src}));
-    if(g.photo)profile.append(b('Remove',()=>{if(confirm('Remove profile photo?'))save('Remove photo',{photo:''})}));
+    const profile=div('profile'),frame=b('',editProfile);
+    frame.className='mg-portrait';frame.ariaLabel='Edit profile';
+    frame.append(g.photo?image(g.photo,'Profile photo'):n('span','＋ Photo'));
+    profile.append(frame,n('h2',g.name||'Your name'));
     side.append(profile);
-    const about=card(side,'About Me');
-    if(g.summary)about.append(n('p',g.summary));
-    about.append(b('Edit profile',editProfile));
-    const actions=div('actions');side.append(actions);
+    const people=b('👥',editAbout);people.ariaLabel='Edit About Me';
+    const about=card(side,'About Me',people);
+    for(const item of answers.filter(x=>x.favorite&&x.answer)){
+      const line=n('p');line.append(n('strong',item.question),n('br'),n('span',item.key==='Birthday'?dateText(item.answer):item.answer));about.append(line);
+    }
+    const pencil=b('✎',editQuote);pencil.ariaLabel='Edit Favorite Quote';
+    const q=card(side,'Favorite Quote',pencil);q.classList.add('mg-quote');
+    if(g.quote)q.append(n('blockquote',g.quote),n('small',g.source||''));
+    if(ui.tab)mast.append(nav);else side.append(nav);
+    side.append(div('actions'));
     if(ui.tab===1)return body;
     const split=div('split'),main=div('stack'),rail=div('stack');
     split.append(main,rail);
-    function quote(parent){
-      const q=card(parent,'Personal Quote');q.classList.add('mg-quote');
-      if(g.quote)q.append(n('blockquote',g.quote),n('small',g.source||''));
-      else q.append(b('Add a quote',editProfile));
-    }
     function albumChoices(){return [['','Unsorted'],...g.albums.map(x=>[x.id,x.name])]}
     function editItem(key,item,kind,collection){
       const interest=key==='interests',photo=key==='photos';
       const label=interest?'interest':photo?'photo':'favorite';
       const defs=[['title',photo?'Caption':'Title','text',item?.title,[],!photo],['description','Description','textarea',item?.description]];
-      if(photo)defs.push(['album','Album','select',item.album,albumChoices()],['favorite','Favorite','checkbox',item.favorite]);
+      if(photo)defs.push(['album','Album','select',item.album,albumChoices()],['favorite','♥ Favorite','checkbox',item.favorite]);
       else{
         defs.push(['art','Illustration','select',item?.art||kind||art[0],art]);
+        defs.push(['favorite','♥ Favorite','checkbox',item?.favorite]);
         if(!interest)defs.push(['type','Collection','select',item?.type||collection||types[0],types],['url','Direct audio URL for music (HTTPS)','url',item?.url]);
       }
       const f=form((item?'Edit ':'Add ')+label,defs,v=>{
@@ -145,47 +209,47 @@ window.MyGlow=(()=>{
       const row=div('strip');
       items.forEach(x=>row.append(tile(x,photo,true)));parent.append(row);
     }
-    function feature(parent){
-      const post=posts.find(x=>x.id===g.featured)||posts[0];
-      const area=card(parent,'✎  My Blog',b('+ New post',create));
-      if(post){
-        const row=div('feature'),copy=div('copy');
-        const src=post.image||post.blocks?.find(x=>x.type==='image')?.src;
-        row.append(src?image(src,post.title):icon('Lake'));
-        const text=post.blocks?.filter(x=>x.type==='text').map(x=>x.text).join(' ')||post.text||'';
-        copy.append(n('h3',post.title),n('small',dateText(post.date||post.createdAt)),n('p',text.slice(0,175)+(text.length>175?'…':'')),b('Read more ›',()=>goTab(1,post)));
-        row.append(copy);area.append(row);
-      }else area.append(b('Open My Blog',()=>goTab(1)));
-      const recent=card(parent,'Recent Posts',b('View all ›',()=>goTab(1)));
-      for(const [i,x] of posts.filter(x=>x!==post).slice(0,3).entries()){
-        const btn=b('',()=>goTab(1,x));btn.classList.add('mg-row');
-        const src=x.image||x.blocks?.find(y=>y.type==='image')?.src;
-        btn.append(src?image(src,x.title):icon(art[i+2]),n('strong',x.title),n('small',dateText(x.date||x.createdAt)));recent.append(btn);
-      }
-      if(!recent.querySelector('.mg-row'))recent.append(n('p','More published posts will appear here.'));
-    }
     if(ui.tab===0){
-      body.append(split);feature(main);
-      const interests=card(rail,'♡ My Interests',b('Explore',()=>goTab(3)));
-      strip(interests,g.interests.slice(0,5));
-      const loving=card(rail,'♫ Currently Loving',b('View',()=>goTab(5)));
-      for(const x of g.loving.slice(0,4)){
-        const row=div('row');row.append(icon(x.art),n('strong',x.title));loving.append(row);
-      }
-      const gallery=card(rail,'My Gallery',b('Open',()=>goTab(4)));
-      strip(gallery,g.photos.slice(0,4),true);quote(rail);
-    }
-    if(ui.tab===2){
       body.append(split);
-      const story=card(main,'My Story',b('Edit profile',editProfile));
-      const row=div('feature');row.append(icon('Lake'),n('p',g.story||''));story.append(row);
-      for(const [parent,title,key] of [[main,'Favorite Things','things'],[rail,'Meaningful Values','values']]){
-        const box=card(parent,title);
-        const values=(g[key]||'').split('\n').filter(Boolean);
-        values.forEach((value,i)=>{const row=div('row');row.append(icon(art[i%6]),n('strong',value));box.append(row)});
-        if(!values.length)box.append(b('Add details',editProfile));
+      const head=div('feed-head'),plus=b('+',()=>{
+        const d=n('dialog',undefined,'mg-dialog mg-choices');
+        d.ariaLabel='Add to My Blog';d.append(n('h2','My Blog'));
+        for(const [mode,label] of [['text','Add a new entry'],['image','Add an image'],['both','Add an image and entry']]){
+          d.append(b(label,()=>{d.close();if(owner===state&&host.querySelector('.my-glow'))create(mode)}));
+        }
+        d.append(b('Cancel',()=>d.close()));
+        d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+      });
+      plus.ariaLabel='Add to My Blog';
+      head.append(n('h2','My Blog'),plus);main.append(head);
+      const featured=posts.find(x=>x.id===g.featured);
+      for(const post of featured?[featured,...posts.filter(x=>x!==featured)]:posts){
+        const row=b('',()=>goTab(1,post)),copy=div('copy');
+        row.className='mg-post';
+        const src=post.image||post.blocks?.find(x=>x.type==='image')?.src;
+        if(src)row.append(image(src,post.title||'Post image'));
+        const text=post.blocks?.filter(x=>x.type==='text').map(x=>x.text).join(' ')||post.text||'';
+        if(src&&!text)row.classList.add('mg-image-only');
+        if(post.title)copy.append(n('h3',post.title));
+        copy.append(n('small',dateText(post.date||post.createdAt)));
+        if(text)copy.append(n('p',text.slice(0,220)+(text.length>220?'…':'')));
+        row.append(copy);main.append(row);
       }
-      quote(rail);
+      if(!posts.length)main.append(n('p','Use + to share a thought or photo here.'));
+      for(const [key,title,index] of [['loving','Currently Loving',5],['interests','My Interests',3],['photos','My Gallery',4]]){
+        const panel=card(rail,title),heading=panel.querySelector('h2');
+        heading.replaceChildren(b(title,()=>goTab(index)));
+        const list=div('favorites');list.dataset.key=key;panel.append(list);
+        for(const x of g[key].filter(item=>item.favorite)){
+          const item=b('',()=>editItem(key,x));
+          if(key==='photos')item.append(image(x.src,x.title||'Gallery photo'));
+          else item.append(icon(x.art),n('span',x.title));
+          list.append(item);
+        }
+        if(!g[key].length&&key==='loving'){
+          const add=b('+',()=>editItem(key));add.ariaLabel='Add currently loving';list.append(add);
+        }
+      }
     }
     if(ui.tab===3){
       const area=card(body,'My Interests',b('+ Add interest',()=>editItem('interests')));
@@ -239,7 +303,7 @@ window.MyGlow=(()=>{
         }));
         for(const item of g.loving.filter(x=>x.type===type)){
           const row=b('',()=>editItem('loving',item));row.classList.add('mg-row');
-          row.append(icon(item.art),n('strong',item.title),n('span',item.description));box.append(row);
+          row.append(icon(item.art),n('strong',(item.favorite?'♥ ':'')+item.title),n('span',item.description));box.append(row);
           if(type==='Music'&&item.url?.startsWith('https://')){
             const audio=n('audio');audio.controls=true;audio.preload='none';audio.src=item.url;
             audio.onerror=()=>audio.replaceWith(n('p','Audio unavailable. Check the direct audio URL.'));
@@ -263,7 +327,7 @@ window.MyGlow=(()=>{
       f.append(n('button','Save preferences'),b('Reset preferences',()=>save('Reset preferences',{palette:'Aurora',font:'Classic',featured:''})));
       f.onsubmit=e=>{e.preventDefault();save('Customize My Glow',Object.fromEntries(new FormData(f)))};
       box.append(f,n('p','These choices apply only to My Glow.'));
-      quote(body);
+
     }
   }
   return {paint,resize};
