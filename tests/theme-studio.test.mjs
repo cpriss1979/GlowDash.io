@@ -25,3 +25,48 @@ test('manual text preferences ignored and preserved; preview selects area',async
 test('Wizard of Oz restores exact native backgrounds',async()=>{const {page:p,context:c}=await open();try{await p.evaluate(()=>{state.redesignAppearance={selectedTheme:'oz'};render();});const before=await p.evaluate(()=>['body>aside','body>main','#appMobileHeader'].map(s=>getComputedStyle(document.querySelector(s)).background));await apply(p,'Midnight Celestial');await apply(p,'Wizard of Oz');assert.deepEqual(await p.evaluate(()=>['body>aside','body>main','#appMobileHeader'].map(s=>getComputedStyle(document.querySelector(s)).background)),before);}finally{await c.close();}});
 test('effects persist and reduced motion disables animation',async()=>{const {page:p,context:c}=await open();try{await apply(p,'Iridescent Dream');await studio(p);await p.getByRole('tab',{name:'Effects'}).click();await p.getByLabel('Sparkle intensity').selectOption('full');await p.getByRole('button',{name:'Save Changes',exact:true}).click();assert.equal(await p.locator('.home-journal-sparkles .journal-magic-star').count(),56);assert.equal(await p.locator('.home-journal-sparkles').evaluate(e=>getComputedStyle(e).pointerEvents),'none');await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('.home-journal-sparkles i').first().evaluate(e=>getComputedStyle(e).animationName),'none');await p.reload();await p.waitForFunction(()=>window.DashboardAppearance);assert.equal(await p.evaluate(()=>document.body.dataset.glitterIntensity),'full');}finally{await c.close();}});
 test('mobile actions accessible; Home choices and application data preserved',async()=>{const {page:p,context:c,errors}=await open({width:390,height:844});try{await p.evaluate(()=>{state.redesignHomeSections=['Projects','Journal'];state.dashboardAppearanceV2={home:{order:['Journal','Projects'],art:{}}};state.cashFlow={testSentinel:{ledger:[{id:'unchanged',amount:12345}]}};state.notes=[{id:'keep',text:'Keep me'}];window.protectedBefore=JSON.stringify([state.cashFlow,state.notes,state.redesignHomeSections,state.dashboardAppearanceV2]);render();});await studio(p);await p.getByRole('button',{name:'Golden Garden',exact:true}).click();const r=await p.locator('.ts-footer').boundingBox();assert.ok(r.y+r.height<=844);await p.getByRole('button',{name:'Apply Entire Theme',exact:true}).click();assert.equal(await p.evaluate(()=>JSON.stringify([state.cashFlow,state.notes,state.redesignHomeSections,state.dashboardAppearanceV2])===window.protectedBefore),true);assert.equal(await p.locator('.gh-card').count(),2);assert.deepEqual(errors,[]);}finally{await c.close();}});
+
+test('Pearlescent Glass respects saved sidebars and resets independently',async()=>{
+ const {page:p,context:c,errors}=await open();
+ try{
+  const background=()=>p.locator('body>aside').evaluate(n=>getComputedStyle(n).background);
+  const pearl=await background();
+  assert.match(pearl,/radial-gradient/);
+  await p.evaluate(()=>{
+   state.dashboardPersonalization={regions:{Journal:{Sidebar:{color:'#214365',designs:[]}}}};
+   go('Journal');
+  });
+  assert.match(await background(),/33, 67, 101/);
+  await p.evaluate(()=>go('Bible'));
+  assert.equal(await background(),pearl);
+  await p.evaluate(()=>{
+   state.redesignAppearance={regions:{Sidebar:{background:'#213645'}}};
+   render();
+  });
+  assert.match(await background(),/33, 54, 69/);
+  await apply(p,'Midnight Celestial');
+  await p.evaluate(()=>{
+   const s=state.redesignAppearance.studio;
+   s.images.Sidebar={mode:'custom',src:document.createElement('canvas').toDataURL()};
+   render();
+  });
+  assert.match(await background(),/data:image/);
+  const before=JSON.parse(await appearance(p)).studio;
+  await studio(p);
+  await p.getByRole('tab',{name:'Customize'}).click();
+  await p.locator('.ts-area-chips').getByRole('button',{name:'Sidebar'}).click();
+  p.once('dialog',d=>d.accept());
+  await p.getByRole('button',{name:'Restore area defaults'}).click();
+  await p.getByRole('button',{name:'Clear All',exact:true}).click();
+  await p.locator('.ts-scope-chips').getByRole('button',{name:'Sidebar'}).click();
+  await p.getByRole('button',{name:'Apply to Selected Areas'}).click();
+  assert.equal(await background(),pearl);
+  const after=JSON.parse(await appearance(p)).studio;
+  assert.equal(after.images.Sidebar.src,before.images.Sidebar.src);
+  for(const a of Object.keys(before.regions))if(a!=='Sidebar')assert.deepEqual(after.regions[a],before.regions[a]);
+  await p.reload();
+  await p.waitForSelector('body[data-pearl-sidebar]');
+  assert.equal(await background(),pearl);
+  assert.deepEqual(errors,[]);
+ }finally{await c.close()}
+});

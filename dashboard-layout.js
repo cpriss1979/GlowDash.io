@@ -153,6 +153,8 @@
     if(!valid&&!layers.length&&!draft)return '';
     return (valid?'background-color:'+color+'!important;':'')+'background-image:'+tile(layers)+'!important;background-repeat:repeat!important;';
   }
+  // The shared rail also renders on routes that bypass the legacy page refresh.
+  window.dashboardSidebarStyle=region=>regionStyle('Sidebar',region);
   function applyPage(){
     const current=state.dashboardPersonalization?.regions?.[page]||{};
     sheet.textContent=regions.map(area=>selectors[area].replace('body.glow-redesign','body.glow-redesign:is(body,#dashboardLayout):is(body,#pageAppearance)')+'{'+regionStyle(area,current[area])+'}').join('\n');

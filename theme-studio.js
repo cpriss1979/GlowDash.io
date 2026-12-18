@@ -34,9 +34,19 @@ function preset(id){
  return {version:3,theme:id,regions:r,images:{'Featured banner':{mode:'theme',defaultSrc:`./assets/themes/${id}/hero.webp`,x:50,y:50,zoom:100,fit:'cover',opacity:100},Body:{mode:'theme',defaultSrc:`./assets/themes/${id}/body-tile.webp`,repeat:true,scale:320,opacity:65}},effects:{}};
 }
 const selectors={Sidebar:'body>aside','Top bar':'#appMobileHeader,body>main>header.top','Bottom bar':'.glow-bottom-nav,.app-bottom-nav,body>main>.footer',Body:'body,body>main',Containers:'.card,.gh-card,.mr-card,.mr-panel,.mr-disclosure,.cf-card,.cf-account,.cf-metric,.cf-record,.cf-payday-focus,.cf-savings-disclosure,.wb-account-card,.joy-tile,.tfy-card,.tfy-history,.habit-card,.bible-panel,.bible-study,.achievement-tile,.planning-page,.household-hero,.dashboard-feature>section',Buttons:'button:not(.ts-dialog button):not(.gh-card button)',Popups:'dialog:not(.ts-dialog)',Accents:'body>aside button.active,body>aside button[aria-current=page]'};
+// A default material is derived at render time, never written on login.
+const pearl=()=>({material:'pearl',base:'#fffaf8',end:'#e2edff',gradient:true,angle:145,
+ finish:'Pearlescent',border:'#acb4ca',borderOpacity:70,opacity:94,radius:18});
+function sidebarDefault(model){
+ const side=model?.regions?.Sidebar;
+ if(imageSrc(imageConfig(model||{},'Sidebar')))return false;
+ if(side)return side.material==='pearl';
+ return !state.redesignAppearance?.regions?.Sidebar&&!state.dashboardPersonalization?.regions?.[page]?.Sidebar;
+}
 function snapshot(read){
  const captured=read(),r={};
  for(const a of areas){const old=captured[a]||captured[a==='Accents'?'Accent':'Containers']||{};const n=document.querySelector(selectors[a]);const c=n&&getComputedStyle(n);r[a]={base:color(c?.backgroundColor,'#f4edff'),legacyBackground:old.background||c?.background,border:color(old.border,'#cfc0df'),radius:18,finish:'Soft Matte',opacity:100};}
+ if(sidebarDefault(state.redesignAppearance?.studio))r.Sidebar=pearl();
  return {version:3,theme:state.redesignAppearance?.selectedTheme||DashboardThemeCatalog.get().theme,regions:r,images:{'Featured banner':{mode:'theme',defaultSrc:document.body.dataset.dashboardTheme==='oz'?'./oz-landscape.webp':''}},effects:DashboardThemeCatalog.get()};
 }
 function imageConfig(model,area){return model.images?.[area]||{};}
@@ -57,12 +67,20 @@ addEventListener('dashboard:data-applied',()=>{runtimeKey=null;apply();});
 addEventListener('dashboard:account-changing',()=>{runtimeKey=null;if(sheet)sheet.textContent='';document.querySelectorAll('.ts-dialog').forEach(d=>d.close());});
 function apply(){
  const model=state.redesignAppearance?.studio;if(!sheet){sheet=el('style');sheet.id='themeStudioSurfaces';document.head.append(sheet);}
- if(!model){sheet.textContent='';document.body.removeAttribute('data-theme-studio');return false;}
+ document.body.toggleAttribute('data-pearl-sidebar',sidebarDefault(model));
+ document.body.toggleAttribute('data-sidebar-buttons',!!(model?.regions?.Buttons||state.redesignAppearance?.regions?.Buttons));
+ document.body.toggleAttribute('data-sidebar-accent',!!(model?.regions?.Accents||state.redesignAppearance?.regions?.Accent));
+ const legacySide=state.dashboardPersonalization?.regions?.[page]?.Sidebar;
+ const sidebarRule=legacySide&&!model?.regions?.Sidebar&&!state.redesignAppearance?.regions?.Sidebar
+  ? 'body.glow-redesign:is(body,#dashboardLayout):is(body,#pageAppearance)>aside{'+(window.dashboardSidebarStyle?.(legacySide)||'')+'}' : '';
+ if(!model){sheet.textContent=sidebarRule;document.body.removeAttribute('data-theme-studio');return false;}
  const key=JSON.stringify([model.baseTheme||'glow',model.effects]);
  if(runtimeOwner!==state||runtimeKey!==key){runtimeOwner=state;runtimeKey=key;DashboardThemeCatalog.setRuntime({...model.effects,theme:model.baseTheme||'glow'});}
  if(model.theme==='oz')document.body.removeAttribute('data-theme-studio');else document.body.dataset.themeStudio=model.theme;
- let css='';
- for(const [a,s] of Object.entries(model.regions||{})){
+ let css=sidebarRule;
+ const regions={...model.regions};
+ if(imageSrc(imageConfig(model,'Sidebar')))regions.Sidebar??=pearl();
+ for(const [a,s] of Object.entries(regions)){
   if(!selectors[a])continue;
   const values=surface(s,imageConfig(model,a));
   if(['Sidebar','Top bar','Bottom bar','Body'].includes(a)){delete values.borderRadius;delete values.borderWidth;delete values.boxShadow;delete values.backdropFilter;}
@@ -97,6 +115,7 @@ function nativeOz(read){
 function open(read){
  const owner=state,stored=state.redesignAppearance||{},catalog=DashboardThemeCatalog;
  let draft=clone(stored.studio||snapshot(read)),tab='Themes',active='Body',imageArea='Featured banner',busy=0,surfaceDirty=false;
+ if(sidebarDefault(stored.studio))draft.regions.Sidebar=pearl();
  const personal=state.dashboardAppearanceV2?.images?.Overview;
  if(personal?.src&&draft.keepPersonal!==false&&!draft.images?.['Featured banner']?.useStudio){draft.images??={};draft.images['Featured banner']={...draft.images['Featured banner'],...clone(personal)};}
  const initial=clone(draft),selected=new Set(areas);draft.effects={...catalog.get(),...draft.effects};
@@ -108,9 +127,9 @@ function open(read){
  panel.id='ts-panel';panel.setAttribute('role','tabpanel');right.append(tabs,panel);layout.append(left,right);
  const status=el('p','Preview changes are not saved until you apply them.','ts-status');status.setAttribute('role','status');
  const footer=el('footer',undefined,'ts-footer'),cancel=button('Cancel',()=>d.close()),partial=button('Apply to Selected Areas',()=>commit(false)),full=button('Apply Entire Theme',()=>commit(true),'ts-primary');footer.append(status,cancel,partial,full);d.append(header,layout,footer);
- function edit(){surfaceDirty=true;draft.theme='custom';delete draft.regions[active]?.legacyBackground;selected.add(active);}
+ function edit(){surfaceDirty=true;draft.theme='custom';delete draft.regions[active]?.legacyBackground;if(active==='Sidebar')delete draft.regions.Sidebar.material;selected.add(active);}
  function field(host,label,type,value,fn,options){const l=el('label',label),n=el(type==='select'?'select':'input');n.setAttribute('aria-label',label);if(type==='select')options.forEach(o=>n.add(new Option(Array.isArray(o)?o[1]:o,Array.isArray(o)?o[0]:o)));else n.type=type;if(type==='checkbox')n.checked=!!value;else n.value=value??'';n.oninput=()=>{fn(type==='checkbox'?n.checked:n.value);drawPreview();};l.append(n);host.append(l);return n;}
- function surfaceOn(n,area){Object.assign(n.style,surface(draft.regions[area],imageConfig(draft,area)));n.dataset.tsArea=area;n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label','Customize '+area);const go=()=>{active=area;tab='Customize';drawControls();};n.onclick=e=>{e.stopPropagation();go();};n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}};return n;}
+ function surfaceOn(n,area){Object.assign(n.style,surface(draft.regions[area],imageConfig(draft,area)));if(area==='Sidebar'&&draft.regions.Sidebar?.material==='pearl'&&!imageSrc(imageConfig(draft,area)))n.style.background='var(--gd-pearl-glass)';n.dataset.tsArea=area;n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label','Customize '+area);const go=()=>{active=area;tab='Customize';drawControls();};n.onclick=e=>{e.stopPropagation();go();};n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}};return n;}
  function drawPreview(){
   preview.replaceChildren();const side=surfaceOn(el('div',undefined,'ts-mini-side'),'Sidebar');side.append(el('strong','✦ GlowDash'));for(const title of ['Home','Calendar','Projects','Notes','Finance']){const n=el('span',title);if(title==='Home')Object.assign(n.style,surface(draft.regions.Accents));side.append(n);}
   const main=surfaceOn(el('div',undefined,'ts-mini-main'),'Body'),top=surfaceOn(el('div',undefined,'ts-mini-top'),'Top bar');top.append(el('strong','GlowDash'),el('span',document.querySelector('#dashboardGreeting')?.textContent||'Good evening'),el('span','8:24 PM · Sunday, December 6'));
@@ -136,7 +155,13 @@ function open(read){
    field(controls,'Surface color','color',hex(s.base),v=>{edit();s.base=v;});field(controls,'Gradient','checkbox',s.gradient,v=>{edit();s.gradient=v;});field(controls,'Second color','color',hex(s.end||s.base),v=>{edit();s.end=v;s.third=null;});const angle=field(controls,'Gradient direction','range',s.angle??125,v=>{edit();s.angle=+v;});angle.min=0;angle.max=360;
    field(controls,'Surface finish','select',s.finish||'Soft Matte',v=>{edit();s.finish=v;},finishes);const opacity=field(controls,'Surface opacity','range',s.opacity??100,v=>{edit();s.opacity=+v;});opacity.min=30;opacity.max=100;
    field(controls,'Border color','color',hex(s.border),v=>{edit();s.border=v;});const border=field(controls,'Border strength','range',s.borderOpacity??65,v=>{edit();s.borderOpacity=+v;});border.min=0;border.max=100;const radius=field(controls,'Rounded corners','range',s.radius??18,v=>{edit();s.radius=+v;});radius.min=0;radius.max=36;panel.append(controls,el('p','Text contrast is automatic. Image and gradient text receives a readable surface when needed.','ts-help'));
-   panel.append(button('Restore area defaults',()=>{if(confirm('Restore only '+active+' to its theme defaults?')){surfaceDirty=true;draft.regions[active]=clone((preset(initial.theme)||preset('iridescent-dream')).regions[active]);drawControls();drawPreview();}}));
+   if(active==='Sidebar')panel.append(el('small','Default · Pearlescent Glass'));
+   panel.append(button('Restore area defaults',()=>{if(confirm('Restore only '+active+' to its theme defaults?')){surfaceDirty=true;if(active==='Sidebar'){
+     draft.theme='custom';
+     draft.regions.Sidebar=pearl();
+     draft.images??={};
+     draft.images.Sidebar={...draft.images.Sidebar,mode:'theme',defaultSrc:''};
+    }else draft.regions[active]=clone((preset(initial.theme)||preset('iridescent-dream')).regions[active]);drawControls();drawPreview();}}));
   }else if(tab==='Images'){
    const tiles=el('div',undefined,'ts-image-tiles');imageAreas.forEach(a=>{const b=button(a,()=>{imageArea=a;drawControls();});b.setAttribute('aria-pressed',String(imageArea===a));const thumb=el('span');thumb.style.backgroundImage=url(imageSrc(imageConfig(draft,a)));b.prepend(thumb);tiles.append(b);});panel.append(tiles);
    draft.images??={};const im=draft.images[imageArea]??={mode:'theme'},controls=el('div',undefined,'ts-fields');
