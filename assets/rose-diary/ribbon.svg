@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" preserveAspectRatio="none">
+<linearGradient id="silk"><stop stop-color="#db457e"/><stop offset=".12" stop-color="#ffcadd"/><stop offset=".23" stop-color="#ff96bb"/><stop offset=".5" stop-color="#ffdeed"/><stop offset=".77" stop-color="#ff96bb"/><stop offset=".88" stop-color="#ffcadd"/><stop offset="1" stop-color="#db457e"/></linearGradient>
+<path fill="url(#silk)" stroke="#fff" d="M1 7H239L231 30 239 58H1L9 30Z"/>
+<path fill="#a43c62" d="M18 55L50 58V29H190V58L222 55V8H18Z"/>
+<path fill="url(#silk)" stroke="#fff" d="M17 7Q120 -5 223 7Q214 27 222 54Q120 44 18 54Q26 27 17 7Z"/>
+</svg>
