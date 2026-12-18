@@ -6,8 +6,8 @@
   const bridge = window.DashboardSyncBridge;
 
   function displayName() {
-    const value = state.profile?.displayName || bridge.accountDisplayName;
-    return typeof value === 'string' ? value.trim().slice(0, 80) : '';
+    return [state.profile?.displayName,state.myGlow?.name,bridge.accountDisplayName]
+      .find(value=>typeof value==='string'&&value.trim())?.trim().slice(0,80)||'';
   }
 
   const sidebar=document.querySelector('body > aside');
@@ -34,7 +34,7 @@
   const photoStatus=document.createElement('p');
   photoStatus.setAttribute('role','status');
   form.querySelector('.actions').before(photoField,removePhoto,photoStatus);
-  const photoPattern=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+  const photoPattern=/^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
   let draftPhoto='', uploadGeneration=0, reading=false, cropImage=null;
   const crop=document.createElement('fieldset');
   crop.className='profile-crop';
@@ -63,15 +63,23 @@
 
   function avatarPhoto() {
     const photo=state.profile?.photo;
-    return typeof photo==='string'&&photo.length<=45000&&photoPattern.test(photo)?photo:'';
+    return typeof photo==='string'&&photoPattern.test(photo)?photo:'';
   }
+  function showFallback(){
+    picture.hidden=true;
+    initial.hidden=false;
+    const letters=displayName().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
+    if(letters)initial.textContent=letters.toUpperCase();
+    else initial.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="16" cy="10" r="5"/><path d="M5 28a11 10 0 0 1 22 0"/></svg>';
+  }
+  picture.onerror=showFallback;
+  picture.onload=()=>{picture.hidden=false;initial.hidden=true};
   function updateAvatar(){
-    const photo=avatarPhoto();
-    if(photo)picture.src=photo;
-    else picture.removeAttribute('src');
-    picture.hidden=!photo;
-    initial.hidden=Boolean(photo);
-    initial.textContent=Array.from(displayName())[0]?.toUpperCase()||'•';
+    const alternate=state.myGlow?.photo;
+    const photo=avatarPhoto()||(!state.profile&&typeof alternate==='string'&&photoPattern.test(alternate)?alternate:'');
+    if(!photo){picture.removeAttribute('src');showFallback()}
+    else if(picture.getAttribute('src')!==photo){showFallback();picture.src=photo}
+    else if(!picture.naturalWidth)showFallback();
     avatar.title='Edit your profile';
   }
   function openProfile(){
@@ -99,7 +107,7 @@
   document.querySelector('.fb-sync-actions').append(signOut);
   document.getElementById('editDashboardProfile').remove();
   avatar.onclick=openProfile;
-  window.DashboardProfile={open:openProfile};
+  window.DashboardProfile={open:openProfile,refresh:updateGreeting};
 
   file.onchange=async()=>{
     const photo=file.files[0];

@@ -143,15 +143,21 @@
   & *{color:inherit!important;text-shadow:none!important}
   &:hover{background:linear-gradient(135deg,#fff,#e3e4ff)!important}
  }
- body[data-pearl-sidebar]:not([data-sidebar-accent])>aside #nav :is(button.active,[aria-current=page]){
-  background:linear-gradient(145deg,#fff5f8,#ffcfe1 64%,#e4d9ff)!important;
-  border-color:#c79fbe!important;color:#48294d!important;box-shadow:var(--pearl-edge)!important
- }
+
 }
 
 /* Keep the legacy header mount available to appearance and status integrations. */
 @layer sidebar-material {
- body.glow-redesign>#appMobileHeader{display:none!important}
+ body.glow-redesign{margin-top:0!important;padding-top:0!important}
+ body.glow-redesign>aside{top:0!important;margin-top:0!important}
+ body>aside .approved-brand{order:-3!important}
+ body>aside .approved-search{order:-1!important}
+ body>aside .dashboard-profile-avatar span:not([hidden]){
+  display:grid!important;place-items:center;font:600 23px Georgia,serif!important;
+ }
+ body>aside .dashboard-profile-avatar span svg{width:65%!important;height:65%!important}
+ body>aside .dashboard-profile-avatar img:not([hidden]){display:block!important;object-fit:cover!important}
+ body>aside .dashboard-profile-avatar [hidden]{display:none!important}
  body.glow-redesign>main{margin-top:0!important;padding-top:0!important}
  body>aside #dashboardGreeting{
   margin:0!important;white-space:pre-line!important;text-align:center!important;
@@ -159,11 +165,11 @@
  }
  body>aside #dashboardGreeting::first-line{font:italic bold 19px/1.35 Georgia,serif!important}
  body>aside .glow-header-clock{
-  order:0!important;display:grid!important;gap:2px!important;flex:none!important;
+  order:-2!important;display:grid!important;gap:2px!important;flex:none!important;
   color:inherit!important;text-align:center!important;margin:0!important;
  }
- body>aside #digitalClock{font:700 19px/1.15 system-ui!important;font-variant-numeric:tabular-nums!important}
- body>aside #date{font:600 11px/1.4 system-ui!important;letter-spacing:.03em!important}
+ body>aside #digitalClock{font:400 16px/1.25 Georgia,serif!important;font-variant-numeric:tabular-nums!important}
+ body>aside #date{font:500 11px/1.35 system-ui!important;letter-spacing:.03em!important}
  body:not(.rail-closed)>aside .dashboard-utility-bar button[aria-label="Sync"]{
   display:grid!important;grid-template-columns:auto auto!important;justify-content:center!important;
   align-content:center!important;gap:2px!important
@@ -175,7 +181,7 @@
   letter-spacing:normal!important;color:inherit!important;margin:0!important
  }
  body.rail-closed>aside :is(.glow-header-clock,#appSyncIndicator){display:none!important}
- body>aside #nav :is(button.active,[aria-current=page]){filter:brightness(.92)!important}
+ body>aside #nav :is(button.active,[aria-current=page]){filter:brightness(.87)!important}
  body>aside #nav :is(button,summary):hover{filter:brightness(1.04)!important}
  body>aside #nav :is(button.active,[aria-current=page]):hover{filter:brightness(.97)!important}
 }

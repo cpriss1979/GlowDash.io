@@ -2,8 +2,12 @@
 (function(){
  const mobile=matchMedia('(max-width:750px)'),main=document.querySelector('main'),sidebar=document.querySelector('body>aside');
  const $=id=>document.getElementById(id),expansion=new Map();
- const header=document.createElement('header');header.id='appMobileHeader';header.innerHTML='<button type="button" class="app-home-logo" aria-label="Home"><img alt="My Dashboard"></button><div class="app-header-copy"><strong id="appPageTitle">Home</strong><span id="appSyncIndicator" aria-label="Sync status">Connecting…</span></div><button type="button" id="appSettingsButton" aria-label="Account and settings">⚙</button>';
- header.querySelector('img').src=sidebar.querySelector('.brand img').src;document.body.prepend(header);
+ // Older modules still use these IDs for status, theme and page updates.
+ const mounts=document.createElement('div');
+ mounts.hidden=true;
+ mounts.style.setProperty('display','none','important');
+ const header=document.createElement('div');header.id='appMobileHeader';header.innerHTML='<button type="button" class="app-home-logo" aria-label="Home"><img alt="My Dashboard"></button><div class="app-header-copy"><strong id="appPageTitle">Home</strong><span id="appSyncIndicator" aria-label="Sync status">Connecting…</span></div><button type="button" id="appSettingsButton" aria-label="Account and settings">⚙</button>';
+ header.querySelector('img').src=sidebar.querySelector('.brand img').src;mounts.append(header);document.body.prepend(mounts);
  const settings=document.createElement('dialog');settings.id='appSettings';settings.innerHTML='<div class="app-dialog-heading"><h2>Account & settings</h2><button type="button" class="secondary" id="appSettingsClose">Close</button></div><div id="appSettingsContent"></div>';
  document.body.append(settings);$('appSettingsClose').onclick=()=>settings.close();header.querySelector('.app-home-logo').onclick=()=>navigate('Overview');$('appSettingsButton').onclick=openSettings;
  const error=document.createElement('section');error.id='appSyncError';error.hidden=true;error.setAttribute('role','alert');error.innerHTML='<p></p><button type="button" class="secondary">Resolve sync</button>';error.querySelector('button').onclick=openSettings;main.prepend(error);
