@@ -16,3 +16,6 @@ body[data-theme-studio] :is(.gh-welcome,.gd-image-area~h1){background:#fffffff0;
 
 [data-auto-contrast]{transition-property:transform,box-shadow!important}
 [data-auto-contrast]:disabled{opacity:1!important;cursor:not-allowed;outline:1px dashed currentColor;outline-offset:-3px}
+.ts-dialog .ts-reset-all,.ts-dialog .ts-reset{font-size:12px!important;color:#504062!important;background:transparent!important;border:1px solid #bdb3d0!important;padding:4px 9px!important}
+.ts-dialog .ts-reset-all{margin-left:auto;margin-right:8px}
+@media(max-width:650px){.ts-dialog .ts-header{flex-wrap:wrap}.ts-dialog .ts-reset-all{order:3;margin:4px 0 0}}
