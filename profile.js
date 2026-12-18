@@ -139,7 +139,7 @@
     const hour = Number(centralHour.format(new Date()));
     const salutation = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
     const userName = displayName();
-    greeting.textContent = userName ? salutation + ', ' + userName : salutation;
+    greeting.textContent = userName ? salutation + ',\n' + userName : salutation;
     updateAvatar();
   }
 

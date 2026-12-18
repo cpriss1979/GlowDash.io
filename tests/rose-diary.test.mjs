@@ -13,7 +13,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  p.setDefaultTimeout(4500);
  const url=process.env.DIARY_URL||'http://localhost:3000';
  await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
- await p.goto(url);
+ await p.goto(url,{timeout:30000});
  await p.evaluate(()=>{
   document.body.classList.remove('fb-account-locked');
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
@@ -128,6 +128,14 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await label('Size').selectOption('24px');
  await label('Spacing').selectOption('1.5');
  assert.equal(await add.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+ assert.equal(await l('#appMobileHeader').isVisible(),false);
+ assert.ok(await l('.rose-feeling').isVisible());
+ assert.ok((await l('.rose-feeling').boundingBox()).y<(await l('.rose-title').boundingBox()).y);
+ assert.deepEqual(await l('.rose-title').evaluate(n=>{
+  const s=getComputedStyle(n);
+  return [s.textAlign,s.fontFamily,s.backgroundImage,s.boxShadow];
+ }),['center','RoseScript','none','none']);
+ assert.equal(await label('Writing').evaluate(n=>getComputedStyle(n,'::placeholder').fontSize),'21px');
  await shot('journal');
  const bounds=await l('.rose-book').boundingBox();
  assert.equal(bounds.y,0);

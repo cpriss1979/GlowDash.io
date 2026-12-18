@@ -43,7 +43,7 @@ body:has(#appSyncError:not([hidden])) .rose-book{--height:max(645px,100dvh - 55p
 .rose-extra .rose-slot{width:180px;height:110px;margin:24px auto;transform:none}
 .rose-calendar{top:19%;height:29%;display:grid;grid-template-rows:19% 1fr;padding:1.2%;background:linear-gradient(145deg,#ffeff7dc,#fffaff92,#fce5edcb);border:2px solid white;border-radius:4cqw;box-shadow:var(--shadow)}
 .rose-calendar>.mr-line,.rose-diary .rose-format,.rose-feeling,.rose-writing .rose-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:1cqw!important;margin:0!important}
-.rose-calendar>.mr-line,.rose-diary .rose-book :is(select,.rose-title,input[type=color],.rose-feeling button){background:var(--glass)!important;box-shadow:var(--shadow)!important;border-radius:50px!important;border:1px solid #ffc4d8!important;font-weight:bold!important;padding:0 1cqw!important}
+.rose-calendar>.mr-line,.rose-diary .rose-book :is(select,input[type=color],.rose-feeling button){background:var(--glass)!important;box-shadow:var(--shadow)!important;border-radius:50px!important;border:1px solid #ffc4d8!important;font-weight:bold!important;padding:0 1cqw!important}
 .rose-diary .rose-calendar>.mr-line button{font:bold 3.7cqh/1 serif!important;width:14%!important}
 .rose-diary .rose-date{position:relative!important;font-size:min(3.65cqw,3cqh)!important}
 .rose-days{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;align-items:center;justify-items:center;padding-top:1cqh}
@@ -68,16 +68,18 @@ body:has(#appSyncError:not([hidden])) .rose-book{--height:max(645px,100dvh - 55p
 .rose-diary .rose-thanks .rose-add-blessing{color:#365e9d!important;font:italic bold clamp(14px,2.1cqh,22px) Georgia,serif!important;justify-self:center}
 .rose-diary .rose-blessing-editor textarea{display:block;width:100%!important;height:7em!important;padding:10px!important;background:#fffc!important;border:1px solid #9ab4df!important;font:18px Georgia,serif!important;margin:12px 0!important}
 .rose-blessing-editor .mr-line{display:flex;justify-content:flex-end;gap:6px}
-.rose-writing{left:9%!important;top:13%;height:74%;width:77%!important;display:grid!important;grid-template-rows:7% 11% 1fr 9%;gap:1%;margin:0!important}
-.rose-diary .rose-book .rose-title,.rose-diary .rose-book .rose-feeling select{background:linear-gradient(#fffcff,#ebeafaac)!important;border-color:#c5c6ed!important}
-.rose-diary .rose-book .rose-title{margin-left:7%!important;width:78%!important;height:100%!important;padding-left:4cqw!important;font:700 3.5cqh RoseScript!important}
+.rose-writing{left:9%!important;top:13%;height:74%;width:77%!important;display:grid!important;grid-template-rows:10% max(42px,7%) 2.3% 1fr 9%;gap:1%;margin:0!important}
+.rose-diary .rose-book .rose-feeling select{background:linear-gradient(#fffcff,#ebeafaac)!important;border-color:#c5c6ed!important}
+.rose-diary .rose-book .rose-title{width:100%!important;height:100%!important;text-align:center!important;color:#091b60!important;background:none!important;box-shadow:none!important;border:0!important;font:700 clamp(32px,3.7cqh,36px)/1.2 RoseScript!important}
+.rose-diary .rose-book .rose-title::placeholder{color:#091b60!important}
+.rose-title-divider{text-align:center;color:#da287a!important;font:2cqh/1 serif!important}
 .rose-feeling{justify-content:center!important;gap:3cqw!important}
 .rose-feeling span{width:7%!important}
 .rose-diary .rose-book .rose-feeling select{width:42%!important;height:54%!important;font-size:min(3cqw,2.2cqh)!important}
 .rose-diary .rose-book .rose-feeling button{width:min(9cqw,6cqh)!important;aspect-ratio:1;border-radius:50%!important;font:bold 4cqh/1 Georgia!important;color:#dc155b!important;border-color:white!important}
 .rose-diary .rose-writing textarea{width:100%!important;height:100%!important;resize:none!important;overflow:auto!important;border-radius:0!important;background:repeating-linear-gradient(transparent 0 calc(1lh - 1px),#92a9ec 1lh) local!important}
 .rose-book ::placeholder{color:#6679bc!important;opacity:1!important}
-.rose-writing textarea::placeholder{font:700 3.2cqh RoseScript!important}
+.rose-writing textarea::placeholder{font:700 21px RoseScript!important}
 .rose-writing .rose-actions{width:86%!important}
 .rose-diary .rose-writing .rose-actions button{width:49%!important;height:100%!important;background:url(assets/rose-diary/ribbon.svg) center/100% 100% no-repeat!important;font:700 min(3.6cqw,3cqh)/1 RoseScript!important;color:#981141!important;filter:drop-shadow(0 3px 2px #72253b55)}
 .rose-writing .mr-page-undo{display:none!important}
