@@ -20,6 +20,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
   document.querySelector('#fbAccountGate')?.remove();
   save=()=>{window.snapshot=JSON.stringify(state)};
   state.profile={displayName:'Rowan'};
+  state.journalGratitude={'2024-02-29':[{text:'Morning birdsong',checked:true},{},{},{}]};
   state.journal=[{id:'old',title:'Old',date:'2024-02-01',text:'Old text',pinned:true,archived:true}];
   state.journalWriting={fontSize:'20px',color:'#502242'};
   go('Journal');
@@ -54,8 +55,31 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await label('Writing color').fill('#234567');
  await label('Writing color').dispatchEvent('change');
  await l('.rose-writing [type=submit]').click();
- await label('Gratitude 1').fill('A walk in the sunshine');await label('Check gratitude 1').check();
- await l('.rose-thanks button').click();
+ const notes=l('.rose-blessing');
+ const add=l('.rose-add-blessing');
+ const saveNote=async text=>{
+  await label('Blessing').fill(text);
+  await l('.rose-blessing-editor [type=submit]').click();
+ };
+ const original=await p.evaluate(()=>state.journal);
+ for(let i=0;i<6;i++){
+  await add.click();
+  await saveNote('Test '+i);
+ }
+ assert.ok(await l('.rose-blessings').evaluate(el=>el.scrollHeight>el.clientHeight));
+ assert.ok(await add.isVisible());
+ for(let i=0;i<5;i++){
+  await notes.last().click();
+  p.once('dialog',d=>d.accept());
+  await l('.rose-blessing-editor').getByText('Delete',{exact:true}).click();
+ }
+ await notes.last().click();
+ await saveNote('A walk in the sunshine');
+ assert.deepEqual(await p.evaluate(()=>state.journal),original);
+ await l('.rose-days button').first().click();
+ assert.equal(await notes.count(),0);
+ await l('.rose-days button').last().click();
+ await l('.rose-list>.mr-row .mr-copy button').first().click();
  const upload=async (i,name)=>{
   const buffer=Buffer.from(await p.evaluate(color=>{
    const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
@@ -74,8 +98,8 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  assert.notEqual(await l('.rose-strip img').getAttribute('src'),old);
  await select('2024-02-29');
  await l('.rose-days button').last().click();
- assert.equal(await label('Gratitude 1').inputValue(),'A walk in the sunshine');
- assert.ok(await label('Check gratitude 1').isChecked());
+ assert.deepEqual(await notes.allTextContents(),['Morning birdsong','A walk in the sunshine']);
+ assert.deepEqual(await p.evaluate(()=>state.journalGratitude['2024-02-29'][0]),{text:'Morning birdsong',checked:true});
  await l('.rose-list>.mr-row .mr-copy button').first().click();
  assert.match(await label('Writing').inputValue(),/slow down/);
  assert.equal(await label('Feeling').inputValue(),'Calm');
@@ -91,7 +115,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  }
  await p.evaluate(()=>scrollTo(0,0));
  await shot('writing');
- assert.equal(await label('Gratitude 1').evaluate(n=>getComputedStyle(n).color),'rgb(35, 69, 103)');
+ assert.equal(await notes.first().evaluate(n=>getComputedStyle(n).color),'rgb(35, 69, 103)');
  await label('Favorite entry').click();
  await l('.rose-access').click();
  assert.equal(await l('.rose-list>.mr-row').count(),1);
@@ -101,8 +125,9 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await label('Favorite entry').click();
  await l('.rose-new').click();
  await label('Font').selectOption('RoseScript');
- await label('Size').selectOption('18px');
+ await label('Size').selectOption('24px');
  await label('Spacing').selectOption('1.5');
+ assert.equal(await add.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  await shot('journal');
  const bounds=await l('.rose-book').boundingBox();
  assert.equal(bounds.y,0);
@@ -127,7 +152,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  p.once('dialog',d=>d.accept());await action('.rose-list>.mr-row:has-text("A quiet morning")','Delete');
  assert.equal(await p.evaluate(()=>state.journal.length),2);
  const surface=()=>l('.rose-left').evaluate(n=>getComputedStyle(n).backgroundImage);
- const paper=await surface();assert.match(paper,/pearl.png/);
+ const paper=await surface();assert.match(paper,/silver.png/);
  await l('.rose-list').getByText('Close',{exact:true}).click();
  await p.evaluate(()=>{state.redesignAppearance={studio:GlowThemeStudio.preset('iridescent-dream')};GlowThemeStudio.apply();render()});
  assert.equal(await surface(),paper);

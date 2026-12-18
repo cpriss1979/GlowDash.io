@@ -27,7 +27,7 @@ window.RoseDiary = (() => {
     const record=current();
     const draft=session.draft||{title:record?.title||"",text:record?.text||"",mood:record?.mood||"",date:session.date};
     const date=session.date;
-    const thanks=session.thanks||Array.from({length:4},(_,i)=>({...owner.journalGratitude?.[date]?.[i]}));
+    const thanks=owner.journalGratitude?.[date]||[];
     const diary=node("section",undefined,"rose-diary");
     const book=node("div",undefined,"rose-book");
     const left=node("section",undefined,"rose-left"), right=node("section",undefined,"rose-right");
@@ -37,8 +37,8 @@ window.RoseDiary = (() => {
     const active=()=>owner===state&&diary.isConnected;
     function select(key,entry){
       if(!active())return;
-      if((session.draft||session.thanks)&&!confirm("Discard unsaved diary changes?"))return;
-      Object.assign(session,{list:null,date:key,month:key.slice(0,7),edit:entry?.id,draft:null,thanks:null});
+      if(session.draft&&!confirm("Discard unsaved diary changes?"))return;
+      Object.assign(session,{list:null,date:key,month:key.slice(0,7),edit:entry?.id,draft:null});
       render();
       const editor=root.querySelector(".rose-right");
       if(entry&&editor?.offsetTop>0)editor.scrollIntoView({block:"start"});
@@ -128,8 +128,7 @@ window.RoseDiary = (() => {
       commit("journal entry",()=>{
         if(current())Object.assign(current(),values);
         else (owner.journal??=[]).push({id:savedId,pinned:favorite(),...values});
-        if(session.thanks)(owner.journalGratitude??={})[date]=thanks;
-        Object.assign(session,{edit:savedId,date:values.date,month:values.date.slice(0,7),draft:null,thanks:null});
+        Object.assign(session,{edit:savedId,date:values.date,month:values.date.slice(0,7),draft:null});
       });
       if(active())Object.assign(session,previous);
     };
@@ -206,32 +205,63 @@ window.RoseDiary = (() => {
     right.append(form);
     left.append(calendar,tools);
 
-    const gratitude=node("form",undefined,"rose-thanks");
-    gratitude.append(node("h3","In every thing give thanks"),node("small","1 Thessalonians 5:18"));
-    thanks.forEach((item,i)=>{
-      const tick=node("input"),note=node("input");
-      tick.type="checkbox";tick.checked=!!item.checked;
-      tick.setAttribute("aria-label","Check gratitude "+(i+1));
-      note.value=item.text||"";note.setAttribute("aria-label","Gratitude "+(i+1));
-      note.style.cssText=writing.style.cssText;
-      tick.onchange=note.oninput=()=>{
-        saveThanks.hidden=false;
-        item.text=note.value;item.checked=tick.checked;session.thanks=thanks;
+    // Keep legacy slots and checkbox metadata intact. Only explicit edits change records.
+    const gratitude=node("section",undefined,"rose-thanks");
+    const list=node("div",undefined,"rose-blessings");
+    function editBlessing(index){
+      const item=thanks[index];
+      const dialog=node("dialog",undefined,"rose-list rose-blessing-editor");
+      const heading=item?"Edit blessing":"Add a blessing";
+      dialog.ariaLabel=heading;
+      const editor=node("form"), field=node("textarea");
+      field.ariaLabel="Blessing";
+      field.required=true;
+      field.value=item?.text||"";
+      const save=node("button","Save blessing");
+      save.type="submit";
+      const controls=line(button("Cancel",()=>dialog.close()),save);
+      function update(remove){
+        if(!active()||date!==session.date)return;
+        const records=owner.journalGratitude?.[date]||[];
+        if(item&&records[index]!==item)return;
+        commit("blessing",()=>{
+          const next=records.slice();
+          if(remove)next.splice(index,1);
+          else if(item)next[index]={...item,text:field.value.trim()};
+          else next.push({text:field.value.trim()});
+          (owner.journalGratitude??={})[date]=next;
+        });
+        const updated=root.querySelector(".rose-blessings");
+        if(updated)updated.scrollTop=item?listScroll:updated.scrollHeight;
+      }
+      const listScroll=list.scrollTop;
+      if(item)controls.prepend(button("Delete",()=>{
+        if(confirm("Delete this blessing?"))update(true);
+      }));
+      editor.onsubmit=e=>{
+        e.preventDefault();
+        if(field.value.trim())update(false);
+        else field.focus();
       };
-      gratitude.append(line(tick,note));
+      editor.append(node("h3",heading),field,controls);
+      dialog.append(editor);
+      dialog.onclose=()=>dialog.remove();
+      diary.append(dialog);
+      dialog.showModal();
+      field.focus();
+    }
+    thanks.forEach((item,index)=>{
+      if(!item?.text?.trim())return;
+      const note=button(item.text,()=>editBlessing(index));
+      note.className="rose-blessing";
+      note.title="Edit blessing";
+      note.style.cssText=writing.style.cssText;
+      list.append(note);
     });
-    const saveThanks=node("button","Save gratitude");
-    saveThanks.hidden=!session.thanks;
-
-    saveThanks.setAttribute("aria-label","Save gratitude");
-    saveThanks.type="submit";
-    gratitude.append(saveThanks);
-    gratitude.onsubmit=e=>{
-      e.preventDefault();
-      if(!session.thanks)return;
-      commit("gratitude",()=>{(owner.journalGratitude??={})[date]=thanks;session.thanks=null});
-      if(active())session.thanks=thanks;
-    };
+    const add=button("",()=>editBlessing());
+    add.className="rose-add-blessing";
+    add.ariaLabel="+ Add a blessing";
+    gratitude.append(node("h3","In every thing give thanks"),node("small","1 Thessalonians 5:18"),list,add);
     left.append(gratitude);
 
     function row(x){
@@ -250,7 +280,7 @@ window.RoseDiary = (() => {
               }
             });
           };
-          if(session.thanks||session.draft){alert("Save your diary changes first.");return}
+          if(session.draft){alert("Save your diary changes first.");return}
           options.replaceWith(field);
           field.focus();
         }],

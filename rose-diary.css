@@ -25,7 +25,7 @@ body[data-glow-page="Journal"]>main:has(.rose-diary){padding:0!important;margin-
 body[data-glow-page="Journal"] #appSyncError{margin:0!important;padding:4px 14px!important}
 .rose-book{display:grid!important;grid-template-columns:1fr 1fr!important;--height:max(645px,100dvh);--ink:#091b60;--glass:linear-gradient(#fffcff,#ffd4e2);--shadow:0 2px 5px #69223550,inset 0 1px 2px white}
 body:has(#appSyncError:not([hidden])) .rose-book{--height:max(645px,100dvh - 55px)}
-.rose-left,.rose-right{position:relative!important;min-width:0!important;height:var(--height)!important;background:url(assets/rose-diary/pearl.png) left center/200% 100% no-repeat!important;container-type:size!important;font: bold clamp(14px,1.35cqw,21px) Georgia,serif!important;color:var(--ink)!important}
+.rose-left,.rose-right{position:relative!important;min-width:0!important;height:var(--height)!important;background:url(assets/rose-diary/silver.png) left center/200% 100% no-repeat!important;container-type:size!important;font: bold clamp(14px,1.35cqw,21px) Georgia,serif!important;color:var(--ink)!important}
 .rose-right{background-position:right center!important}
 .rose-left>*,.rose-writing{position:absolute!important;left:38%!important;width:54%!important;box-sizing:border-box!important}
 .rose-script{top:8.4%!important;left:33%!important;width:54%!important;text-align:center!important;font:700 min(7.5cqw,6.4cqh)/1.3 RoseScript!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -42,8 +42,8 @@ body:has(#appSyncError:not([hidden])) .rose-book{--height:max(645px,100dvh - 55p
 .rose-extra{margin:12px}
 .rose-extra .rose-slot{width:180px;height:110px;margin:24px auto;transform:none}
 .rose-calendar{top:19%;height:29%;display:grid;grid-template-rows:19% 1fr;padding:1.2%;background:linear-gradient(145deg,#ffeff7dc,#fffaff92,#fce5edcb);border:2px solid white;border-radius:4cqw;box-shadow:var(--shadow)}
-.rose-calendar>.mr-line,.rose-diary .rose-format,.rose-feeling,.rose-writing .rose-actions,.rose-thanks>.mr-line{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:1cqw!important;margin:0!important}
-.rose-calendar>.mr-line,.rose-diary .rose-book :is(select,.rose-title,input[type=color],.rose-feeling button,.rose-thanks button){background:var(--glass)!important;box-shadow:var(--shadow)!important;border-radius:50px!important;border:1px solid #ffc4d8!important;font-weight:bold!important;padding:0 1cqw!important}
+.rose-calendar>.mr-line,.rose-diary .rose-format,.rose-feeling,.rose-writing .rose-actions{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:1cqw!important;margin:0!important}
+.rose-calendar>.mr-line,.rose-diary .rose-book :is(select,.rose-title,input[type=color],.rose-feeling button){background:var(--glass)!important;box-shadow:var(--shadow)!important;border-radius:50px!important;border:1px solid #ffc4d8!important;font-weight:bold!important;padding:0 1cqw!important}
 .rose-diary .rose-calendar>.mr-line button{font:bold 3.7cqh/1 serif!important;width:14%!important}
 .rose-diary .rose-date{position:relative!important;font-size:min(3.65cqw,3cqh)!important}
 .rose-days{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;align-items:center;justify-items:center;padding-top:1cqh}
@@ -56,14 +56,18 @@ body:has(#appSyncError:not([hidden])) .rose-book{--height:max(645px,100dvh - 55p
 .rose-diary .rose-format label{display:grid!important;gap:.5cqh;font:bold min(2.65cqw,2cqh) Georgia,serif!important;width:24%!important}
 .rose-diary .rose-format label:last-child{width:16%!important}
 .rose-diary .rose-format :is(select,input){width:100%!important;height:max(26px,3.7cqh)!important;font-size:inherit!important}
-.rose-thanks{top:58%;text-align:center;height:26%;display:grid;grid-template-rows:9% 21% 13% repeat(4,1fr)}
+.rose-thanks{top:58%;text-align:center;height:29%;display:grid;grid-template-rows:8% 19% 12% minmax(0,1fr) 18%}
 .rose-diary .rose-thanks h3{font:700 min(5.4cqw,4.4cqh)/1.25 RoseScript!important;white-space:nowrap}
 .rose-diary .rose-thanks small{font:italic bold min(3cqw,2.2cqh) Georgia,serif!important}
-.rose-thanks>.mr-line{position:relative;min-height:0}
-.rose-diary .rose-thanks input[type=checkbox]{position:absolute;right:104%;width:2.5cqh!important;height:2.5cqh!important;color-scheme:light!important;accent-color:#bd185e}
-.rose-diary .rose-thanks input:not([type]){width:100%!important;border-bottom:1px solid #7b9ae6!important;border-radius:0!important;height:100%!important}
-.rose-diary .rose-thanks button{position:absolute;top:101%;right:0;font-size:13px!important}
-.rose-thanks button[hidden]{display:none!important}
+.rose-blessings{overflow:auto;scrollbar-width:thin;scrollbar-color:#dd99b5 transparent;margin-left:-7%}
+.rose-diary .rose-blessings .rose-blessing{display:grid!important;grid-template-columns:1.55em minmax(0,1fr);align-items:baseline;text-align:left!important;white-space:pre-wrap!important;overflow-wrap:anywhere;width:100%!important;padding:.85cqh 0!important}
+.rose-blessing::before{content:"✦";color:#f47caa;font:1.18em Georgia,serif}
+.rose-blessing:nth-child(even)::before{color:#7eb5ed}
+.rose-blessing:is(:hover,:focus-visible){text-decoration:underline dotted}
+.rose-add-blessing::before{content:attr(aria-label)}
+.rose-diary .rose-thanks .rose-add-blessing{color:#365e9d!important;font:italic bold clamp(14px,2.1cqh,22px) Georgia,serif!important;justify-self:center}
+.rose-diary .rose-blessing-editor textarea{display:block;width:100%!important;height:7em!important;padding:10px!important;background:#fffc!important;border:1px solid #9ab4df!important;font:18px Georgia,serif!important;margin:12px 0!important}
+.rose-blessing-editor .mr-line{display:flex;justify-content:flex-end;gap:6px}
 .rose-writing{left:9%!important;top:13%;height:74%;width:77%!important;display:grid!important;grid-template-rows:7% 11% 1fr 9%;gap:1%;margin:0!important}
 .rose-diary .rose-book .rose-title,.rose-diary .rose-book .rose-feeling select{background:linear-gradient(#fffcff,#ebeafaac)!important;border-color:#c5c6ed!important}
 .rose-diary .rose-book .rose-title{margin-left:7%!important;width:78%!important;height:100%!important;padding-left:4cqw!important;font:700 3.5cqh RoseScript!important}
