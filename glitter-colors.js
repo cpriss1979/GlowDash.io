@@ -87,9 +87,12 @@
   const standardTheme = id => themes.some(([value]) => value === id && id !== 'midnight' && id !== 'custom');
   const storage = demo ? {getItem:k=>localStorage.getItem('glowdash-90d44:preview:'+k),setItem:(k,v)=>localStorage.setItem('glowdash-90d44:preview:'+k,v)} : dashboardStorage;
   let base, applied;
+  function appearanceDefaults() {
+    return { theme: demo ? 'midnight' : 'glow', intensity: demo ? 'dreamy' : 'off', motion: true, accent: 'lavender', glitterColor: 'rainbow', custom: customPalette(), pages: null };
+  }
   function readAppearance() {
-    base = 'glow';
-    applied = { theme: demo ? 'midnight' : base, intensity: demo ? 'dreamy' : 'off', motion: true, accent: 'lavender', glitterColor: 'rainbow', custom: customPalette(), pages: null };
+    applied = appearanceDefaults();
+    base = demo ? 'glow' : applied.theme;
     try {
       const previous = storage.getItem(key);
       if (!demo && standardTheme(previous)) base = previous;
@@ -420,7 +423,7 @@
     presets.open = false;
     glitter.open = false;
   });
-  window.DashboardThemeCatalog={setRuntime(values){applied={...applied,...values};applyAppearance()},themes:themes.map(x=>[...x]),get:()=>structuredClone(applied),defaults:()=>customPalette(),preview(id,custom,read){const previous=structuredClone(applied),previousBase=base;applied={...applied,theme:id,...(custom?{custom:customPalette(custom)}:{})};applyAppearance();const result=read();applied=previous;base=previousBase;applyAppearance();return result},setSparkles(values){applied={...applied,...values};applyAppearance();storage.setItem(studioKey,JSON.stringify(applied))}};
+  window.DashboardThemeCatalog={appearanceDefaults,setRuntime(values){applied={...applied,...values};applyAppearance()},themes:themes.map(x=>[...x]),get:()=>structuredClone(applied),defaults:()=>customPalette(),preview(id,custom,read){const previous=structuredClone(applied),previousBase=base;applied={...applied,theme:id,...(custom?{custom:customPalette(custom)}:{})};applyAppearance();const result=read();applied=previous;base=previousBase;applyAppearance();return result},setSparkles(values){applied={...applied,...values};applyAppearance();storage.setItem(studioKey,JSON.stringify(applied))}};
   resetControls();
   appearance.append(legend, presets, palette, glitter, apply, status);
   settings.append(appearance);

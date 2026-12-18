@@ -55,11 +55,7 @@ test('Pearlescent Glass respects saved sidebars and resets independently',async(
   await studio(p);
   await p.getByRole('tab',{name:'Customize'}).click();
   await p.locator('.ts-area-chips').getByRole('button',{name:'Sidebar'}).click();
-  p.once('dialog',d=>d.accept());
-  await p.getByRole('button',{name:'Restore area defaults'}).click();
-  await p.getByRole('button',{name:'Clear All',exact:true}).click();
-  await p.locator('.ts-scope-chips').getByRole('button',{name:'Sidebar'}).click();
-  await p.getByRole('button',{name:'Apply to Selected Areas'}).click();
+  await p.getByRole('button',{name:'Reset to default',exact:true}).click();
   assert.equal(await background(),pearl);
   const after=JSON.parse(await appearance(p)).studio;
   assert.equal(after.images.Sidebar.src,before.images.Sidebar.src);
@@ -68,5 +64,85 @@ test('Pearlescent Glass respects saved sidebars and resets independently',async(
   await p.waitForSelector('body[data-pearl-sidebar]');
   assert.equal(await background(),pearl);
   assert.deepEqual(errors,[]);
+ }finally{await c.close()}
+});
+
+test('per-area and global resets persist on a returning customized account',async()=>{
+ const {page:p,context:c,errors}=await open();
+ try{
+  p.setDefaultTimeout(6000);
+  await p.evaluate(()=>{
+   DashboardSyncBridge.setScope('theme-reset-test');
+   DashboardSyncBridge.apply({state:DashboardSyncCore.blank(),extras:{}});
+   state.profile={displayName:'Rowan',photo:'data:image/jpeg;base64,YQ=='};
+   state.notes=[{text:'Preserve me'}];
+   state.redesignAppearance={savedThemes:[{name:'My palette'}],regions:{Text:{color:'red'}}};
+   state.dashboardPersonalization={clockColors:{date:'pink'},regions:{Overview:{Header:{color:'#123456'}}}};
+  });
+  await apply(p,'Winter Glow');
+  await p.reload();
+  await p.evaluate(()=>{document.body.classList.remove('fb-account-locked');document.querySelectorAll('[inert]').forEach(n=>n.inert=false);document.querySelector('#fbAccountGate')?.remove()});
+  await studio(p);
+  const click=name=>p.getByRole('button',{name,exact:true}).click();
+  const all='Reset all theme settings';
+  const before=await appearance(p);
+  p.once('dialog',d=>d.dismiss());await click(all);
+  assert.equal(await appearance(p),before);
+  await p.getByRole('tab',{name:'Customize'}).click();
+  for(const area of ['Top bar','Bottom bar','Containers','Popups','Text','Body','Buttons','Accents']){
+   const prior=JSON.parse(await appearance(p)).studio.regions;
+   await p.locator('.ts-area-chips').getByRole('button',{name:area,exact:true}).click();
+   await click('Reset to default');
+   delete prior[area];
+   assert.deepEqual(JSON.parse(await appearance(p)).studio.regions,prior);
+  }
+  assert.equal(await p.evaluate(()=>state.dashboardPersonalization.clockColors),undefined);
+  p.once('dialog',d=>d.accept());await click(all);
+  const saved=await appearance(p);
+  assert.deepEqual(JSON.parse(saved).studio.regions,{});
+  await p.reload();assert.equal(await appearance(p),saved);
+  await p.evaluate(()=>{
+   const snapshot=DashboardSyncBridge.snapshot();
+   DashboardSyncBridge.setScope('other-test');
+   DashboardSyncBridge.apply({state:DashboardSyncCore.blank(),extras:{}});
+   DashboardSyncBridge.setScope('theme-reset-test');
+   DashboardSyncBridge.apply(snapshot);
+  });
+  assert.equal(await appearance(p),saved);
+  assert.deepEqual(await p.evaluate(()=>[state.profile.displayName,state.profile.photo,state.notes[0].text,state.redesignAppearance.savedThemes[0].name,document.body.hasAttribute('data-pearl-sidebar')]),['Rowan','data:image/jpeg;base64,YQ==','Preserve me','My palette',true]);
+  assert.deepEqual(errors,[]);
+ }finally{await c.close()}
+});
+
+test('image and effect resets are independent, and a failed reset rolls back',async()=>{
+ const {page:p,context:c}=await open();
+ try{
+  await apply(p,'Winter Glow');
+  await p.evaluate(()=>{
+   const model=state.redesignAppearance.studio;
+   model.effects.intensity='full';
+   model.images.Sidebar={src:document.createElement('canvas').toDataURL(),mode:'custom',opacity:70};
+   render();
+  });
+  const before=JSON.parse(await appearance(p)).studio;
+  await studio(p);
+  const reset=()=>p.getByRole('button',{name:'Reset to default',exact:true}).click();
+  await p.getByRole('tab',{name:'Images'}).click();
+  await p.locator('.ts-image-tiles').getByRole('button',{name:'Sidebar'}).click();
+  await reset();
+  const model=JSON.parse(await appearance(p)).studio;
+  assert.deepEqual(model.regions,before.regions);
+  assert.equal(model.images.Sidebar.src,before.images.Sidebar.src);
+  assert.equal(model.images.Sidebar.mode,'theme');
+  assert.deepEqual(model.effects,before.effects);
+  await p.getByRole('tab',{name:'Effects'}).click();
+  await reset();
+  assert.equal(await p.evaluate(()=>state.redesignAppearance.studio.effects.intensity===DashboardThemeCatalog.appearanceDefaults().intensity),true);
+  const saved=await appearance(p);
+  await p.evaluate(()=>{save=()=>{throw Error('storage full')}});
+  p.once('dialog',d=>d.accept());
+  await p.getByRole('button',{name:'Reset all theme settings'}).click();
+  assert.equal(await appearance(p),saved);
+  assert.match(await p.locator('.ts-status').innerText(),/Could not save/);
  }finally{await c.close()}
 });

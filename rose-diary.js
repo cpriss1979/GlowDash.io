@@ -117,7 +117,9 @@ window.RoseDiary = (() => {
       field.append(tools.firstElementChild);
       tools.append(field);
     }
-    form.append(title,feeling,writing,actions);
+    const divider=node("div","────  ♡  ────","rose-title-divider");
+    divider.setAttribute("aria-hidden","true");
+    form.append(feeling,title,divider,writing,actions);
     form.onsubmit=e=>{
       e.preventDefault();
       if(!active()||!writing.value.trim())return;
