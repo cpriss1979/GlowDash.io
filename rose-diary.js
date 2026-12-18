@@ -47,23 +47,19 @@ window.RoseDiary = (() => {
       if(!active())return;
       change(label,mutate);
     }
-    const newEntry=button("＋ New entry",()=>{select(date);root.querySelector(".rose-title")?.focus()});
+    const newEntry=button("",()=>{select(date);root.querySelector(".rose-title")?.focus()});
+    newEntry.ariaLabel="New entry";newEntry.type="button";
     newEntry.className="rose-new";
     const form=node("form",undefined,"rose-writing");
     const title=node("input",undefined,"rose-title"),writing=node("textarea");
-    title.placeholder="Entry title ♡";title.value=draft.title;title.setAttribute("aria-label","Entry title");
+    title.placeholder="Entry title";title.value=draft.title;title.setAttribute("aria-label","Entry title");
     writing.placeholder="Dear diary…";writing.value=draft.text;writing.required=true;
     writing.setAttribute("aria-label","Writing");
-    const chosen=node("label",dateOf(draft.date).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+"  ⌄","rose-date");
+    const chosen=node("label",undefined,"rose-date");
     const picker=node("input");picker.type="date";picker.dataset.usDatePicker="true";
-    picker.value=draft.date;picker.required=true;picker.setAttribute("aria-label","Entry date");
+    picker.value=date;picker.setAttribute("aria-label","Entry date");
     picker.onclick=()=>picker.showPicker?.();
-    picker.onchange=()=>{
-      if(!picker.value)return;
-      if(!record&&!session.draft){select(picker.value);return}
-      draft.date=picker.value;session.draft=draft;
-      chosen.firstChild.textContent=dateOf(draft.date).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+"  ⌄";
-    };
+    picker.onchange=()=>{if(picker.value)select(picker.value);else picker.value=date};
     chosen.append(picker);
     const mood=node("select");mood.setAttribute("aria-label","Feeling");
     mood.add(new Option("Select feeling",""));
@@ -91,14 +87,29 @@ window.RoseDiary = (() => {
       control.onchange=()=>preference(key,control.value);
       tools.append(control);
     }
-    const color=node("input");color.type="color";color.value=prefs.color||"#412042";
+    const color=node("input");color.type="color";color.value=prefs.color||"#102560";
     color.setAttribute("aria-label","Writing color");color.onchange=()=>preference("color",color.value);
     writing.style.setProperty("color",color.value,"important");
     tools.append(color);
-    const submit=node("button",record?"Save changes":"Save entry");submit.type="submit";
-    const actions=line(submit);actions.className="rose-actions";
-    const feeling=node("label","♡ Feeling ","rose-feeling");
-    feeling.append(mood);
+    const submit=node("button","Save Entry");submit.type="submit";
+    const access=button("Favorite entries",()=>showList("favorites"));
+    access.type="button";access.className="rose-access";
+    const actions=line(access,submit);actions.className="rose-actions";
+    const feeling=node("div",undefined,"rose-feeling");
+    const leaf=node("span");
+    leaf.innerHTML='<svg viewBox="0 0 40 40" width="100%" aria-hidden="true"><path d="M3 38Q9 23 26 15M10 28C2 9 27 9 37 3Q32 30 10 28Z" fill="none" stroke="#762819" stroke-width="1.8"/></svg>';
+    const favorite=()=>draft.pinned??record?.pinned??record?.favorite??false;
+    const heart=button("",()=>{
+      const value=!favorite();
+      if(record)commit("pin",()=>{record.pinned=value;if("favorite" in record)record.favorite=value});
+      else {draft.pinned=value;remember();updateHeart()}
+    });
+    function updateHeart(){
+      heart.textContent=favorite()?"♥":"♡";
+      heart.setAttribute("aria-pressed",String(favorite()));
+    }
+    heart.className="rose-heart";heart.type="button";heart.ariaLabel="Favorite entry";updateHeart();
+    feeling.append(leaf,mood,heart,newEntry);
     tools.setAttribute("role","group");
     tools.setAttribute("aria-label","Writing preferences");
     for(const [i,name] of ["Font","Size","Spacing","Ink"].entries()){
@@ -106,23 +117,29 @@ window.RoseDiary = (() => {
       field.append(tools.firstElementChild);
       tools.append(field);
     }
-    form.append(line(title,chosen),feeling,tools,writing,actions);
+    form.append(title,feeling,writing,actions);
     form.onsubmit=e=>{
       e.preventDefault();
       if(!active()||!writing.value.trim())return;
       if(session.edit&&!current()){alert("This entry is no longer available. Start a new entry to save your writing.");return}
-      const values={date:picker.value,title:title.value,text:writing.value,mood:mood.value,updatedAt:now()};
+      const values={date,title:title.value,text:writing.value,mood:mood.value,updatedAt:now()};
       const savedId=session.edit||id();
       const previous={...session};
       commit("journal entry",()=>{
         if(current())Object.assign(current(),values);
-        else (owner.journal??=[]).push({id:savedId,...values});
+        else (owner.journal??=[]).push({id:savedId,pinned:favorite(),...values});
         if(session.thanks)(owner.journalGratitude??={})[date]=thanks;
         Object.assign(session,{edit:savedId,date:values.date,month:values.date.slice(0,7),draft:null,thanks:null});
       });
       if(active())Object.assign(session,previous);
     };
-    left.append(node("div","My Journal","rose-script"));
+    const name=String(owner.profile?.displayName||owner.myGlow?.name||window.DashboardSyncBridge?.accountDisplayName||"").trim().split(/\s+/)[0];
+    const headingText=name?name+"’s Journal":"My Journal";
+    const script=node("div",headingText,"rose-script");
+    script.title=headingText;
+    left.append(script);
+    const extra=node("details",undefined,"rose-extra");
+    extra.append(node("summary","Additional diary photo"));
 
     const strip=node("div",undefined,"rose-strip");
     left.append(strip);
@@ -142,7 +159,16 @@ window.RoseDiary = (() => {
         }catch{if(active())alert("Unable to read that image. Choose a JPEG, PNG or WebP photo.")}
       };
       photo.append(file);
-      (i===3?left:strip).append(photo);
+      const slot=node("div",undefined,"rose-slot");
+      slot.append(photo);
+      if(src){
+        const remove=button("×",()=>{
+          if(confirm("Remove this diary photo?"))commit("remove diary photo",()=>{delete owner.journalPhotos[i]});
+        });
+        remove.ariaLabel="Remove diary photo "+(i+1);
+        slot.append(remove);
+      }
+      (i===3?extra:strip).append(slot);
     }
 
     const calendar=node("section",undefined,"rose-calendar");
@@ -153,7 +179,8 @@ window.RoseDiary = (() => {
     };
     const prev=button("‹",()=>move(-1)),next=button("›",()=>move(1));
     prev.setAttribute("aria-label","Previous month");next.setAttribute("aria-label","Next month");
-    calendar.append(line(prev,node("strong",first.toLocaleDateString("en-US",{month:"long",year:"numeric"})),next));
+    chosen.prepend(node("strong",first.toLocaleDateString("en-US",{month:"long",year:"numeric"})));
+    calendar.append(line(prev,chosen,next));
     const grid=node("div",undefined,"rose-days");
     for(const name of ["Su","Mo","Tu","We","Th","Fr","Sa"])grid.append(node("b",name));
     for(let i=0;i<first.getDay();i++)grid.append(node("span"));
@@ -176,12 +203,8 @@ window.RoseDiary = (() => {
       session.list=filter;
       render();
     }
-    const access=button("❦  Entries",()=>showList("all"));
-    access.className="rose-access";
-    const tabs=line(access,newEntry);
-    tabs.className="rose-tabs";
-    right.append(tabs,form);
-    left.append(calendar);
+    right.append(form);
+    left.append(calendar,tools);
 
     const gratitude=node("form",undefined,"rose-thanks");
     gratitude.append(node("h3","In every thing give thanks"),node("small","1 Thessalonians 5:18"));
@@ -190,16 +213,19 @@ window.RoseDiary = (() => {
       tick.type="checkbox";tick.checked=!!item.checked;
       tick.setAttribute("aria-label","Check gratitude "+(i+1));
       note.value=item.text||"";note.setAttribute("aria-label","Gratitude "+(i+1));
+      note.style.cssText=writing.style.cssText;
       tick.onchange=note.oninput=()=>{
+        saveThanks.hidden=false;
         item.text=note.value;item.checked=tick.checked;session.thanks=thanks;
       };
       gratitude.append(line(tick,note));
     });
-    const saveThanks=node("button","♡ Save");
+    const saveThanks=node("button","Save gratitude");
+    saveThanks.hidden=!session.thanks;
 
     saveThanks.setAttribute("aria-label","Save gratitude");
     saveThanks.type="submit";
-    gratitude.append(line(node("time",dateOf(date).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})),saveThanks));
+    gratitude.append(saveThanks);
     gratitude.onsubmit=e=>{
       e.preventDefault();
       if(!session.thanks)return;
@@ -213,6 +239,21 @@ window.RoseDiary = (() => {
       const pinned=x.pinned??x.favorite;
       const options=menu([
         ["Edit",edit],
+        ["Change date",()=>{
+          const field=node("input");
+          field.type="date";field.value=x.date;field.ariaLabel="Move entry to date";
+          field.onchange=()=>{
+            if(field.value)commit("journal date",()=>{
+              x.date=field.value;
+              if(session.edit===x.id){
+                session.date=x.date;session.month=x.date.slice(0,7);
+              }
+            });
+          };
+          if(session.thanks||session.draft){alert("Save your diary changes first.");return}
+          options.replaceWith(field);
+          field.focus();
+        }],
         [pinned?"Unpin":"Pin",()=>commit("pin",()=>{x.pinned=!pinned;if("favorite" in x)x.favorite=x.pinned})],
         [x.archived?"Restore":"Archive",()=>commit("archive",()=>{x.archived=!x.archived})],
         ["Delete",()=>{
@@ -232,7 +273,8 @@ window.RoseDiary = (() => {
     if(!session.list)return;
     const dialog=node("dialog",undefined,"rose-list");
     const filter=session.list;
-    const heading=filter==="all"?"Entries":fullDate(filter);
+    const favorites=filter==="favorites";
+    const heading=favorites?"Favorite entries":filter==="all"?"Entries":fullDate(filter);
     dialog.setAttribute("aria-label",heading);
     function dismiss(){
       session.list=null;
@@ -243,18 +285,24 @@ window.RoseDiary = (() => {
     dialog.oncancel=dismiss;
 
     dialog.append(line(node("h3",heading),close));
-    if(filter!=="all")dialog.append(button("New entry for this date",()=>select(filter)),button("All entries",()=>showList("all")));
-    const sorted=entries().filter(x=>filter==="all"||x.date===filter)
+    if(favorites)dialog.append(button("All entries",()=>showList("all")));
+    else if(filter!=="all")dialog.append(button("New entry for this date",()=>select(filter)),button("All entries",()=>showList("all")));
+    const sorted=entries().filter(x=>favorites?(x.pinned??x.favorite):filter==="all"||x.date===filter)
       .sort((a,b)=>Number(!!(b.pinned??b.favorite))-Number(!!(a.pinned??a.favorite))||String(b.date).localeCompare(String(a.date)));
     const saved=sorted.filter(x=>!x.archived);
     const archived=sorted.filter(x=>x.archived);
-    if(!saved.length)dialog.append(node("p","No saved entries"));
+    if(!saved.length)dialog.append(node("p",favorites?"No favorites yet":"No saved entries"));
     const archive=node("details",undefined,"rose-archive");
     archive.open=!!session.archive;
     archive.ontoggle=()=>{if(active())session.archive=archive.open};
     archive.append(node("summary","Archived entries · "+archived.length),...archived.map(row));
-    dialog.append(...saved.map(row),archive);
-    diary.append(dialog);
+    dialog.append(...saved.map(row));
+    if(!favorites)dialog.append(archive);
+    if(filter==="all")dialog.append(extra);
+    // The dashboard injects Undo into the first action host after paint.
+    const undoHost=node("div",undefined,"rose-actions");
+    dialog.append(undoHost);
+    diary.prepend(dialog);
     dialog.showModal();
   }
   return {paint};

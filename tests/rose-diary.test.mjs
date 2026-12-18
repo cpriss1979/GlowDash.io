@@ -19,6 +19,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
   document.querySelector('#fbAccountGate')?.remove();
   save=()=>{window.snapshot=JSON.stringify(state)};
+  state.profile={displayName:'Rowan'};
   state.journal=[{id:'old',title:'Old',date:'2024-02-01',text:'Old text',pinned:true,archived:true}];
   state.journalWriting={fontSize:'20px',color:'#502242'};
   go('Journal');
@@ -32,6 +33,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  const reload=async()=>p.evaluate(()=>{state=JSON.parse(snapshot);render()});
  assert.equal(await label('Writing').evaluate(n=>getComputedStyle(n).fontSize),'20px');
  await shot('desktop');
+ await p.evaluate(()=>document.getElementById('fbSyncStatus').textContent='Local-only mode');
  await select('2024-02-29');
  assert.equal(await l('.rose-days button').count(),29);
  await label('Next month').click();assert.equal(await l('.rose-days button').count(),31);
@@ -64,9 +66,10 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await upload(1,'red');await l('.rose-strip img').waitFor();
  const old=await l('.rose-strip img').getAttribute('src');
  await upload(1,'blue');await p.waitForFunction(old=>document.querySelector('.rose-strip img').src!==old,old);
- await upload(4,'green');await l('.rose-left>.rose-photo img').waitFor();
+ await l('.rose-access').click();await p.getByRole('button',{name:'All entries'}).click();await l('.rose-extra summary').click();
+ await upload(4,'green');await l('.rose-extra img').waitFor();
  await reload();
- assert.equal(await l('.rose-photo img').count(),2);
+ assert.equal(await l('.rose-photo img').count(),1);
  assert.deepEqual(await label('Writing').evaluate(el=>[el.style.fontFamily,el.style.fontSize,el.style.lineHeight,el.style.color]),['serif','24px','2','rgb(35, 69, 103)']);
  assert.notEqual(await l('.rose-strip img').getAttribute('src'),old);
  await select('2024-02-29');
@@ -76,7 +79,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await l('.rose-list>.mr-row .mr-copy button').first().click();
  assert.match(await label('Writing').inputValue(),/slow down/);
  assert.equal(await label('Feeling').inputValue(),'Calm');
- const scenes=['japanese-garden','tulip-garden','glandieu-falls','rincon-beach'];
+ const scenes=['japanese-garden','tulip-garden','glandieu-falls'];
  for(const [i,scene] of scenes.entries()){
   const slot=l('.rose-photo').nth(i);
   const before=await slot.evaluate(el=>el.querySelector('img')?.src||'');
@@ -88,7 +91,28 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  }
  await p.evaluate(()=>scrollTo(0,0));
  await shot('writing');
+ assert.equal(await label('Gratitude 1').evaluate(n=>getComputedStyle(n).color),'rgb(35, 69, 103)');
+ await label('Favorite entry').click();
  await l('.rose-access').click();
+ assert.equal(await l('.rose-list>.mr-row').count(),1);
+ await shot('favorites');
+ await l('.rose-list>.mr-row .mr-copy button').first().click();
+ assert.match(await label('Writing').inputValue(),/slow down/);
+ await label('Favorite entry').click();
+ await l('.rose-new').click();
+ await label('Font').selectOption('RoseScript');
+ await label('Size').selectOption('18px');
+ await label('Spacing').selectOption('1.5');
+ await shot('journal');
+ const bounds=await l('.rose-book').boundingBox();
+ assert.equal(bounds.y,0);
+ assert.equal(bounds.height,940);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight),940);
+ await p.setViewportSize({width:1366,height:768});
+ await shot('laptop');
+ await p.setViewportSize({width:1672,height:940});
+ await l('.rose-access').click();
+ await p.getByRole('button',{name:'All entries'}).click();
  await shot('entries');
  await l('.rose-archive>summary').click();
  assert.match(await l('.rose-archive').innerText(),/♥ Old/);
@@ -103,7 +127,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  p.once('dialog',d=>d.accept());await action('.rose-list>.mr-row:has-text("A quiet morning")','Delete');
  assert.equal(await p.evaluate(()=>state.journal.length),2);
  const surface=()=>l('.rose-left').evaluate(n=>getComputedStyle(n).backgroundImage);
- const paper=await surface();assert.match(paper,/satin.webp/);
+ const paper=await surface();assert.match(paper,/pearl.png/);
  await l('.rose-list').getByText('Close',{exact:true}).click();
  await p.evaluate(()=>{state.redesignAppearance={studio:GlowThemeStudio.preset('iridescent-dream')};GlowThemeStudio.apply();render()});
  assert.equal(await surface(),paper);
@@ -120,9 +144,22 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  await l('.rose-days button').last().click();
  assert.equal(await label('Writing').inputValue(),'A quiet evening.');
  await l('.rose-access').click();
+ await p.getByRole('button',{name:'All entries'}).click();
  await l('.rose-list>.mr-row:has-text("Old") .mr-copy button').click();
  assert.equal(await label('Writing').inputValue(),'Old text');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ p.once('dialog',d=>d.accept());
+ await label('Remove diary photo 1').click();
+ assert.equal(await l('.rose-strip img').count(),2);
+ assert.ok(await p.evaluate(()=>state.journalPhotos[3]));
+ await l('.rose-new').click();
+ await label('Writing').fill('Long page\n'.repeat(160));
+ assert.ok(await label('Writing').evaluate(el=>el.scrollHeight>el.clientHeight));
+ await label('Favorite entry').click();
+ await l('.rose-writing [type=submit]').click();
+ await reload();
+ await l('.rose-access').click();
+ assert.match(await l('.rose-list').innerText(),/Long page/);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 });
