@@ -70,7 +70,7 @@
     toolbar.append(settingsButton, timer);
   }
   launcher.className='sticky-launcher';
-  launcher.replaceChildren(element('span','Quick Notes','sticky-launcher-tip'));
+  launcher.replaceChildren();
   document.body.append(launcher);
   tray.classList.add('sticky-tray'); editor.classList.add('sticky-editor');
   window.DashboardStickyNotes = {open:()=>launcher.click()};

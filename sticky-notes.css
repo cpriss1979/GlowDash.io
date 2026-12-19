@@ -164,20 +164,6 @@ body .sticky-dialog button[aria-pressed=true],body .sticky-dialog>button:first-o
   .sticky-launcher:is(:hover,:focus-visible)::before {
     filter:brightness(1.09) drop-shadow(0 2px 2px #24377c) drop-shadow(0 0 8px white);
   }
-  .sticky-launcher-tip {
-    position:absolute;
-    right:100%;
-    pointer-events:none;
-    visibility:hidden;
-    white-space:nowrap;
-    padding:7px 12px;
-    border-radius:10px;
-    background:linear-gradient(white,#dcecff)!important;
-    color:#10245c!important;
-    font:500 14px/1.4 system-ui,sans-serif!important;
-    box-shadow:0 3px 12px #15317144;
-  }
-  .sticky-launcher:is(:hover,:focus-visible) .sticky-launcher-tip { visibility:visible }
   @media (prefers-reduced-motion:reduce) {
     .sticky-launcher::before { transition:none }
   }
