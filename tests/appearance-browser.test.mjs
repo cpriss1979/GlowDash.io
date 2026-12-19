@@ -172,7 +172,7 @@ test("Task colors survive theme changes and Planner fits a narrow screen",async(
   const original=await colors();
   assert.equal(new Set(original).size,4);
   await p.evaluate(()=>DashboardThemes.open());
-  for(const name of ["Iridescent Dream","Apply Entire Theme"])await p.getByRole("button",{name,exact:true}).click();
+  for(const name of ["Iridescent Dream","Close Theme Studio"])await p.getByRole("button",{name,exact:true}).click();
   assert.deepEqual(await colors(),original);
   await p.locator(".sticky-launcher").click();
   await p.locator(".sticky-tray[open]").waitFor();
