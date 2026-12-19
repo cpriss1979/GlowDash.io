@@ -187,16 +187,16 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
   .gh-home { position:relative }
   .gh-home .gh-heading {
     position:absolute;
-    top:12px;
-    right:14px;
+    top:20px;
+    right:20px;
     margin:0!important;
     z-index:5;
   }
   .gh-menu summary {
     display:grid;
     place-items:center;
-    width:44px;
-    height:44px;
+    width:64px;
+    height:64px;
     padding:0!important;
     border:0!important;
     background:none!important;
@@ -205,11 +205,29 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
   .gh-menu summary::-webkit-details-marker { display:none }
   .gh-menu summary::before {
     content:"";
-    width:42px;
-    height:42px;
+    width:63px;
+    height:63px;
     background:url(assets/aurora-palace/diamond.svg) center/contain no-repeat;
-    filter:drop-shadow(0 2px 2px #172c80) drop-shadow(0 0 4px #cafaff);
+    filter:drop-shadow(0 2px 2px #172c80) drop-shadow(0 0 4px #f1f6ff) drop-shadow(0 0 9px #ab82ff);
     transition:transform .2s,filter .2s;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .gh-menu summary::after {
+      content:"";
+      position:absolute;
+      top:12px;
+      left:75%;
+      width:32px;
+      height:32px;
+      pointer-events:none;
+      background:white;
+      clip-path:polygon(50% 0,56% 43%,100% 50%,56% 57%,50% 100%,44% 57%,0 50%,44% 43%);
+      animation:gh-jewel-glint 6s ease-in-out infinite;
+    }
+  }
+  @keyframes gh-jewel-glint {
+    0%, 90%, 100% { opacity:0; transform:translate(-50%,-50%) scale(.3) }
+    94% { opacity:1; transform:translate(-50%,-50%) scale(1) }
   }
   .gh-menu summary:focus-visible {
     --accent:#d6f4ff;
