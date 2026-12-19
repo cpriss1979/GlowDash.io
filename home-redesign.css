@@ -277,3 +277,84 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
     .gh-gems .gh-card { transition:none!important }
   }
 }
+
+@layer aurora {
+  .gh-home {
+    --fairy-width:clamp(144px,23dvh,284px);
+    padding-bottom:var(--fairy-width)!important;
+    box-sizing:border-box;
+  }
+  .gh-fairy {
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:var(--fairy-width);
+    pointer-events:none;
+  }
+  .gh-fairy img {
+    display:block;
+    width:100%;
+    filter:drop-shadow(0 0 6px #ffe5f6bd);
+  }
+  .gh-fairy > button {
+    display:block!important;
+    pointer-events:auto;
+    cursor:pointer;
+    width:100%!important;
+    padding:0!important;
+    margin:0!important;
+    border:0!important;
+    background:none!important;
+    box-shadow:none!important;
+    --gd-focus:#375594;
+    --accent:#375594;
+  }
+  .gh-fairy > button:is(:hover,:focus-visible) img {
+    filter:drop-shadow(0 0 8px #ffd2f4) brightness(1.06);
+  }
+  .gh-fairy-nav {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    pointer-events:auto;
+    position:fixed;
+    inset:auto;
+    margin:0;
+    width:min(218px,76vw);
+    max-height:min(65dvh,490px);
+    padding:12px;
+    box-sizing:border-box;
+    border-radius:25px;
+    border:2px solid #fff9ff;
+    background:linear-gradient(135deg,#fff4fbf5,#dfdfffed,#ffdeefef);
+    box-shadow:0 0 0 2px #c58cae,0 6px 25px #47235555,inset 0 0 9px white;
+    backdrop-filter:blur(14px);
+  }
+  .gh-fairy-nav:popover-open {display:grid!important;grid-template-columns:1fr;gap:5px}
+  .gh-fairy-nav :is(button,summary) {
+    display:block!important;
+    list-style:none;
+    box-sizing:border-box;
+    width:100%!important;
+    margin:0!important;
+    padding:7px 5px!important;
+    text-align:center;
+    font:italic 600 17px/1.2 Georgia,serif!important;
+    color:#311642!important;
+    border-radius:22px!important;
+    border:1px solid #cd9dc0!important;
+    background:linear-gradient(165deg,#fff,#ffd4ec 40%,#dee7ff 72%,#ffdaed)!important;
+    box-shadow:inset 0 1px 4px white,0 2px 3px #55305f25!important;
+    cursor:pointer;
+  }
+  .gh-fairy-nav details>div {display:grid;gap:4px;padding:5px 8px 0}
+  .gh-fairy-nav details button {font-size:15px!important;background:#fffaff!important}
+  .gh-fairy-nav :is(button,summary):hover,.gh-fairy-nav details[open] summary {filter:brightness(1.07)}
+  @media(prefers-reduced-motion:no-preference){
+    .gh-fairy-nav:popover-open { animation:gh-unfold .25s ease-out }
+  }
+  @keyframes gh-unfold {from{opacity:0;transform:scale(.05)}}
+  @media(max-width:850px) {
+    .gh-home { --fairy-width:min(145px,42vw) }
+  }
+}
