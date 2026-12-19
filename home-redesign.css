@@ -5,7 +5,7 @@ body.glow-redesign #content .gh-home{width:100%;min-width:0;padding:0;background
 body.glow-redesign #content .gh-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px}
 body.glow-redesign #content .gh-heading h1{font-size:clamp(1.7rem,3vw,2.2rem)!important;line-height:1.15;margin:0 0 6px!important}
 body.glow-redesign #content .gh-heading p{margin:0!important;font-size:1rem!important;line-height:1.5}
-.gh-menu{position:relative;flex-shrink:0;z-index:5}.gh-menu summary{cursor:pointer;padding:10px 12px;border:1px solid var(--gh-line);border-radius:14px;background:var(--gh-panel);font-size:.875rem;list-style:none}.gh-menu>div{position:absolute;right:0;top:calc(100% + 8px);width:235px;padding:8px;display:grid;gap:4px;border-radius:16px;border:1px solid var(--gh-line);background:var(--gh-panel);box-shadow:0 12px 35px #0003}
+.gh-menu{position:relative;flex-shrink:0;z-index:5}.gh-menu summary{cursor:pointer;list-style:none}.gh-menu>div{position:absolute;right:0;top:calc(100% + 8px);width:235px;padding:8px;display:grid;gap:4px;border-radius:16px;border:1px solid var(--gh-line);background:var(--gh-panel);box-shadow:0 12px 35px #0003}
 body.glow-redesign #content .gh-menu button{width:100%;text-align:left;margin:0!important;padding:12px!important;border:0!important;background:var(--gh-panel)!important;color:var(--gh-ink)!important;box-shadow:none!important;font-size:.875rem!important}
 body.glow-redesign #content .gh-banner,.gh-dialog .gh-banner{height:200px;position:relative;margin:0 0 20px;overflow:hidden;border-radius:20px;background-color:var(--gh-panel);background-size:cover;background-position:var(--gh-position,center);background-repeat:no-repeat;display:flex;align-items:center;padding:24px;box-sizing:border-box}
 body.glow-redesign #content .gh-banner[hidden],.gh-dialog .gh-banner[hidden]{display:none!important}
@@ -35,7 +35,7 @@ body.glow-redesign .gh-dialog :is(input,select,button){color:var(--gh-ink)!impor
 .gh-dialog button{min-height:40px;padding:8px 12px;border-radius:10px;cursor:pointer}.gh-dialog button:disabled{opacity:.45;cursor:default}.gh-dialog>label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:16px 0;font-size:1rem}.gh-dialog input:not([type=checkbox]),.gh-dialog select{padding:8px;min-width:0}.gh-dialog input[type=checkbox]{width:20px!important;height:20px!important;accent-color:var(--gh-accent)}
 .gh-dialog fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:1px solid var(--gh-line);border-radius:14px;margin:18px 0;padding:12px}.gh-dialog legend{padding:0 8px}.gh-option{display:flex!important;align-items:center;gap:10px;margin:0!important;font-size:.9rem}.gh-option span{flex:1}.gh-option img,.gh-order img{width:46px;height:46px;border-radius:10px;object-fit:contain}.gh-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.gh-order{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gh-line)}.gh-order span{flex:1;min-width:0}.gh-order button{font-size:.8rem!important}.gh-art-preview{display:flex;gap:18px}.gh-art-preview img{width:120px;height:120px;border-radius:16px;object-fit:contain}.gh-status{font-size:.875rem;min-height:1.3em}
 @media(max-width:1250px){body.glow-redesign #content .gh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){body.glow-redesign #content .gh-grid{grid-template-columns:minmax(0,1fr)}body.glow-redesign #content .gh-heading{align-items:flex-start;gap:8px}.gh-menu summary{font-size:.8rem;padding:10px 8px}.gh-heading>div{min-width:0}.gh-dialog fieldset{grid-template-columns:1fr}.gh-dialog{padding:16px!important}.gh-order{flex-wrap:wrap}.gh-order span{flex-basis:50%}body.glow-redesign #content .gh-banner{padding:14px}.gh-welcome{padding:14px}}
+@media(max-width:620px){body.glow-redesign #content .gh-grid{grid-template-columns:minmax(0,1fr)}body.glow-redesign #content .gh-heading{align-items:flex-start;gap:8px}.gh-heading>div{min-width:0}.gh-dialog fieldset{grid-template-columns:1fr}.gh-dialog{padding:16px!important}.gh-order{flex-wrap:wrap}.gh-order span{flex-basis:50%}body.glow-redesign #content .gh-banner{padding:14px}.gh-welcome{padding:14px}}
 @media(prefers-reduced-motion:reduce){body.glow-redesign #content .gh-card{transition:none!important;transform:none!important}}
 
 /* Home customization only: framed previews, soft settings groups and compact actions. */
@@ -97,7 +97,7 @@ body.glow-redesign dialog.gh-dialog .gh-field-checkbox input[type=checkbox]{min-
 
 /* Keep existing banner/photo settings; place customization after all cards. */
 body.glow-redesign #content .gh-heading{justify-content:flex-end;margin:24px 0 0}
-.gh-heading .gh-menu>div{top:auto;bottom:calc(100% + 8px);max-width:calc(100vw - 48px)}
+.gh-heading .gh-menu>div{max-width:calc(100vw - 48px)}
 /* Keep the sidebar/profile in place and fill the header's existing row. */
 html body.glow-redesign #appMobileHeader#appMobileHeader{border:0!important;border-radius:0!important;margin-top:0!important;margin-bottom:0!important;outline:0!important;box-sizing:border-box;background-clip:border-box!important}
 html body.glow-redesign #appMobileHeader#appMobileHeader::before{inset:0!important;border-radius:0!important}
@@ -106,3 +106,174 @@ html body.glow-redesign:is(body,#headerFlush):is(body,#shellFlush):is(body,#edge
 /* Join the shell surfaces without moving the profile area. */
 html body.glow-redesign>aside:is(aside,#joinedSidebar){border-right-width:0!important;border-top-width:0!important;border-radius:0!important;outline:0!important}
 html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!important;right:0!important;border-left-width:0!important;border-right-width:0!important}
+
+/* Home artwork stays behind the live links, including longer custom layouts.
+   Layered priorities isolate the cut edges from global card surface overrides. */
+@layer aurora {
+  body > main:has(#content .gh-palace) { padding:0!important }
+  #content:has(.gh-palace) { max-width:none!important }
+  .gh-gems { container-type:inline-size }
+  .gh-palace {
+    container-type:inline-size;
+    isolation:isolate;
+    display:flow-root;
+    min-height:100dvh;
+    background:#97bcf2!important;
+  }
+  .gh-palace::before {
+    content:"";
+    display:block;
+    position:sticky;
+    top:0;
+    height:100dvh;
+    margin-bottom:-100dvh;
+    z-index:-1;
+    background:url(assets/aurora-palace/palace.png) center/100% 100% no-repeat;
+  }
+  .gh-palace:not(.gh-gems) .gh-grid { padding:6cqw }
+  .gh-gems .gh-grid {
+    --columns:4;
+    --span:min(75cqw,max(580px,101dvh));
+    display:flex!important;
+    flex-wrap:wrap;
+    justify-content:center;
+    width:var(--span);
+    gap:1.4dvh 0!important;
+    margin:35dvh auto 0!important;
+  }
+  .gh-gems .gh-banner:not([hidden]) + .gh-grid { margin-top:4dvh!important }
+  .gh-gems .gh-grid[data-size=Compact] { --span:min(68cqw,max(540px,87dvh)) }
+  .gh-gems .gh-grid[data-size=Large] { --span:min(84cqw,max(620px,116dvh)) }
+  .gh-gems .gh-card {
+    width:calc(100% / var(--columns))!important;
+    min-height:0!important;
+    aspect-ratio:1.25;
+    flex-direction:column;
+    justify-content:center;
+    gap:3%!important;
+    padding:0 2%!important;
+    background:transparent url(assets/aurora-palace/crystal.png) center/100% 100% no-repeat!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    text-align:center;
+    filter:drop-shadow(0 7px 5px #172c784a);
+    transition:transform .2s,filter .2s;
+  }
+  .gh-gems .gh-card > img {
+    flex:0 0 auto!important;
+    width:42%!important;
+    height:auto!important;
+    aspect-ratio:1;
+    max-height:43%;
+  }
+  .gh-gems .gh-card .gh-silver, .gh-dialog .gh-silver {
+    border-radius:0!important;
+    filter:drop-shadow(0 2px 1px #102b70) drop-shadow(0 2px 5px #264794)!important;
+  }
+  .gh-gems .gh-card-copy > * {
+    color:#08174c!important;
+    -webkit-text-fill-color:#08174c!important;
+    text-shadow:0 1px 2px white,0 0 6px white!important;
+    margin:0!important;
+  }
+  .gh-gems .gh-card h3 {
+    font:650 clamp(15px,min(1.65cqw,2.45dvh),26px)/1.1 system-ui,sans-serif!important;
+    letter-spacing:-.035em;
+  }
+  .gh-gems .gh-detailed .gh-card { padding-block:4%!important; gap:4px!important }
+  .gh-gems .gh-detailed .gh-card img { width:27%!important }
+  .gh-gems .gh-detailed h3 { font-size:1rem!important }
+  .gh-home { position:relative }
+  .gh-home .gh-heading {
+    position:absolute;
+    top:20px;
+    right:20px;
+    margin:0!important;
+    z-index:5;
+  }
+  .gh-menu summary {
+    display:grid;
+    place-items:center;
+    width:64px;
+    height:64px;
+    padding:0!important;
+    border:0!important;
+    background:none!important;
+    box-shadow:none!important;
+  }
+  .gh-menu summary::-webkit-details-marker { display:none }
+  .gh-menu summary::before {
+    content:"";
+    width:63px;
+    height:63px;
+    background:url(assets/aurora-palace/diamond.svg) center/contain no-repeat;
+    filter:drop-shadow(0 2px 2px #172c80) drop-shadow(0 0 4px #f1f6ff) drop-shadow(0 0 9px #ab82ff);
+    transition:transform .2s,filter .2s;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .gh-menu summary::after {
+      content:"";
+      position:absolute;
+      top:12px;
+      left:75%;
+      width:32px;
+      height:32px;
+      pointer-events:none;
+      background:white;
+      clip-path:polygon(50% 0,56% 43%,100% 50%,56% 57%,50% 100%,44% 57%,0 50%,44% 43%);
+      animation:gh-jewel-glint 6s ease-in-out infinite;
+    }
+  }
+  @keyframes gh-jewel-glint {
+    0%, 90%, 100% { opacity:0; transform:translate(-50%,-50%) scale(.3) }
+    94% { opacity:1; transform:translate(-50%,-50%) scale(1) }
+  }
+  .gh-menu summary:focus-visible {
+    --accent:#d6f4ff;
+    --gd-focus:#d6f4ff;
+    outline:2px solid #d6f4ff!important;
+    outline-offset:2px;
+    box-shadow:0 0 0 5px #35579f!important;
+  }
+  .gh-menu summary:is(:hover,:focus-visible)::before {
+    transform:scale(1.1);
+    filter:brightness(1.15) drop-shadow(0 2px 2px #354897) drop-shadow(0 0 7px white);
+  }
+  .gh-tip {
+    position:absolute;
+    right:100%;
+    top:50%;
+    transform:translateY(-50%);
+    white-space:nowrap;
+    visibility:hidden;
+    color:#10245c!important;
+    background:linear-gradient(white,#dcecff);
+    padding:7px 12px;
+    border-radius:10px;
+    box-shadow:0 3px 12px #15317144;
+    font-size:.875rem;
+  }
+  .gh-menu:not([open]) summary:is(:hover,:focus-visible) .gh-tip { visibility:visible }
+  @media (prefers-reduced-motion:reduce) {
+    .gh-menu summary::before { transition:none; transform:none!important }
+  }
+  .gh-gems [data-hover=true] .gh-card:hover { filter:brightness(1.08) drop-shadow(0 0 9px white) }
+  .gh-gems .gh-card:focus-visible { outline:3px solid #163471!important }
+  @container (max-width:850px) {
+    .gh-gems .gh-grid[data-size] { --columns:3; --span:91cqw }
+  }
+  @container (max-width:590px) {
+    .gh-gems .gh-grid[data-size] { --columns:2; --span:96cqw; margin-top:21dvh!important; gap:0!important }
+    .gh-gems .gh-card { padding-inline:4%!important }
+  }
+  .gh-home .gh-menu>div { max-height:75dvh; overflow-y:auto }
+  @media (max-width:590px) {
+    .gh-palace::before { background-size:auto 100% }
+    .gh-home { padding-bottom:95px }
+    .gh-home .gh-menu>div { max-width:72vw }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .gh-gems .gh-card { transition:none!important }
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <defs>
+    <linearGradient id="ice" x2=".8" y2="1">
+      <stop stop-color="white"/><stop offset=".28" stop-color="#87dfff"/>
+      <stop offset=".5" stop-color="#5752c3"/><stop offset=".77" stop-color="#dabaff"/><stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <linearGradient id="mirror" x1="1" x2=".2" y2="1">
+      <stop stop-color="#28529c"/><stop offset=".32" stop-color="#aefaff"/>
+      <stop offset=".5" stop-color="white"/><stop offset=".72" stop-color="#ffaee6"/><stop offset="1" stop-color="#6267d9"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#f8fcff" stroke-linejoin="round" stroke-width=".65">
+    <path fill="url(#ice)" stroke-width="1.5" d="M2 16 11 5H33L42 16 22 41Z"/>
+    <path fill="url(#mirror)" d="M2 16 11 5 14 17ZM14 17 22 5 30 17ZM30 17 33 5 42 16ZM14 17H30L22 41Z"/>
+    <path fill="url(#ice)" d="M11 5H22L14 17ZM22 5H33L30 17ZM2 16 14 17 22 41ZM30 17 42 16 22 41Z"/>
+    <path fill="#e5fcff" d="M2 16 9 19 22 41ZM22 41 35 19 30 17Z"/>
+    <path fill="#3955ba" d="M9 19 14 17 22 41ZM35 19 42 16 22 41Z"/>
+    <path fill="#c4f4ff" d="M14 17H30L22 23Z"/>
+    <path fill="#735daa" d="M14 17 22 23V41Z"/>
+  </g>
+  <path fill="white" d="M33 0 34.5 6.5 41 8 34.5 9.5 33 16 31.5 9.5 25 8 31.5 6.5ZM9 14 10 18 14 19 10 20 9 24 8 20 4 19 8 18Z"/>
+</svg>

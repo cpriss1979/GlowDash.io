@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 112">
+ <defs>
+  <radialGradient id="glass"><stop stop-color="white"/><stop offset="1" stop-color="#c4c8ff"/></radialGradient>
+  <linearGradient id="opal" x2=".8" y2="1"><stop stop-color="#9252c5"/><stop offset=".22" stop-color="#ffd6f6"/><stop offset=".38" stop-color="#fc75ad"/><stop offset=".65" stop-color="#9743b8"/><stop offset=".86" stop-color="#99edff"/><stop offset="1" stop-color="#ffbee5"/></linearGradient>
+  <linearGradient id="light" x1="1" x2="0" y2="1"><stop stop-color="#7b63e3"/><stop offset=".28" stop-color="#fff"/><stop offset=".6" stop-color="#ffa1d7"/><stop offset="1" stop-color="#907af4"/></linearGradient>
+  <filter id="shade" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dy="5" stdDeviation="4" flood-color="#58389f" flood-opacity=".6"/></filter>
+ </defs>
+ <rect width="140" height="112" fill="url(#glass)"/>
+ <g stroke="#fff" stroke-width="1" stroke-linejoin="round" filter="url(#shade)">
+  <path fill="url(#opal)" stroke-width="3" d="M70 91 32 55 29 39 38 26 55 22 70 32 85 22 102 26 111 39 108 55Z"/>
+  <path fill="url(#light)" d="M70 91 43 51 70 64 97 51ZM32 55 29 39 43 51ZM97 51 102 26 111 39ZM38 26 55 22 70 32 48 36Z"/>
+  <path fill="url(#opal)" d="M43 51 48 36 70 32 92 36 97 51 70 79Z"/>
+  <path fill="url(#light)" d="M43 51 70 45 70 79ZM70 45 92 36 97 51ZM70 32 85 22 92 36ZM29 39 38 26 48 36Z"/>
+  <path fill="#ffe5f4" d="M70 32 70 45 48 36ZM97 51 108 55 111 39ZM70 91 70 79 97 51Z"/>
+ </g>
+ <path fill="white" d="M44 13 46 30 62 32 46 34 44 50 42 34 26 32 42 30ZM96 44 97 54 107 55 97 56 96 66 95 56 85 55 95 54Z"/>
+</svg>

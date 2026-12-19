@@ -52,8 +52,7 @@
     tray.showModal();
   });
   launcher.className = 'secondary';
-  launcher.title='Sticky Notes';
-  launcher.setAttribute('aria-label','Sticky Notes');
+  launcher.setAttribute('aria-label','Quick Notes');
   let trayTab='active';
   document.body.append(layer, tray, editor, addMenu);
   const settingsButton = document.querySelector('aside .glow-side-settings');
@@ -71,7 +70,7 @@
     toolbar.append(settingsButton, timer);
   }
   launcher.className='sticky-launcher';
-  launcher.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h5"/></svg>';
+  launcher.replaceChildren();
   document.body.append(launcher);
   tray.classList.add('sticky-tray'); editor.classList.add('sticky-editor');
   window.DashboardStickyNotes = {open:()=>launcher.click()};

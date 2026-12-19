@@ -4367,13 +4367,12 @@ function labelMobileDashboardTables(){
 }
 function setupMobileDashboardNavigation(){
  const sidebar=document.querySelector('aside');if(document.getElementById('mobileNavToggle'))return;
- const current=document.createElement('span');current.id='mobileCurrentPage';current.className='mobile-current-page';current.textContent=page;
- const button=document.createElement('button');button.id='mobileNavToggle';button.className='mobile-nav-toggle';button.type='button';button.textContent='☰ Menu';button.setAttribute('aria-controls','nav');button.setAttribute('aria-expanded','false');sidebar.insertBefore(current,nav);sidebar.insertBefore(button,nav);
+ const button=document.createElement('button');button.id='mobileNavToggle';button.className='mobile-nav-toggle';button.type='button';button.textContent='☰ Menu';button.setAttribute('aria-controls','nav');button.setAttribute('aria-expanded','false');sidebar.insertBefore(button,nav);
  function close(){sidebar.classList.remove('mobile-menu-open');button.setAttribute('aria-expanded','false');button.textContent='☰ Menu'}
  button.onclick=()=>{const open=sidebar.classList.toggle('mobile-menu-open');button.setAttribute('aria-expanded',String(open));button.textContent=open?'✕ Close':'☰ Menu'};
  nav.addEventListener('click',e=>{if(e.target.closest('button'))close()});sidebar.addEventListener('keydown',e=>{if(e.key==='Escape'){close();button.focus()}});
 }
-const renderBeforePhoneLayout=render;render=function(){renderBeforePhoneLayout();setupMobileDashboardNavigation();const title=document.getElementById('mobileCurrentPage');if(title)title.textContent=page;labelMobileDashboardTables()};setupMobileDashboardNavigation();labelMobileDashboardTables();
+const renderBeforePhoneLayout=render;render=function(){renderBeforePhoneLayout();setupMobileDashboardNavigation();labelMobileDashboardTables()};setupMobileDashboardNavigation();labelMobileDashboardTables();
 
 </script><nav id="phoneBottomNavigation" class="phone-bottom-nav" aria-label="Phone navigation">
 <button type="button" onclick="go('Calendar')"><span aria-hidden="true">▦</span>Calendar</button>
@@ -4399,7 +4398,7 @@ let gameLastTouch=0;
 document.addEventListener('gesturestart',e=>{if(e.target.closest?.('.games-card'))e.preventDefault()},{passive:false});
 document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.target.closest?.('.games-card'))e.preventDefault()},{passive:false});
 document.addEventListener('touchend',e=>{if(!e.target.closest?.('.games-card'))return;const now=Date.now();if(now-gameLastTouch<300)e.preventDefault();gameLastTouch=now},{passive:false});
-</script><script src="./mobile-app.js?v=20261212-coastal-glass"></script><script id="dashboard-presentation-current">
+</script><script src="./mobile-app.js?v=sidebar-2"></script><script id="dashboard-presentation-current">
 /* Presentation adapter: uses the original storage, forms, recurrence and finance functions. */
 (function(){
  const phone=matchMedia('(max-width:750px)'),$=id=>document.getElementById(id),main=document.querySelector('main'),sidebar=document.querySelector('body>aside');
@@ -5019,7 +5018,7 @@ dialog.tfy-dialog.app-action-dialog {
     </div>
   </form>
 </dialog>
-<script src="./profile.js?v=settings-themes-20261201"></script>
+<script src="./profile.js?v=sidebar-2"></script>
 <link rel="stylesheet" href="./widgets/focus.css">
 <script src="./widgets/focus.js?v=savings-bible"></script>
 <link rel="stylesheet" href="./sticky-notes.css?v=20261123-redesign">
@@ -5141,7 +5140,9 @@ const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.
 const brand=document.createElement('div');brand.className='approved-brand';brand.innerHTML='<div class="approved-brand-text"><div class="approved-heart">'+heart+'</div></div>';aside.prepend(brand);brand.prepend(avatar);
 const search=document.createElement('input');search.type='search';search.className='approved-search';search.placeholder='Search pages…';search.setAttribute('aria-label','Search dashboard pages');brand.after(search);
 brand.querySelector('.approved-brand-text').prepend(document.getElementById('dashboardGreeting'));
-brand.after(document.querySelector('.glow-header-clock'));
+const clock=document.querySelector('.glow-header-clock');
+brand.after(clock);
+window.DashboardProfile.refresh();
 const routes=[['Overview','Home','home'],['Calendar','Calendar','calendar'],['Finances','Finance','finances'],['Bible','Bible','bible']];
 function filter(){const q=search.value.trim().toLowerCase();for(const item of nav.querySelectorAll('.app-nav-link')){item.classList.toggle('approved-filtered',!!q&&!item.textContent.toLowerCase().includes(q));}for(const group of nav.querySelectorAll('.app-nav-group')){group.classList.toggle('approved-filtered',!!q&&![...group.querySelectorAll('.app-nav-link')].some(x=>!x.hidden&&!x.classList.contains('approved-filtered')));if(q&&!group.classList.contains('approved-filtered'))group.open=true;}}
 function shortcuts(){if(nav.querySelector('.approved-shortcuts'))return;const grid=document.createElement('div');grid.className='approved-shortcuts';for(const [target,label,symbol] of routes){if(window.DashboardNavigation?.isHidden(target))continue;const b=document.createElement('button');b.type='button';b.className='app-nav-link';b.dataset.page=target;window.DashboardNavIcon(b,label,symbol);b.onclick=()=>{go(target);window.scrollTo(0,0)};b.classList.toggle('active',page===target);grid.append(b);}nav.prepend(grid);for(const b of nav.querySelectorAll(':scope > button[data-page]'))if(routes.some(r=>r[0]===b.dataset.page)&&b.dataset.page!=='Overview')b.style.setProperty('display','none','important');filter();}
@@ -5207,10 +5208,10 @@ const content=document.getElementById('content');let lastPage=page;const prior=r
 <script src="./calendar-finance-update.js?v=20261127"></script>
 
 <link rel="stylesheet" href="./master-redesign.css?v=auto-layout-20261205">
-<link rel="stylesheet" href="./home-redesign.css?v=20261209-month-polish">
-<script src="./home-redesign.js?v=myglow1"></script>
-<link rel="stylesheet" href="./theme-studio.css?v=20261206">
-<script src="./theme-studio.js?v=20261206"></script>
+<link rel="stylesheet" href="./home-redesign.css?v=aurora1">
+<script src="./home-redesign.js?v=aurora1"></script>
+<link rel="stylesheet" href="./theme-studio.css?v=jewels1">
+<script src="./theme-studio.js?v=jewels1"></script>
 <link rel="stylesheet" href="./rose-diary.css">
 <script src="./rose-diary.js"></script>
 <link rel="stylesheet" href="./my-glow.css?v=1">
@@ -5221,7 +5222,7 @@ const content=document.getElementById('content');let lastPage=page;const prior=r
 <link rel="stylesheet" href="./finance-workbook.css?v=20261212-coastal-glass">
 <script src="./finance-workbook.js"></script>
 
-<link rel="stylesheet" href="./glowdash-ui.css">
+<link rel="stylesheet" href="./glowdash-ui.css?v=sidebar-2">
 <script src="./glowdash-ui.js"></script>
 <link rel="stylesheet" href="./dashboard-appearance.css?v=20261205">
 <script src="./dashboard-appearance.js?v=habit1"></script>
