@@ -13,7 +13,7 @@ test.before(async()=>{
       const file=path.resolve(root,"."+ (pathname==="/"?"/index.html":pathname));
       if(!file.startsWith(root+path.sep))throw Error("outside root");
       const body=await fs.readFile(file);
-      res.setHeader("Content-Type",file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":"application/octet-stream");
+      res.setHeader("Content-Type",file.endsWith(".svg")?"image/svg+xml":file.endsWith(".js")?"text/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":"application/octet-stream");
       res.end(body);
     }catch{res.statusCode=404;res.end("Not found");}
   });
@@ -42,6 +42,9 @@ const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>re
 const menu=async(p,name)=>{await p.locator('.gh-menu summary').click();await p.locator('.gh-menu').getByRole('button',{name,exact:true}).click();};
 test('Home selection, ordering, persistence, appearance and preservation',async()=>{const {page:p,context,errors}=await open();try{
  const d=p.locator('.gh-dialog');assert.equal(await p.locator('.gh-card').count(),8);
+ assert.equal(await p.locator('.gh-banner').isVisible(),false);
+ assert.match(await p.locator('.gh-home').evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/palace\.png/);
+ assert.match(await p.locator('.gh-card').first().evaluate(e=>getComputedStyle(e).backgroundImage),/crystal\.png/);
  assert.deepEqual(await p.locator('.gh-card h3').allTextContents(),['Wish List','Little Joys','Games','Journal','Projects','Scripture','Tasks','Calendar']);
  await menu(p,'Choose Sections');assert.equal(await d.locator('input[type=checkbox]').count(),23);await d.getByRole('button',{name:'Select All',exact:true}).click();await d.getByRole('button',{name:'Save Changes'}).click();assert.equal(await p.locator('.gh-card').count(),23);
  await p.locator('.gh-card').last().scrollIntoViewIfNeeded();await p.waitForFunction(()=>[...document.querySelectorAll('.gh-card img')].every(i=>i.complete&&i.naturalWidth>0));

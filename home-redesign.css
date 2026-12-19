@@ -106,3 +106,107 @@ html body.glow-redesign:is(body,#headerFlush):is(body,#shellFlush):is(body,#edge
 /* Join the shell surfaces without moving the profile area. */
 html body.glow-redesign>aside:is(aside,#joinedSidebar){border-right-width:0!important;border-top-width:0!important;border-radius:0!important;outline:0!important}
 html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!important;right:0!important;border-left-width:0!important;border-right-width:0!important}
+
+/* Home artwork stays behind the live links, including longer custom layouts.
+   Layered priorities isolate the cut edges from global card surface overrides. */
+@layer aurora {
+  body > main:has(#content .gh-palace) { padding:0!important }
+  #content:has(.gh-palace) { max-width:none!important }
+  .gh-gems { container-type:inline-size }
+  .gh-palace {
+    container-type:inline-size;
+    isolation:isolate;
+    display:flow-root;
+    min-height:100dvh;
+    background:#97bcf2!important;
+  }
+  .gh-palace::before {
+    content:"";
+    display:block;
+    position:sticky;
+    top:0;
+    height:100dvh;
+    margin-bottom:-100dvh;
+    z-index:-1;
+    background:url(assets/aurora-palace/palace.png) center/100% 100% no-repeat;
+  }
+  .gh-palace:not(.gh-gems) .gh-grid { padding:6cqw }
+  .gh-gems .gh-grid {
+    --columns:4;
+    --span:min(75cqw,max(580px,101dvh));
+    display:flex!important;
+    flex-wrap:wrap;
+    justify-content:center;
+    width:var(--span);
+    gap:1.4dvh 0!important;
+    margin:35dvh auto 0!important;
+  }
+  .gh-gems .gh-banner:not([hidden]) + .gh-grid { margin-top:4dvh!important }
+  .gh-gems .gh-grid[data-size=Compact] { --span:min(68cqw,max(540px,87dvh)) }
+  .gh-gems .gh-grid[data-size=Large] { --span:min(84cqw,max(620px,116dvh)) }
+  .gh-gems .gh-card {
+    width:calc(100% / var(--columns))!important;
+    min-height:0!important;
+    aspect-ratio:1.25;
+    flex-direction:column;
+    justify-content:center;
+    gap:3%!important;
+    padding:0 2%!important;
+    background:transparent url(assets/aurora-palace/crystal.png) center/100% 100% no-repeat!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    text-align:center;
+    filter:drop-shadow(0 7px 5px #172c784a);
+    transition:transform .2s,filter .2s;
+  }
+  .gh-gems .gh-card > img {
+    flex:0 0 auto!important;
+    width:42%!important;
+    height:auto!important;
+    aspect-ratio:1;
+    max-height:43%;
+  }
+  .gh-gems .gh-card .gh-silver, .gh-dialog .gh-silver {
+    border-radius:0!important;
+    filter:drop-shadow(0 2px 1px #102b70) drop-shadow(0 2px 5px #264794)!important;
+  }
+  .gh-gems .gh-card-copy > * {
+    color:#08174c!important;
+    -webkit-text-fill-color:#08174c!important;
+    text-shadow:0 1px 2px white,0 0 6px white!important;
+    margin:0!important;
+  }
+  .gh-gems .gh-card h3 {
+    font:650 clamp(15px,min(1.65cqw,2.45dvh),26px)/1.1 system-ui,sans-serif!important;
+    letter-spacing:-.035em;
+  }
+  .gh-gems .gh-detailed .gh-card { padding-block:4%!important; gap:4px!important }
+  .gh-gems .gh-detailed .gh-card img { width:27%!important }
+  .gh-gems .gh-detailed h3 { font-size:1rem!important }
+  .gh-gems .gh-heading { margin:2dvh 2cqw 14px!important }
+  .gh-gems summary {
+    color:#10245c!important;
+    background:linear-gradient(#ffffffed,#d6e8ffed)!important;
+    border:1px solid white!important;
+    box-shadow:0 3px 12px #15317133;
+  }
+  .gh-gems [data-hover=true] .gh-card:hover { filter:brightness(1.08) drop-shadow(0 0 9px white) }
+  .gh-gems .gh-card:focus-visible { outline:3px solid #163471!important }
+  @container (max-width:850px) {
+    .gh-gems .gh-grid[data-size] { --columns:3; --span:91cqw }
+  }
+  @container (max-width:590px) {
+    .gh-gems .gh-grid[data-size] { --columns:2; --span:96cqw; margin-top:21dvh!important; gap:0!important }
+    .gh-gems .gh-card { padding-inline:4%!important }
+  }
+  .gh-home .gh-menu>div { max-height:75dvh; overflow-y:auto }
+  @media (max-width:590px) {
+    .gh-palace::before { background-size:auto 100% }
+    .gh-home .gh-heading { padding-bottom:95px; justify-content:center!important }
+    .gh-home .gh-menu>div { right:50%; transform:translateX(50%); max-width:72vw }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .gh-gems .gh-card { transition:none!important }
+  }
+}
