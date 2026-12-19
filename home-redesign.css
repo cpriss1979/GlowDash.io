@@ -264,13 +264,12 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
     .gh-gems .gh-grid[data-size] { --columns:3; --span:91cqw }
   }
   @container (max-width:590px) {
-    .gh-gems .gh-grid[data-size] { --columns:2; --span:96cqw; margin-top:21dvh!important; gap:0!important }
+    .gh-gems .gh-grid[data-size] { --columns:2; --span:min(92cqw,max(280px,35dvh)); margin-top:17dvh!important; gap:0!important }
     .gh-gems .gh-card { padding-inline:4%!important }
   }
   .gh-home .gh-menu>div { max-height:75dvh; overflow-y:auto }
   @media (max-width:590px) {
     .gh-palace::before { background-size:auto 100% }
-    .gh-home { padding-bottom:95px }
     .gh-home .gh-menu>div { max-width:72vw }
   }
   @media (prefers-reduced-motion:reduce) {
@@ -280,13 +279,13 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
 
 @layer aurora {
   .gh-home {
-    --fairy-width:clamp(144px,23dvh,284px);
-    padding-bottom:var(--fairy-width)!important;
+    --fairy-width:clamp(190px,35dvh,410px);
+    padding-bottom:calc(var(--fairy-width) + 14px)!important;
     box-sizing:border-box;
   }
   .gh-fairy {
     position:absolute;
-    bottom:0;
+    bottom:14px;
     left:0;
     width:var(--fairy-width);
     pointer-events:none;
@@ -354,7 +353,19 @@ html body.glow-redesign #appMobileHeader#appMobileHeader{max-width:none!importan
     .gh-fairy-nav:popover-open { animation:gh-unfold .25s ease-out }
   }
   @keyframes gh-unfold {from{opacity:0;transform:scale(.05)}}
-  @media(max-width:850px) {
-    .gh-home { --fairy-width:min(145px,42vw) }
+  /* Use the left margin alongside the tiles when there is room. */
+  @container (width > 850px) {
+    .gh-gems .gh-fairy { width:min(var(--fairy-width),26cqw) }
+    .gh-gems .gh-grid {
+      max-width:72cqw;
+      margin-left:max(min(var(--fairy-width),26cqw), (100cqw - var(--span)) / 2)!important;
+    }
+  }
+  .gh-gems:has(.gh-card) {
+    padding-bottom:0!important;
+  }
+  @container (width <= 850px) {
+    .gh-gems .gh-fairy { width:min(220px,65cqw) }
+    .gh-gems .gh-grid { margin-bottom:calc(min(220px,65cqw) + 14px)!important }
   }
 }
