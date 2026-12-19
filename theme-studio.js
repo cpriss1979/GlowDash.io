@@ -76,6 +76,14 @@ function apply(){
  if(!model){sheet.textContent=sidebarRule;document.body.removeAttribute('data-theme-studio');return false;}
  const key=JSON.stringify([model.baseTheme||'glow',model.effects]);
  if(runtimeOwner!==state||runtimeKey!==key){runtimeOwner=state;runtimeKey=key;DashboardThemeCatalog.setRuntime({...model.effects,theme:model.baseTheme||'glow'});}
+ // A restored model persists the catalog defaults, but must not activate
+ // Studio's shared input and heading styles over page-specific defaults.
+ if(!Object.keys(model.regions||{}).length&&model.theme===DashboardThemeCatalog.appearanceDefaults().theme&&
+    !Object.values(model.images||{}).some(image=>imageSrc(image))) {
+  sheet.textContent=sidebarRule;
+  document.body.removeAttribute('data-theme-studio');
+  return false;
+ }
  if(model.theme==='oz')document.body.removeAttribute('data-theme-studio');else document.body.dataset.themeStudio=model.theme;
  let css=sidebarRule;
  const regions={...model.regions};
@@ -121,7 +129,7 @@ function open(read){
  if(personal?.mode==='custom'&&personal.src&&draft.keepPersonal!==false&&!draft.images?.['Featured banner']?.useStudio){draft.images??={};draft.images['Featured banner']={...draft.images['Featured banner'],...clone(personal)};}
  const selected=new Set(areas);let initial=clone(draft);draft.effects={...catalog.get(),...draft.effects};
  const d=el('dialog',undefined,'ts-dialog');d.setAttribute('aria-label','Theme Studio');
- const header=el('header',undefined,'ts-header'),heading=el('div');heading.append(el('span','MAKE YOURSELF AT HOME','ts-eyebrow'),el('h2','Theme Studio'),el('p','A little color. A little wonder. Entirely yours.'));const close=button('×',()=>d.close(),'ts-close');close.setAttribute('aria-label','Close Theme Studio');header.append(heading,button('Reset all theme settings',()=>resetTheme(),'ts-reset-all'),close);
+ const header=el('header',undefined,'ts-header'),heading=el('div');heading.append(el('span','MAKE YOURSELF AT HOME','ts-eyebrow'),el('h2','Theme Studio'),el('p','A little color. A little wonder. Entirely yours.'));const close=button('×',()=>d.close(),'ts-close');close.setAttribute('aria-label','Close Theme Studio');header.append(heading,button('Restore Default Theme',()=>resetTheme(),'ts-reset-all'),close);
  const layout=el('div',undefined,'ts-layout'),left=el('section',undefined,'ts-preview-column'),preview=el('div',undefined,'ts-preview'),caption=el('p','Live preview · select an area to customize','ts-caption');caption.textContent='Live preview · Applied: '+(choices.find(x=>x[0]===initial.theme)?.[1]||catalog.themes.find(x=>x[0]===initial.theme)?.[1]||'Custom appearance')+' · click to customize';left.append(caption,preview);
  const right=el('section',undefined,'ts-controls'),tabs=el('div',undefined,'ts-tabs'),panel=el('div',undefined,'ts-panel');tabs.setAttribute('role','tablist');
  for(const name of ['Themes','Customize','Images','Effects']){const b=button(name,()=>{tab=name;drawControls();});b.setAttribute('role','tab');b.id='ts-tab-'+name;b.setAttribute('aria-controls','ts-panel');b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const all=[...tabs.children],i=all.indexOf(b),n=e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowRight'?1:3))%4;all[n].click();all[n].focus();};tabs.append(b);}
@@ -184,7 +192,7 @@ function open(read){
  function resetTheme(area,onlyImage=false){
   if(owner!==state||busy){status.textContent='Wait for the current change to finish.';return;}
   const all=!area;
-  if(all&&!confirm('Reset all theme settings to the application defaults? Saved presets and profile photos will be kept.'))return;
+  if(all&&!confirm('Restore each page’s default appearance, including Aurora Palace and the Pearlescent Glass sidebar? Your saved themes, Home tile order and personal data will stay.'))return;
   const defaults=catalog.appearanceDefaults();
   const previous={redesignAppearance:state.redesignAppearance,dashboardPersonalization:state.dashboardPersonalization,dashboardAppearanceV2:state.dashboardAppearanceV2};
   const appearance=clone(stored);
@@ -219,7 +227,19 @@ function open(read){
    for(const regions of Object.values(personalization?.regions||{}))delete regions?.[legacyKey];
   }
   if(all){
-   if(appearance.regions&&!Object.keys(appearance.regions).length)delete appearance.regions;
+   // Clear active overrides, including older per-page styles. Keep presets,
+   // uploaded assets, layout choices and all non-theme settings.
+   delete appearance.regions;
+   delete personalization?.colors;
+   delete personalization?.regions;
+   model.regions={};
+   model.effects=defaults;
+   for(const [route,image] of Object.entries(pageImages?.images||{})){
+    if(image?.src)pageImages.images[route]={mode:'theme',src:image.src};
+    else delete pageImages.images[route];
+   }
+   // Let Home resolve its own banner default while retaining custom text.
+   if(pageImages?.home?.banner)delete pageImages.home.banner.visible;
    appearance.selectedTheme=model.theme=model.baseTheme=defaults.theme;
    model.inheritLegacy=false;
    delete model.keepPersonal;
@@ -252,7 +272,7 @@ function open(read){
   }
   if(sidebarDefault(draft))draft.regions.Sidebar=pearl();
   drawControls();drawPreview();
-  status.textContent=(area||'All theme settings')+' reset and saved.';
+  status.textContent=all?'Default theme restored and saved.':area+' reset and saved.';
  }
  function commit(entire){
   if(owner!==state){status.textContent='Your account changed. Reopen Theme Studio.';return;}

@@ -84,7 +84,7 @@ test('per-area and global resets persist on a returning customized account',asyn
   await p.evaluate(()=>{document.body.classList.remove('fb-account-locked');document.querySelectorAll('[inert]').forEach(n=>n.inert=false);document.querySelector('#fbAccountGate')?.remove()});
   await studio(p);
   const click=name=>p.getByRole('button',{name,exact:true}).click();
-  const all='Reset all theme settings';
+  const all='Restore Default Theme';
   const before=await appearance(p);
   p.once('dialog',d=>d.dismiss());await click(all);
   assert.equal(await appearance(p),before);
@@ -141,8 +141,50 @@ test('image and effect resets are independent, and a failed reset rolls back',as
   const saved=await appearance(p);
   await p.evaluate(()=>{save=()=>{throw Error('storage full')}});
   p.once('dialog',d=>d.accept());
-  await p.getByRole('button',{name:'Reset all theme settings'}).click();
+  await p.getByRole('button',{name:'Restore Default Theme'}).click();
   assert.equal(await appearance(p),saved);
   assert.match(await p.locator('.ts-status').innerText(),/Could not save/);
+ }finally{await c.close()}
+});
+
+test('Restore Default Theme returns to Aurora Palace without changing Home choices',async()=>{
+ const {page:p,context:c,errors}=await open();
+ try{
+  await p.evaluate(()=>{
+   DashboardSyncBridge.setScope('restore-palace');
+   DashboardSyncBridge.apply({state:DashboardSyncCore.blank(),extras:{}});
+   state.redesignHomeSections=['Calendar','Journal'];
+   state.dashboardAppearanceV2={home:{order:['Journal','Calendar'],banner:{visible:true,title:'My banner'}},
+    images:{Projects:{mode:'none'}},layouts:{Projects:{test:{x:10}}}};
+   state.dashboardPersonalization={colors:{Projects:{content:{background:'#112233'}}}};
+   go('Overview');
+  });
+  await apply(p,'Winter Glow');
+  await studio(p);
+  await p.getByRole('tab',{name:'Customize'}).click();
+  await p.locator('.ts-area-chips').getByRole('button',{name:'Containers',exact:true}).click();
+  await p.getByLabel('Surface color',{exact:true}).fill('#112233');
+  await p.getByRole('button',{name:'Save Changes'}).click();
+  assert.equal(JSON.parse(await appearance(p)).studio.regions.Containers.base,'#112233');
+  await studio(p);
+  p.once('dialog',d=>d.accept());
+  await p.getByRole('button',{name:'Restore Default Theme',exact:true}).click();
+  async function verify(){
+   await settle(p);
+   assert.equal(await p.locator('body[data-pearl-sidebar]:not([data-theme-studio]) .gh-palace.gh-gems').count(),1);
+   assert.match(await p.locator('.gh-home').evaluate(e=>getComputedStyle(e,'::before').backgroundImage),/palace[.]png/);
+   assert.deepEqual(await p.locator('.gh-card h3').allTextContents(),['Journal','Calendar']);
+   assert.equal(await p.locator('.gh-banner').evaluate(e=>e.hidden),true);
+   const v=await p.evaluate(()=>state.dashboardAppearanceV2);
+   assert.equal(v.home.banner.title,'My banner');
+   assert.equal(v.layouts.Projects.test.x,10);
+   assert.equal(v.images.Projects,undefined);
+   assert.equal(await p.evaluate(()=>state.dashboardPersonalization.colors),undefined);
+  }
+  await verify();
+  await p.reload();
+  await p.evaluate(()=>go('Overview'));
+  await verify();
+  assert.deepEqual(errors,[]);
  }finally{await c.close()}
 });
