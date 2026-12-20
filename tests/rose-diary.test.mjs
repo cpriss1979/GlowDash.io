@@ -138,8 +138,9 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  assert.equal(await label('Writing').evaluate(n=>getComputedStyle(n,'::placeholder').fontSize),'21px');
  await shot('journal');
  const bounds=await l('.rose-book').boundingBox();
- assert.equal(bounds.y,0);
- assert.equal(bounds.height,940);
+ const profileBounds=await l('.fairy-profile').boundingBox(), fairyBounds=await l('.fairy-global').boundingBox();
+ assert.ok(bounds.y>=profileBounds.y+profileBounds.height);
+ assert.ok(bounds.x>=fairyBounds.x+fairyBounds.width || bounds.y+bounds.height<=fairyBounds.y);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight),940);
  await p.setViewportSize({width:1366,height:768});
  await shot('laptop');
@@ -166,7 +167,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  assert.equal(await surface(),paper);
  await p.evaluate(()=>scrollTo(0,0));
  await shot('theme');
- await p.setViewportSize({width:390,height:844});await l('#railToggle').click();
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);
  await shot('mobile');
  await l('.rose-days button').last().click();
  assert.equal(await label('Entry title').inputValue(),'Evening');

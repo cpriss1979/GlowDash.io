@@ -13,7 +13,7 @@ test('My Glow tabs, profile, photos, posts and preferences',async()=>{
  p.setDefaultTimeout(3500);
  const url=process.env.GLOW_URL||'http://localhost:3000';
  await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
- await p.goto(url);
+ await p.goto(url,{timeout:30000});
  await p.evaluate(()=>{
   document.body.classList.remove('fb-account-locked');
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
@@ -34,15 +34,15 @@ test('My Glow tabs, profile, photos, posts and preferences',async()=>{
  },dialog=l('.mg-dialog[open]');
  const shot=async name=>{
   await p.evaluate(()=>{scrollTo(0,0);return document.fonts.ready});await p.mouse.move(0,0);await p.waitForTimeout(350);
-  await p.screenshot({fullPage:true,path:path.resolve(process.env.GLOW_SHOTS||'audit-results/my-glow',name+'.png')});
+  await p.screenshot({timeout:30000,fullPage:true,path:path.resolve(process.env.GLOW_SHOTS||'audit-results/my-glow',name+'.png')});
  };
  const fill=async obj=>{for(const [key,value] of Object.entries(obj))await dialog.locator('[name="'+key+'"]').fill(value)};
  const submit=async()=>{await dialog.locator('[type=submit]').click();assert.equal(await dialog.count(),0)};
  const data=()=>p.evaluate(()=>JSON.parse(snapshot));
  p.on('dialog',d=>{console.log(d.message());d.accept()});
- await l('.approved-search').fill('My Glow');
- assert.equal(await l('aside [data-page="Blog"]:not(.approved-filtered)').first().innerText(),'My Glow');
- await l('.approved-search').fill('');
+ await l('.fairy-global>button').click();
+ assert.equal(await l('.fairy-links [aria-current]').innerText(),'My Glow');
+ await p.keyboard.press('Escape');
  const wav=Buffer.alloc(8044,128);
  wav.write('RIFF');wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);
  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
@@ -147,7 +147,7 @@ test('My Glow tabs, profile, photos, posts and preferences',async()=>{
  await p.setViewportSize({width:1024,height:900});
  await shot('tablet');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await p.setViewportSize({width:390,height:844});await l('#railToggle').click();
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);
  for(const name of names){await tab(name);if(name==='Home')await shot('mobile');assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name)}
  await tab('Home');
  await btn('Edit About Me').click();

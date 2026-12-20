@@ -205,6 +205,7 @@
     tray.replaceChildren(
       element('h2', 'Sticky notes'),
       element('p','Little reminders, right where you need them.','sticky-subtitle'),
+      button('All notes', () => {tray.close();go('Quick notes')}),
       button('+ New note', makeNote),
       button('Close', () => tray.close())
     );

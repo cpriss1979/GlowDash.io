@@ -178,7 +178,7 @@ test("Task colors survive theme changes and Planner fits a narrow screen",async(
   await p.locator(".sticky-tray[open]").waitFor();
   await p.keyboard.press("Escape");
   await p.setViewportSize({width:390,height:844});
-  await p.locator("#railToggle").click();
+  assert.equal(await p.locator('#railToggle').count(),0);
   for(const name of ["Daily priorities","Projects","Quick notes","Calendar"]){
     await p.evaluate(n=>go(n),name);await settle(p);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name);

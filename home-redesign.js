@@ -113,51 +113,7 @@
     menu.setAttribute('aria-label','Fairy navigation');
     trigger.popoverTargetElement=menu;
 
-    function populate(){
-      menu.replaceChildren();
-      const seen=new Set();
-      function link(source,parent){
-        const route=source.dataset.page;
-        if(!route||seen.has(route)||source.hidden||window.DashboardNavigation?.isHidden(route))return;
-        seen.add(route);
-        parent.append(btn(source.title||source.textContent.trim(),()=>{
-          menu.hidePopover();
-          source.click();
-        }));
-      }
-      const nav=document.querySelector('body > aside nav');
-      for(const item of nav.children){
-        if(item.matches('button'))link(item,menu);
-        if(!item.matches('details'))continue;
-        const group=el('details'),summary=item.querySelector('summary');
-        const links=el('div');
-        item.querySelectorAll('button[data-page]').forEach(n=>link(n,links));
-        if(!links.childElementCount)continue;
-        const heading=el('summary',summary.title||summary.textContent.trim());
-        group.append(heading,links);
-        group.name='gh-fairy-sections';
-        let hovered=false;
-        heading.onpointerenter=e=>{
-          if(e.pointerType==='mouse'&&!group.open&&!menu.querySelector(':focus-visible')){
-            group.open=true;
-            hovered=true;
-          }
-        };
-        heading.onclick=e=>{
-          if(hovered&&e.detail) e.preventDefault();
-          hovered=false;
-        };
-        group.ontoggle=()=>{
-          if(group.open&&menu.matches(':popover-open')){
-            const overflow=links.getBoundingClientRect().bottom-menu.getBoundingClientRect().bottom;
-            if(overflow>0)menu.scrollTop+=overflow+12;
-          }
-        };
-        menu.append(group);
-      }
-      nav.querySelectorAll('.approved-shortcuts button').forEach(n=>link(n,menu));
-    }
-
+    function populate(){window.FairyNavigation.populate(menu)}
     // Anchor the opening motion to the butterfly in the source artwork.
     function place(){
       const rect=image.getBoundingClientRect();
@@ -168,6 +124,8 @@
       menu.style.maxHeight=Math.max(120,Math.min(innerHeight-top-10,y-top-16))+'px';
       menu.style.left=left+'px';
       menu.style.top=top+'px';
+      const active=menu.querySelector('[aria-current]');
+      if(active)active.parentNode.scrollTop=Math.max(0,active.offsetTop-100);
       menu.style.transformOrigin=(x-left)+'px '+(y-top)+'px';
     }
     menu.onbeforetoggle=e=>{
@@ -196,7 +154,7 @@
     trigger.setAttribute('aria-label','Customize Home');
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
-    const items=el('div');for(const [label,fn] of [['Banner & Appearance',banner],['Choose Sections',choose],['Arrange Cards',arrange],['Card Appearance',appearance],['Restore Default Layout',reset]])items.append(btn(label,()=>{menu.open=false;fn();}));menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);const hero=el('div',undefined,'gh-banner');paintBanner(hero,p.banner,state.dashboardAppearanceV2?.images?.Overview||{});const grid=el('div',undefined,'gh-grid');grid.dataset.size=p.size;grid.classList.toggle('gh-detailed',p.descriptions||p.live);grid.dataset.hover=p.hover;for(const r of ordered()){const s=find(r),a=el('a',undefined,'gh-card');a.href='#'+encodeURIComponent(r);a.dataset.route=r;a.onclick=e=>{e.preventDefault();go(r);};const text=el('div',undefined,'gh-card-copy');text.append(el('h3',s[1]));if(p.descriptions)text.append(el('p',s[4]));const live=p.live?summary(r):'';if(live)text.append(el('small',live));a.append(art(s,p),text);grid.append(a);}page.append(hero,grid);if(!grid.children.length){const empty=el('div',undefined,'gh-empty');empty.append(el('h2','A little space, just for you'),el('p','Choose the sections you would like to keep close.'),btn('Choose Home Sections',choose));page.append(empty);}page.append(head,homeFairy());root.append(page);}
+    const items=el('div');for(const [label,fn] of [['Banner & Appearance',banner],['Choose Sections',choose],['Arrange Cards',arrange],['Card Appearance',appearance],['Restore Default Layout',reset]])items.append(btn(label,()=>{menu.open=false;fn();}));menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);const hero=el('div',undefined,'gh-banner');paintBanner(hero,p.banner,state.dashboardAppearanceV2?.images?.Overview||{});const grid=el('div',undefined,'gh-grid');grid.dataset.size=p.size;grid.classList.toggle('gh-detailed',p.descriptions||p.live);grid.dataset.hover=p.hover;for(const r of ordered()){const s=find(r),a=el('a',undefined,'gh-card');a.href='#'+encodeURIComponent(r);a.dataset.route=r;a.onclick=e=>{e.preventDefault();go(r);};const text=el('div',undefined,'gh-card-copy');text.append(el('h3',s[1]));if(p.descriptions)text.append(el('p',s[4]));const live=p.live?summary(r):'';if(live)text.append(el('small',live));a.append(art(s,p),text);grid.append(a);}page.append(hero,grid);if(!grid.children.length){const empty=el('div',undefined,'gh-empty');empty.append(el('h2','A little space, just for you'),el('p','Choose the sections you would like to keep close.'),btn('Choose Home Sections',choose));page.append(empty);}page.append(head);root.append(page);}
   window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults};
   addEventListener('dashboard:account-changing',()=>document.querySelectorAll('.gh-dialog').forEach(d=>d.close()));
 })();

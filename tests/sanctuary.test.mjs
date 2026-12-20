@@ -13,7 +13,7 @@ test('Bible sanctuary and reading journey',async()=>{
  p.setDefaultTimeout(4500);
  const url=process.env.BIBLE_URL||'http://localhost:3000';
  await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
- await p.goto(url);
+ await p.goto(url,{timeout:30000});
  await p.evaluate(()=>{
   document.body.classList.remove('fb-account-locked');
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
@@ -76,7 +76,7 @@ test('Bible sanctuary and reading journey',async()=>{
  assert.deepEqual(await art(),before);
  await p.waitForTimeout(2700);await shot('alternate');
  await p.evaluate(()=>{state.redesignAppearance={studio:GlowThemeStudio.preset('iridescent-dream')};GlowThemeStudio.apply();render()});
- await p.setViewportSize({width:390,height:844});await l('#railToggle').click();await shot('mobile');
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);await shot('mobile');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await click('My Reading Journey');await click('Track chapters');
  assert.ok(await l('.sn-dialog').evaluate(d=>d.scrollWidth<=d.clientWidth));

@@ -107,7 +107,7 @@
   document.querySelector('.fb-sync-actions').append(signOut);
   document.getElementById('editDashboardProfile').remove();
   avatar.onclick=openProfile;
-  window.DashboardProfile={open:openProfile,refresh:updateGreeting};
+  window.DashboardProfile={open:openProfile,refresh:updateGreeting,displayName};
 
   file.onchange=async()=>{
     const photo=file.files[0];
@@ -168,6 +168,7 @@
     else delete state.profile.photo;
     save();
     updateGreeting();
+    window.dispatchEvent(new Event("dashboard:profile-changed"));
     dialog.close();
   };
   window.addEventListener('dashboard:account-changing', () => {

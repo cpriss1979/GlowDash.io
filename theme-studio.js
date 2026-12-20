@@ -60,6 +60,12 @@ addEventListener('dashboard:data-applied',()=>{runtimeKey=null;apply();});
 addEventListener('dashboard:account-changing',()=>{runtimeKey=null;if(sheet)sheet.textContent='';document.querySelectorAll('.ts-dialog').forEach(d=>d.close());});
 function apply(){
  const model=state.redesignAppearance?.studio;if(!sheet){sheet=el('style');sheet.id='themeStudioSurfaces';document.head.append(sheet);}
+ // Leave explicit page surfaces, uploaded images and theme presets intact.
+ const appearance=state.redesignAppearance;
+ const customBody=model?.regions?.Body || imageSrc(imageConfig(model||{},'Body')) ||
+   appearance?.regions?.Body || state.dashboardPersonalization?.regions?.[page]?.Background || state.dashboardPersonalization?.regions?.[page]?.Body ||
+   model?.theme==='oz' || appearance?.selectedTheme==='oz';
+ document.body.toggleAttribute('data-palace-background',!customBody);
  document.body.toggleAttribute('data-pearl-sidebar',sidebarDefault(model));
  document.body.toggleAttribute('data-sidebar-buttons',!!(model?.regions?.Buttons||state.redesignAppearance?.regions?.Buttons));
  document.body.toggleAttribute('data-sidebar-accent',!!(model?.regions?.Accents||state.redesignAppearance?.regions?.Accent));
@@ -324,7 +330,7 @@ function open(){
   menu.append(picker,value,button('Set color',submit),upload,button('Restore '+area,()=>{if(change(area))dismiss();}));
  }
  const swatches={};
- for(const area of ['Body','Sidebar']){
+ for(const area of ['Body']){
   const b=jewel(area,'',()=>show(b,()=>edit(area)));
   b.setAttribute('aria-expanded','false');custom.append(b);swatches[area]=b;
  }
@@ -382,7 +388,7 @@ function open(){
    });
    b.disabled=!model;
    if(model){
-    const stripe=el('i');stripe.style.background=swatch(model,'Sidebar');
+    const stripe=el('i');stripe.style.background=swatch(model,'Body');
     b.querySelector('.ts-face').append(stripe);
    }
    const manage=button('•••',()=>show(manage,()=>nameForm(item)),'ts-manage');

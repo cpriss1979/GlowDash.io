@@ -33,7 +33,7 @@ test('three rows, original artwork, keyboard controls and mobile overflow',async
   assert.match(await p.locator('.ts-frame').first().evaluate(e=>getComputedStyle(e).backgroundImage),/crystal.png/);
   assert.equal(await p.locator('.ts-dialog').evaluate(e=>e.scrollWidth<=e.clientWidth),true);
   assert.equal(await p.locator('.ts-strip').first().evaluate(e=>new Set([...e.children].map(n=>n.offsetTop)).size),1);
-  await click(p,'Body');await click(p,'Sidebar');
+  await click(p,'Body');assert.equal(await p.getByRole('button',{name:'Sidebar',exact:true}).count(),0);
   assert.equal(await p.locator('.ts-dialog input[type=color]').count(),1);
   await p.keyboard.press('Escape');
   assert.equal(await p.locator('.ts-tools').isVisible(),false);
@@ -54,13 +54,13 @@ test('independent surfaces, uploaded images, sparkles and restoration on a retur
   await studio(p);
   await click(p,'Winter Glow');
   await setColor(p,'Body','#101018');
-  await setColor(p,'Sidebar','#ffffff');
-  const colors=()=>p.evaluate(()=>['body>main','body>aside'].map(s=>{
+
+  const colors=()=>p.evaluate(()=>['body>main'].map(s=>{
    const style=getComputedStyle(document.querySelector(s));return [style.backgroundColor,style.color];
   }));
-  assert.deepEqual(await colors(),[['rgb(16, 16, 24)','rgb(255, 255, 255)'],['rgb(255, 255, 255)','rgb(0, 0, 0)']]);
-  for(const area of ['Sidebar','Body']){
-   if(area==='Body')await click(p,area);
+  assert.deepEqual(await colors(),[['rgb(16, 16, 24)','rgb(255, 255, 255)']]);
+  for(const area of ['Body']){
+   if(!await p.locator('.ts-dialog input[type=file]').count())await click(p,area);
    await p.locator('.ts-dialog input[type=file]').setInputFiles(path.join(root,'assets/themes/winter-glow/hero.webp'));
    await p.waitForFunction(area=>state.redesignAppearance.studio.images[area]?.mode==='custom',area);
    assert.match(await p.locator(area==='Body'?'body>main':'body>aside').evaluate(e=>getComputedStyle(e).backgroundImage),/data:image/);
@@ -91,13 +91,13 @@ test('personal themes apply, rename, update, reload and delete independently',as
   await click(p,'Manage Blue');await p.getByLabel('Theme name').fill('Sea');await click(p,'Rename');
   await click(p,'Original Glow');await click(p,'Sea');
   assert.equal(JSON.parse(await appearance(p)).studio.theme,'ocean-glass');
-  await setColor(p,'Sidebar','#142748');
+  await setColor(p,'Body','#142748');
   await click(p,'Manage Sea');await click(p,'Update from current');
   await click(p,'Original Glow');
   await p.reload();
   await p.evaluate(()=>{document.body.classList.remove('fb-account-locked');document.querySelectorAll('[inert]').forEach(n=>n.inert=false);document.querySelector('#fbAccountGate')?.remove()});
   await studio(p);await click(p,'Sea');
-  assert.equal(JSON.parse(await appearance(p)).studio.regions.Sidebar.base,'#142748');
+  assert.equal(JSON.parse(await appearance(p)).studio.regions.Body.base,'#142748');
   await click(p,'Manage Sea');await click(p,'Delete');await click(p,'Confirm delete');
   assert.equal(JSON.parse(await appearance(p)).savedThemes.length,0);
   assert.deepEqual(errors,[]);
