@@ -1,0 +1,33 @@
+/* One shared backdrop for the selected workspaces. Explicit user Body themes
+   remove data-palace-background and continue to take precedence. */
+@layer fairy {
+  body.fairy-shell[data-palace-background]:not([data-dashboard-theme="oz"]):is(
+    [data-glow-page="Calendar"],
+    [data-glow-page="Daily priorities"],
+    [data-glow-page="Projects"],
+    [data-glow-page="Brain Dump"],
+    [data-glow-page="Chores"],
+    [data-glow-page="Recipes"],
+    [data-glow-page="Shopping List"],
+    [data-glow-page="Meal Planner"],
+    [data-glow-page="Wish List"],
+    [data-glow-page="Gift Planner"],
+    [data-glow-page="Exercise"],
+    [data-glow-page="Bookmarks"],
+    [data-glow-page="Focus timer"],
+    [data-glow-page="Time for You"],
+    [data-glow-page="Games"],
+    [data-glow-page="Packing Checklist"],
+    [data-glow-page="Collections"]
+  )>main {
+    background:#d8d5f1 url(assets/woodland-tunnel/tunnel.webp) center top/cover no-repeat!important;
+  }
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts,
+  body.fairy-shell[data-palace-background]:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-palace {
+    background:transparent!important;
+  }
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts::before,
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts::after {
+    background:none!important;
+  }
+}
