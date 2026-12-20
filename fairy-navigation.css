@@ -23,7 +23,7 @@
  .fairy-links button:is(:hover,:focus-visible),.fairy-related button:hover{filter:brightness(1.06)!important}
  .fairy-shell :is(.fairy-links,.fairy-related,.game-choices) button:is([aria-current],[aria-pressed=true]){
    background:linear-gradient(#87397a,#560b69)!important;color:white!important;text-shadow:none!important}
- .fairy-shell .fairy-profile{position:absolute;right:12px;top:8px;z-index:50;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:0 6px;width:188px;padding:4px 8px 4px 4px;border-radius:28px;background:linear-gradient(130deg,#fdfbffec,#d9edfff5,#ffe3f6ed);box-shadow:0 1px 6px #2d183333}
+ .fairy-shell .fairy-profile{position:absolute;left:12px;right:auto;top:8px;z-index:50;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:0 6px;width:188px;padding:4px 8px 4px 4px;border-radius:28px;background:linear-gradient(130deg,#fdfbffec,#d9edfff5,#ffe3f6ed);box-shadow:0 1px 6px #2d183333}
  .fairy-profile button{padding:0!important;margin:0!important;min-height:0!important;background:none!important;box-shadow:none!important;border:none!important;color:#240e51!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:bold 14px Georgia!important;cursor:pointer}
  .fairy-profile .dashboard-profile-avatar{grid-row:1/3;width:42px!important;height:42px!important;display:grid!important;place-items:center;border-radius:50%!important;background:#fffaff!important}
  .fairy-profile .dashboard-profile-avatar :is(img,svg){width:42px!important;height:42px!important;object-fit:cover}
@@ -95,6 +95,9 @@
  .fairy-shell .fairy-profile .dashboard-profile-avatar{grid-column:1!important;grid-row:1/3!important;order:0!important}
  .fairy-profile>button:nth-child(2),.fairy-profile>.date-blessing{grid-column:2!important;text-align:center!important}
  .fairy-shell .fairy-profile .date-blessing :is(#date,#digitalClock){text-align:center!important;letter-spacing:0!important}
+ .fairy-shell .fairy-profile .date-blessing{display:flex!important;flex-direction:column!important}
+ .fairy-shell .fairy-profile .date-blessing #date{order:0!important}
+ .fairy-shell .fairy-profile .date-blessing #digitalClock{order:1!important}
  .fairy-global>button{position:relative;outline:none!important;padding:0!important;box-shadow:none!important;border:0!important;background:transparent!important;border-radius:50%!important}
  .fairy-global>button:focus-visible{outline:3px solid #9fdfff!important;outline-offset:1px!important}
  .fairy-shell .fairy-links button{padding:5px!important;font:600 15px/1.15 Georgia,serif!important}

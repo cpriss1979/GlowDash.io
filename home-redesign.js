@@ -142,19 +142,21 @@
     fairy.append(trigger,menu);
     return fairy;
   }
-  function renderHome(root){const p=prefs(),page=el('section',undefined,'gh-home');
+  function renderHome(root){const p=prefs(),page=el('section',undefined,'gh-home gh-sanctuary');
+    const settings=state.dashboardAppearanceV2?.images?.Overview;
+    if(settings?.mode==='custom'&&settings.src)page.style.setProperty('--sanctuary-image',`url(${JSON.stringify(settings.src)})`);
+    page.dataset.sparkles=p.waterSparkles===false?'off':'on';
+    const water=el('div',undefined,'gh-sanctuary-water');water.setAttribute('aria-hidden','true');
     // Explicit theme surfaces take precedence over the scene and crystal faces.
     const appearanceSettings=state.redesignAppearance;
     const regions=appearanceSettings?.studio?.regions || appearanceSettings?.regions || {};
-    if(!regions.Body) page.classList.add('gh-palace');
-    if(!regions.Containers) page.classList.add('gh-gems');
     const head=el('div',undefined,'gh-heading');
     const menu=el('details',undefined,'gh-menu');
     const trigger=el('summary');
     trigger.setAttribute('aria-label','Customize Home');
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
-    const items=el('div');for(const [label,fn] of [['Banner & Appearance',banner],['Choose Sections',choose],['Arrange Cards',arrange],['Card Appearance',appearance],['Restore Default Layout',reset]])items.append(btn(label,()=>{menu.open=false;fn();}));menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);const hero=el('div',undefined,'gh-banner');paintBanner(hero,p.banner,state.dashboardAppearanceV2?.images?.Overview||{});const grid=el('div',undefined,'gh-grid');grid.dataset.size=p.size;grid.classList.toggle('gh-detailed',p.descriptions||p.live);grid.dataset.hover=p.hover;for(const r of ordered()){const s=find(r),a=el('a',undefined,'gh-card');a.href='#'+encodeURIComponent(r);a.dataset.route=r;a.onclick=e=>{e.preventDefault();go(r);};const text=el('div',undefined,'gh-card-copy');text.append(el('h3',s[1]));if(p.descriptions)text.append(el('p',s[4]));const live=p.live?summary(r):'';if(live)text.append(el('small',live));a.append(art(s,p),text);grid.append(a);}page.append(hero,grid);if(!grid.children.length){const empty=el('div',undefined,'gh-empty');empty.append(el('h2','A little space, just for you'),el('p','Choose the sections you would like to keep close.'),btn('Choose Home Sections',choose));page.append(empty);}page.append(head);root.append(page);}
+    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,head);root.append(page);}
   window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults};
   addEventListener('dashboard:account-changing',()=>document.querySelectorAll('.gh-dialog').forEach(d=>d.close()));
 })();
