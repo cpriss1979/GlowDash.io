@@ -2776,7 +2776,7 @@
       <div class="fu-row">
         <section class="fu-frame">
           <h2>Focus Timer</h2><span>Time for yourself</span>
-          <img src="./assets/focus-unwind/hourglass.png" alt="">
+          <img src="./assets/focus-unwind/ice.webp" alt="">
           <div class="fu-clock">
             <button aria-label="Subtract a minute">−</button>
             <output data-focus-clock aria-label="Time remaining" aria-live="off"></output>
@@ -2792,12 +2792,12 @@
         </button>
         <button class="fu-frame">
           <h2>Games</h2><span>Play and explore</span>
-          <img src="./assets/focus-unwind/games.png" alt="">
+          <img src="./assets/focus-unwind/play.webp" alt="">
         </button>
       </div>`;
     const [joy, games] = scene.querySelectorAll("button.fu-frame");
     joy.onclick = () => go("Time for You");
-    games.onclick = () => go("Games");
+    games.onclick = () => { go("Games"); document.getElementById("glowPlayTab")?.click(); };
     const presets = scene.querySelector(".fu-minutes");
     const [minus, plus, start, reset] = scene.querySelectorAll("section button");
     const duration = () => t.minutes[t.mode];
@@ -2859,7 +2859,7 @@
       update();
     };
     timerOptions(scene.querySelector("details"), t);
-    scene.append(window.GlowHome.homeFairy());
+
     root.append(scene);
     update();
   }

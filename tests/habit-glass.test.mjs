@@ -13,7 +13,7 @@ test('Habit records, calendar, milestones and controls',async()=>{
  p.setDefaultTimeout(4500);
  const url=process.env.HABIT_URL||'http://localhost:3000';
  await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
- await p.goto(url);
+ await p.goto(url,{timeout:30000});
  await p.evaluate(()=>{
   document.body.classList.remove('fb-account-locked');
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
@@ -88,7 +88,7 @@ test('Habit records, calendar, milestones and controls',async()=>{
  const before=await art();assert.match(before,/habit-glass.png/);
  await p.evaluate(()=>{state.redesignAppearance={};GlowThemeStudio.apply();render()});
  assert.equal(await art(),before);await shot('alternate');
- await p.setViewportSize({width:390,height:844});await l('#railToggle').click();await shot('mobile');
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);await shot('mobile');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

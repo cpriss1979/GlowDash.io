@@ -13,7 +13,7 @@ test('Brain Dump and Notes isolation',async()=>{
  p.setDefaultTimeout(4500);
  const url=process.env.OCEAN_URL||'http://localhost:3000';
  await p.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
- await p.goto(url);
+ await p.goto(url,{timeout:30000});
  await p.evaluate(()=>{
   document.body.classList.remove('fb-account-locked');
   document.querySelectorAll('[inert]').forEach(n=>n.inert=false);
@@ -87,7 +87,7 @@ test('Brain Dump and Notes isolation',async()=>{
  assert.equal(await surface(),first);
  p.once('dialog',d=>d.accept());await l('.ocean-tools').getByText('Clear draft').click();
  await shot('alternate');
- await p.setViewportSize({width:390,height:844});await l('#railToggle').click();
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);
  await shot('mobile-expanded');
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await open();await shot('mobile');

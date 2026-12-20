@@ -1,0 +1,211 @@
+/* First layer takes precedence over legacy important rail and theme geometry. */
+@layer fairy {
+ /* Home's original responsive size, measured against the viewport on every route. */
+ body.fairy-shell { --guide:min(clamp(190px,35dvh,410px),26vw);--fairy-width:var(--guide);--rail-width:0px; }
+ @media(max-width:850px){body.fairy-shell{--guide:min(220px,65vw,38dvh)}}
+ @media(max-height:480px){body.fairy-shell{--guide:min(26vw,32dvh)}}
+ body.fairy-shell>aside, .fairy-shell #mobileNavToggle, .fairy-shell #railToggle,
+ .fairy-shell #appMobileHeader, .fairy-shell .glow-bottom-nav, .fairy-shell .app-bottom-nav,
+ .fb-account-locked :is(.fairy-global,.fairy-profile){display:none!important}
+ body.fairy-shell>main {width:100%!important;max-width:none!important;margin-inline:0!important;left:0!important;min-width:0!important}
+ .fairy-global{position:fixed!important;bottom:4px!important;left:2px!important;width:var(--guide)!important;z-index:1000;pointer-events:none}
+ .fairy-global>button{width:100%!important;min-width:0!important;height:auto!important;pointer-events:auto}
+ .fairy-global img{width:100%!important;height:auto!important;max-height:none!important}
+ .fairy-global .gh-fairy-nav{
+   width:min(296px,calc(100vw - 22px))!important;padding:44px 23px 30px!important;
+   background:center/100% 100% no-repeat url(assets/focus-unwind/frame.png),radial-gradient(ellipse,#fff6fe,#eadfffbb 74%,transparent 75%)!important;
+   border:0!important;box-shadow:none!important;backdrop-filter:none!important;overflow:hidden;pointer-events:auto;
+   filter:drop-shadow(0 5px 10px #2a0c5766);grid-template-rows:minmax(0,1fr)
+ }
+ .fairy-global .gh-fairy-nav:before{content:'';position:absolute;inset:0 0 auto;height:54px;background:center/contain no-repeat url(assets/focus-unwind/bow.png);pointer-events:none}
+ .fairy-links{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ae82bc transparent;background:#ffeffced;border-radius:20px;padding:5px}
+ .fairy-links button{font:600 15px/1.12 Georgia,serif!important;margin:0 0 3px!important;min-height:30px!important;padding:4px 6px!important;white-space:normal!important}
+ .fairy-links button:is(:hover,:focus-visible),.fairy-related button:hover{filter:brightness(1.06)!important}
+ .fairy-shell :is(.fairy-links,.fairy-related,.game-choices) button:is([aria-current],[aria-pressed=true]){
+   background:linear-gradient(#87397a,#560b69)!important;color:white!important;text-shadow:none!important}
+ .fairy-shell .fairy-profile{position:absolute;right:12px;top:8px;z-index:50;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:0 6px;width:188px;padding:4px 8px 4px 4px;border-radius:28px;background:linear-gradient(130deg,#fdfbffec,#d9edfff5,#ffe3f6ed);box-shadow:0 1px 6px #2d183333}
+ .fairy-profile button{padding:0!important;margin:0!important;min-height:0!important;background:none!important;box-shadow:none!important;border:none!important;color:#240e51!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:bold 14px Georgia!important;cursor:pointer}
+ .fairy-profile .dashboard-profile-avatar{grid-row:1/3;width:42px!important;height:42px!important;display:grid!important;place-items:center;border-radius:50%!important;background:#fffaff!important}
+ .fairy-profile .dashboard-profile-avatar :is(img,svg){width:42px!important;height:42px!important;object-fit:cover}
+ .fairy-profile [hidden]{display:none!important}
+ .fairy-profile .date-blessing{display:block!important;margin:0!important;padding:0!important;position:static!important;text-align:center!important;background:none!important;width:auto!important;box-shadow:none!important}
+ .fairy-profile :is(#date,#digitalClock){display:block!important;font:500 11px/1.13 system-ui!important;white-space:normal!important;color:#231c51!important;text-shadow:none!important}
+ .fairy-shell .gh-home .gh-heading{right:210px!important;top:6px!important}
+ .fairy-shell .gh-home{--fairy-width:var(--guide)}
+ .fairy-related,.game-choices{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;grid-column:1/-1;margin:6px 0 14px}
+ .fairy-related button,.game-choices button{border-radius:23px!important;background:linear-gradient(165deg,#fff,#ffdef0,#dce6ff)!important;color:#28134a!important;padding:8px 14px!important;border:1px solid white!important;box-shadow:0 2px 6px #492b6833!important;cursor:pointer}
+ .game-choices button{display:grid;place-items:center;gap:5px;font:600 15px Georgia!important;flex:1 0 122px}
+ .game-choices i{width:78px;aspect-ratio:1;display:block;background:url(assets/focus-unwind/categories.webp) no-repeat;background-size:200% 300%}
+ .glow-game-grid>[hidden]{display:none!important}
+ .fairy-shell .fu-row{margin-left:calc(var(--guide) - 4px)!important;margin-right:1%!important}
+ .fairy-shell .fu-row .fu-frame{margin:0!important;justify-content:flex-start!important;gap:min(.65cqw,1vh)}
+ .fairy-shell .fu-frame>img{margin:0!important;object-fit:contain!important;box-shadow:none}
+ .fairy-shell .fu-frame h2{font-size:min(3.65cqw,6vh)!important}
+ .fairy-shell button.fu-frame>img{box-shadow:0 2px 12px #7e339d66}
+ .fairy-shell button.fu-frame:last-child>img{box-shadow:none}
+ .fairy-shell .fu-row .fu-frame{min-height:0!important}
+ .fairy-shell .fu-page .fu-banner{margin-top:9vh}
+ @container(max-width:900px){
+   .fairy-shell .fu-row{margin:0 auto}
+   .fairy-shell .fu-frame h2{font-size:min(12cqw,60px)!important}
+ }
+ @media(max-width:600px){
+  .fairy-shell .gh-home .gh-heading{right:202px!important}
+  .fairy-shell .gh-home .gh-menu>div{right:-180px!important}
+ }
+}
+@layer fairy {
+ .fairy-shell .fairy-related button{width:auto!important;flex:0 1 auto!important;min-height:34px!important}
+ .fairy-shell .fairy-profile #date{text-transform:none!important;font-size:10px!important}
+ .fairy-shell .fairy-profile #digitalClock{font-weight:600!important}
+ .fairy-shell .fairy-profile button:nth-child(2){width:100%!important}
+ .fairy-shell .gh-fairy-nav{isolation:isolate}
+ .fairy-shell .gh-fairy-nav .fairy-links{position:relative}
+ .fairy-shell .gh-fairy-nav:before{z-index:1}
+ .fairy-shell .fairy-links button{height:auto!important}
+ .fairy-shell .game-choices button{width:auto!important}
+ .fairy-shell .fu-frame img{background:transparent!important;border:none!important}
+ .fairy-shell .fu-page .fu-row .fu-frame{filter:drop-shadow(0 5px 6px #21096050)!important}
+ .fairy-shell .fu-page .fu-row .fu-frame:hover{filter:brightness(1.04) drop-shadow(0 4px 9px #77347888)!important}
+ .fairy-shell .fu-page .fu-row .fu-frame:before{inset:5% 6% 4%!important}
+ .fairy-shell .fu-page .fu-row button.fu-frame>img{transform:translateY(12%) scale(1.23);margin-top:1cqw!important}
+ .fairy-shell .fu-page .fu-row section.fu-frame>img{transform:scale(1.23) translateY(10%);margin-bottom:2.2cqw!important}
+ .fairy-shell .fu-row .fu-frame{padding-block:min(3.4cqw,5vh)!important}
+ .fairy-shell .fu-page .fu-row .fu-frame>img{height:min(11cqw,15vh)!important;width:min(11cqw,15vh)!important}
+ .fairy-shell .fu-page .fu-row .fu-frame{gap:min(.5cqw,.9vh)}
+ .fairy-shell .fu-page .fu-row .fu-frame>h2{line-height:1.08!important}
+ .fairy-shell .fu-page .fu-row .fu-frame>details{font-size:14px!important}
+ @media screen {
+  /* Keep dense workspaces clear of both corner controls. */
+  .fairy-shell:not([data-glow-page="Overview"],[data-glow-page="Focus timer"])>main{
+    padding-top:70px!important;padding-bottom:0!important;box-sizing:border-box;min-height:100dvh!important;
+  }
+  .fairy-shell:not([data-glow-page="Overview"],[data-glow-page="Focus timer"]) #content{
+    max-height:calc(100dvh - 78px - var(--guide))!important;
+    overflow:auto!important;scroll-padding:12px;min-height:0!important;
+    grid-auto-rows:max-content;align-content:start;
+  }
+  .fairy-shell .rose-book{--height:max(645px,100dvh - 78px - var(--guide))!important}
+ }
+ @container(max-width:900px){
+  .fairy-shell .fu-page .fu-row .fu-frame{padding-block:65px!important;gap:10px}
+ }
+}
+@layer fairy {
+ .fairy-shell .fairy-profile .dashboard-profile-avatar{grid-column:1!important;grid-row:1/3!important;order:0!important}
+ .fairy-profile>button:nth-child(2),.fairy-profile>.date-blessing{grid-column:2!important;text-align:center!important}
+ .fairy-shell .fairy-profile .date-blessing :is(#date,#digitalClock){text-align:center!important;letter-spacing:0!important}
+ .fairy-global>button{position:relative;outline:none!important;padding:0!important;box-shadow:none!important;border:0!important;background:transparent!important;border-radius:50%!important}
+ .fairy-global>button:focus-visible{outline:3px solid #9fdfff!important;outline-offset:1px!important}
+ .fairy-shell .fairy-links button{padding:5px!important;font:600 15px/1.15 Georgia,serif!important}
+ .fairy-shell .fu-row{margin-bottom:1vh!important}
+ .fairy-shell .fu-page .fu-row .fu-frame{padding-bottom:min(3cqw,5vh)!important}
+ .fairy-shell .fu-page .fu-row .fu-frame>details{position:relative;z-index:1}
+ @media(max-width:900px){
+  .fairy-shell .fu-page{min-height:100dvh;overflow:hidden}
+  .fairy-shell .fu-page .fu-banner{margin:100px auto 4px!important}
+  .fairy-shell .fu-page .fu-row{flex:1 1 auto;min-height:0;grid-auto-rows:max-content;overflow:auto;scroll-padding:10px;margin:0 auto!important;overscroll-behavior-y:auto}
+  .fairy-shell .fu-page{height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--guide) + 7px)}
+  .fairy-shell .fu-page .fu-row .fu-frame{padding-bottom:70px!important}
+  .fairy-shell .fu-page .fu-row .fu-frame>img{height:125px!important;width:125px!important}
+  .fairy-shell .fu-page .fu-row .fu-frame{gap:6px}
+  .fairy-shell .fu-page .fu-row .fu-frame>h2{font-size:clamp(35px,10cqw,55px)!important}
+ }
+ @media(max-height:600px) and (max-width:900px){
+  .fairy-shell .fu-page .fu-banner{margin-top:65px!important;padding:0}
+  .fairy-shell .fu-page .fu-banner:before{display:none}
+  .fairy-shell .fu-page .fu-banner h1{font-size:32px!important}
+ }
+ @media print{.fairy-global,.fairy-profile,.fairy-related{display:none!important}}
+}
+/* Use the master silhouette for all palettes. Only fabric and wings can
+   receive the tinted copy. The butterfly, crown, skin and curls stay clear. */
+@layer fairy {
+ .fairy-shell:is([data-glow-page="Bible"],[data-glow-page="Games"],[data-glow-page="Projects"],[data-glow-page="Exercise"],[data-glow-page="Collections"],[data-glow-page="Packing Checklist"]) {--fabric-strength:.77;--fabric:-52deg}
+ .fairy-shell:is([data-glow-page="Finances"],[data-glow-page="Calendar"],[data-glow-page="Brain Dump"],[data-glow-page="Chores"],[data-glow-page="Shopping List"],[data-glow-page="Recipes"],[data-glow-page="Meal Planner"]) {--fabric-strength:.77;--fabric:-110deg}
+ .fairy-shell:is([data-glow-page="Wish List"],[data-glow-page="Gift Planner"],[data-glow-page="Badges"]){--fabric-strength:.77;--fabric:23deg}
+ .fairy-global>button::after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:center/contain no-repeat url(assets/aurora-palace/fairy.png)!important;
+   clip-path:url(#fairy-fabric);filter:hue-rotate(var(--fabric,0deg));opacity:var(--fabric-strength,0);
+ }
+}
+@layer fairy {
+ /* Reuse the Home scene across the full canvas, behind each page's artwork. */
+ body.fairy-shell[data-palace-background]:not([data-dashboard-theme="oz"])>main {
+   background:#97bcf2 url(assets/aurora-palace/palace.png) center/100% 100dvh fixed no-repeat!important;
+ }
+ body.fairy-shell[data-palace-background]:not([data-dashboard-theme="oz"]) #content {
+   background-color:transparent!important;
+ }
+ @media(max-width:700px){
+  body.fairy-shell[data-palace-background]:not([data-dashboard-theme="oz"])>main{background-size:cover!important}
+ }
+}
+@layer fairy {
+ @media screen {
+  .fairy-shell #content.coastal-finance{box-sizing:border-box!important}
+  .fairy-shell #content.coastal-finance .finance-footer nav{
+    padding:12px clamp(10px,10vw,160px)!important;justify-content:center!important;
+    background:#f1f7f8ee!important;border-radius:14px!important
+  }
+  .fairy-shell[data-palace-background] #content.coastal-finance{background:#eef9ffbd!important}
+ }
+}
+@layer fairy {
+ @media(max-width:900px){
+  .fairy-shell .fu-page .fu-row .fu-frame{min-height:clamp(420px,55dvh,630px)!important;padding-block:48px!important}
+  .fairy-shell .fu-page .fu-row button.fu-frame>img{height:auto!important;width:95%!important}
+  .fairy-shell .fu-page .fu-row section.fu-frame>img{height:min(115px,13dvh)!important}
+  .fairy-shell .fu-page .fu-row button.fu-frame{justify-content:center!important}
+ }
+ @media(min-width:901px) and (min-aspect-ratio:17/10){
+  .fairy-shell .fu-page .fu-row{width:min(84%,155vh);justify-self:start;margin:0 0 1vh calc(var(--guide) - 4px)!important;max-width:calc(99vw - var(--guide))}
+  .fairy-shell .fu-page .fu-banner{padding-block:0!important}
+ }
+}
+@layer fairy {
+ @media(max-width:900px){
+  .fairy-shell .fu-page .fu-row .fu-frame>img{transform:none!important;margin:0!important}
+  .fairy-shell .fu-page .fu-row button.fu-frame>img{width:90%!important;max-height:60%!important}
+  .fairy-shell .fu-page .fu-row .fu-frame{align-self:stretch;justify-content:center!important}
+ }
+}
+@layer fairy {
+ .fairy-shell .fairy-global,.fairy-shell .fairy-global>button,.fairy-shell .fairy-global>button>img{
+   box-sizing:border-box!important;width:var(--guide)!important;max-width:none!important;height:auto!important;aspect-ratio:1261/1247!important;
+ }
+ .fairy-shell .fairy-global>button:not(:focus-visible),.fairy-shell .fairy-global>button>img{border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important}
+ .fairy-shell .fu-page .fu-row button.fu-frame:last-child>img{box-shadow:none!important}
+ @media(min-width:901px){
+  .fairy-shell .fu-page .fu-row .fu-frame{padding-inline:3.25cqw!important}
+  .fairy-shell .fu-page .fu-row .fu-frame>h2{font-size:min(3.25cqw,5.4vh)!important}
+  .fairy-shell .fu-page .fu-row .fu-frame .fu-clock output{font-size:2.65cqw!important}
+ }
+ @media(max-width:850px){
+  .fairy-shell .gh-home .gh-grid{max-height:calc(100dvh - var(--guide) - 105px);overflow-y:auto;scroll-padding:10px;margin-bottom:0!important;padding-block:12px!important}
+  .fairy-shell .fu-page .fu-row .fu-frame{padding-block:43px!important;gap:4px}
+  .fairy-shell .fu-page .fu-row section.fu-frame>img{height:min(86px,10dvh)!important}
+ }
+}
+@layer fairy {
+ /* Tall workspaces use the room beside the gown on wide screens. Keep the
+    canvas full bleed and let long documents scroll with the window. */
+ @media screen and (min-width:1050px) {
+  .fairy-shell:not([data-glow-page="Overview"],[data-glow-page="Focus timer"]) #content {
+    max-height:none!important;overflow:visible!important;box-sizing:border-box;
+    width:calc(100% - var(--guide) - 8px)!important;margin-left:auto!important;margin-right:0!important;
+  }
+  .fairy-shell .rose-book{--height:max(645px,100dvh - 78px)!important}
+ }
+}
+@layer fairy {
+ @media(max-width:600px){
+  .fairy-shell .fu-page .fu-row section.fu-frame{padding-block:34px!important;gap:3px}
+  .fairy-shell .fu-page .fu-row section.fu-frame>img{height:72px!important}
+  .fairy-shell .fu-page .fu-row .fu-frame{min-height:clamp(395px,49dvh,475px)!important}
+  .fairy-shell .fu-page .fu-row .fu-frame :is(button,input[type=number]){padding-block:5px!important}
+  .fairy-shell .fu-page .fu-clock output{font-size:30px!important}
+  .fairy-shell .fu-page .fu-row .fu-frame h2{font-size:34px!important}
+ }
+}

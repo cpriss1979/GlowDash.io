@@ -29,6 +29,34 @@
   const relaxTitle=document.createElement('h3');relaxTitle.textContent='Relax & Unwind';const intro=document.createElement('p');intro.className='activity-message';intro.textContent='Explore at your own pace. No countdowns or scores. Sound starts off.';relax.append(relaxTitle,intro);const newRelax=document.createElement('div');newRelax.className='glow-game-grid';relax.append(newRelax);
   entries.forEach(entry=>{const b=button('',()=>open(entry.id),'glow-game-tile');b.dataset.activity=entry.id;b.dataset.libraryId=entry.id;const symbol=document.createElement('span');symbol.setAttribute('aria-hidden','true');symbol.textContent=entry.symbol;const name=document.createElement('strong');name.textContent=entry.name;const description=document.createElement('small');description.textContent=entry.description;b.append(symbol,name,description);(entry.category==='play'?newPlay:newRelax).append(b)});
   oldTiles.forEach(tile=>(tile.dataset.category==='relax'?newRelax:newPlay).append(tile));for(const grid of [newPlay,newRelax])grid.append(...[...grid.children].sort((a,b)=>a.querySelector('strong').textContent.localeCompare(b.querySelector('strong').textContent)));
+  const groups=[
+    ['Card Games',['Blackjack','Uno']],
+    ['Puzzles',['Glow Maze','Water Sort']],
+    ['Matching Games',['Memory Match']],
+    ['Brain Games',['Chess','Minesweeper','Tic-Tac-Toe']],
+    ['Word Games',['Hangman']],
+    ['Classic Games',['Bingo','Bowling','Break Glass','Milk Jug Toss','Pong','Tetris']]
+  ];
+  const categories=document.createElement('div');
+  categories.className='game-choices';
+  const tiles=[...newPlay.children];
+  function select(selected){
+    const filter=groups[selected]?.[1];
+    for(const tile of tiles){
+      const title=tile.querySelector('strong').textContent.trim().toLowerCase();
+      tile.hidden=!!filter&&!filter.some(name=>name.toLowerCase()===title);
+    }
+    [...categories.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+  }
+  groups.forEach(([label],i)=>{
+    const b=button(label,()=>select(b.getAttribute('aria-pressed')==='true'?-1:i));
+    const art=document.createElement('i');
+    art.style.backgroundPosition=(i%2)*100+'% '+Math.floor(i/2)*50+'%';
+    b.prepend(art);
+    categories.append(b);
+  });
+  select(-1);
+  newPlay.before(categories);
   const tabs=document.createElement('div');tabs.className='activity-category-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Game categories');
   const playButton=button('Play & Puzzles',()=>choose('play',true)),relaxButton=button('Relax & Unwind',()=>choose('relax',true));playButton.id='glowPlayTab';relaxButton.id='glowRelaxTab';playButton.setAttribute('role','tab');relaxButton.setAttribute('role','tab');playButton.setAttribute('aria-controls',play.id);relaxButton.setAttribute('aria-controls',relax.id);play.setAttribute('aria-labelledby',playButton.id);relax.setAttribute('aria-labelledby',relaxButton.id);tabs.append(playButton,relaxButton);
   function choose(category,persist=false){const relaxing=category==='relax';play.hidden=relaxing;relax.hidden=!relaxing;playButton.setAttribute('aria-selected',String(!relaxing));relaxButton.setAttribute('aria-selected',String(relaxing));playButton.tabIndex=relaxing?-1:0;relaxButton.tabIndex=relaxing?0:-1;if(persist){state.glowActivities??={};state.glowActivities._settings={...(state.glowActivities._settings||{}),category};save()}}
