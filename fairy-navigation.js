@@ -1,7 +1,7 @@
 // Group existing routes without changing their records or bookmark names.
 (() => {
   const destinations = [
-    ['Home','Overview'], ['Calendar','Calendar'], ['Finance','Finances'], ['Bible','Bible'],
+    ['My Sanctuary','Overview'], ['Calendar','Calendar'], ['Finance','Finances'], ['Bible','Bible'],
     ['Tasks & Projects','Daily priorities','Projects'], ['Journal','Journal'], ['My Glow','Blog'],
     ['Brain Dump','Brain Dump'], ['Habit Tracker','Habit Tracker'], ['Chores','Chores'],
     ['Recipes, Grocery List & Meal Planner','Recipes','Shopping List','Meal Planner'],

@@ -1,0 +1,44 @@
+@layer fairy {
+  body.fairy-shell[data-glow-page="Finances"][data-palace-background]:not([data-dashboard-theme="oz"])>main{background:#63301f url(assets/finance-desk/wood.webp) center/cover no-repeat!important}
+  body.fairy-shell[data-glow-page="Finances"][data-palace-background] #content.coastal-finance{background:#63301f url(assets/finance-desk/wood.webp) center/cover no-repeat!important}
+}
+@layer coastal-finance {
+  #content.coastal-finance{background:#63301f url(assets/finance-desk/wood.webp) center top/cover no-repeat!important;color:#1a2447!important;padding:clamp(16px,2vw,30px)!important;border-radius:0!important;min-height:100dvh!important}
+  .fairy-shell[data-palace-background] #content.coastal-finance{background:#63301f url(assets/finance-desk/wood.webp) center top/cover no-repeat!important}
+  .coastal-finance :is(.finance-monthly-outlook,.finance-user-summary,.wb-panel:not(.finance-account-panel),.cf-card,.wb-schedule-block){
+    background:linear-gradient(110deg,#fff9efd9,#fffbf1f7 30%,#fff5e8f2 80%,#f9eee4e8),repeating-linear-gradient(0deg,transparent 0 26px,#9277790e 27px)!important;
+    border:1px solid #d3b5ae!important;border-radius:7px!important;
+    box-shadow:0 3px 12px #32170d50,inset 0 0 0 2px #fff8eea8!important;
+    color:#19244d!important;padding:clamp(12px,1.4vw,22px)!important;
+    position:relative!important;
+  }
+  .coastal-finance :is(.finance-monthly-outlook,.finance-user-summary,.wb-panel:not(.finance-account-panel))::before{
+    content:"❧";position:absolute;top:2px;left:7px;color:#918ba9;font:18px Georgia,serif;pointer-events:none;text-shadow:0 1px white;
+  }
+  .coastal-finance :is(.finance-monthly-outlook,.finance-user-summary,.wb-panel:not(.finance-account-panel))::after{
+    content:"❧";position:absolute;right:7px;bottom:2px;color:#918ba9;font:18px Georgia,serif;transform:rotate(180deg);pointer-events:none;text-shadow:0 1px white;
+  }
+  .coastal-finance .finance-monthly-outlook{margin:0 0 16px!important}
+  .coastal-finance .finance-monthly-outlook>summary{display:list-item!important;width:100%!important;text-align:center!important;font:italic 700 clamp(21px,2.2vw,30px) Georgia,serif!important;color:#1c2152!important;padding:0 0 6px!important;background:transparent!important}
+  .coastal-finance .finance-outlook-tools{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin:0 0 7px!important}
+  .coastal-finance .finance-outlook-tools label{display:flex!important;flex-direction:row!important;align-items:center!important;white-space:nowrap!important;color:#1c2152!important;font:600 14px Georgia,serif!important}
+  .coastal-finance .finance-outlook-tools select{min-height:29px!important;padding:2px 8px!important;background:#fff9f2!important;border-color:#b9a3b7!important}
+  .coastal-finance .finance-outlook-scroll{overflow-x:auto!important;max-width:100%!important}
+  .coastal-finance .finance-outlook-table{border-collapse:collapse!important;width:100%!important;font:14px/1.25 Georgia,serif!important}
+  .coastal-finance .finance-outlook-table :is(th,td){padding:4px 9px!important;border-bottom:1px solid #a889893d!important;white-space:nowrap!important;text-align:right!important;color:#1c2446!important}
+  .coastal-finance .finance-outlook-table :is(th,td):first-child{text-align:left!important}
+  .coastal-finance .finance-outlook-table th{background:#f4e7e0b3!important;font-weight:700!important}
+  .coastal-finance .finance-outlook-table td.finance-outlook-shortfall{color:#a32149!important;font-weight:700!important}
+  .coastal-finance .finance-outlook-table td.finance-outlook-negative{color:#7d5975!important}
+  .coastal-finance .finance-outlook-table button{text-align:left!important;font:600 14px Georgia,serif!important;color:#1e2758!important;padding:1px 4px!important;min-height:22px!important}
+  .coastal-finance .finance-outlook-table tr[aria-current="true"] td{background:#e9d9e6a8!important}
+  .coastal-finance .finance-monthly-outlook>small{display:block!important;margin-top:8px!important;color:#514c62!important}
+  .coastal-finance .finance-owner-grid{align-items:start!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))!important}
+  .coastal-finance .finance-user-summary{height:auto!important;align-self:start!important}
+  .coastal-finance :is(.wb-panel h2,.finance-user-summary h2,.cf-card h2){font:italic 700 clamp(19px,1.8vw,27px) Georgia,serif!important;color:#19224d!important;text-align:center!important}
+  .coastal-finance :is(.wb-table,.cf-table) :is(th,td){border-bottom-color:#a8898959!important}
+  .coastal-finance :is(.wb-table,.cf-table) th{background:#f6eae1cc!important;color:#333756!important}
+  .coastal-finance :is(.finance-toolbar,.finance-title-links,.finance-footer nav){background:#fff5eddf!important;border:1px solid #c6aaa9!important;border-radius:9px!important;padding:7px 12px!important;box-shadow:0 2px 7px #37150f43!important}
+  .coastal-finance :is(.finance-toolbar,.finance-title-links,.finance-footer) :is(button,a,select){color:#24234f!important;font-family:Georgia,serif!important}
+  .coastal-finance :is(button,a,summary):hover{background:#e9d8eecb!important}
+}

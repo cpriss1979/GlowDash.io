@@ -1,0 +1,14 @@
+@layer fairy {
+  body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/sanctuary/forest.webp) center/cover no-repeat!important}
+  body.fairy-shell[data-glow-page="Overview"] #content{padding:0!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}
+}
+@layer aurora {
+  body.glow-redesign #content .gh-sanctuary{position:relative;display:block;min-height:100dvh;width:100%;padding:0!important;background:var(--sanctuary-image,transparent) center/cover no-repeat!important;isolation:isolate}
+  .gh-sanctuary .gh-heading{position:absolute;z-index:5}
+  .gh-sanctuary .gh-sanctuary-water{position:absolute;left:24%;right:10%;top:69%;bottom:5%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 17% 86%,transparent)}
+  .gh-sanctuary-water::before,.gh-sanctuary-water::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#e9f6ff 0 1.5px,transparent 3px);background-size:87px 59px,139px 91px;opacity:0}
+  .gh-sanctuary[data-sparkles="on"] .gh-sanctuary-water::before{animation:sanctuary-water-glimmer 6s ease-in-out infinite}
+  .gh-sanctuary[data-sparkles="on"] .gh-sanctuary-water::after{animation:sanctuary-water-glimmer 7s ease-in-out 2s infinite reverse}
+  @keyframes sanctuary-water-glimmer{0%,100%{opacity:0}45%,55%{opacity:.55}}
+  @media(prefers-reduced-motion:reduce){.gh-sanctuary-water::before,.gh-sanctuary-water::after{animation:none!important;opacity:0!important}}
+}

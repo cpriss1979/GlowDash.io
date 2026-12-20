@@ -2021,6 +2021,50 @@ function reserveMetric(account,label,total,entries){
  })};value.addEventListener('click',open);value.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')open(ev)});return metric;
 }
 let lastScope,periodOffset=0;
+let outlookYear=null;
+function monthlyOutlook(){
+ const year=outlookYear||Number(billMonth.slice(0,4));
+ const section=e('details',undefined,'finance-monthly-outlook');section.open=true;
+ const heading=e('summary','Monthly Outlook');section.append(heading);
+ const tools=e('div',undefined,'finance-outlook-tools');
+ const firstYear=Math.min(Number(today().slice(0,4))-1,year),lastYear=Math.max(Number(today().slice(0,4))+3,year);
+ const years=select('outlookYear',Array.from({length:lastYear-firstYear+1},(_,i)=>{const value=String(firstYear+i);return [value,value]}),String(year));
+ years.setAttribute('aria-label','Outlook year');years.onchange=()=>{outlookYear=Number(years.value);render()};
+ tools.append(field('Year',years),e('small','Estimated left after planned activity. Select a month to open its ledger.'));
+ section.append(tools);
+ const accountList=activeAccounts();
+ const table=e('table',undefined,'finance-outlook-table');
+ const head=e('thead'),headRow=e('tr');
+ for(const label of ['Month',...accountList.map(a=>a.name+(a.type==='savings'?' (savings)':'')),'Combined checking','Remaining month change'])headRow.append(e('th',label));
+ head.append(headRow);table.append(head);
+ const body=e('tbody'),start=today();
+ for(let i=1;i<=12;i++){
+  const month=year+'-'+String(i).padStart(2,'0'),end=T.monthEnd(month),historical=end<start;
+  const source=historical?balanceModelOn(m,end):m;
+  const base=historical?end:start;
+  const report=C.forecast(source,base,Math.max(0,C.day(end)-C.day(base)));
+  const row=e('tr');if(month===billMonth)row.setAttribute('aria-current','true');
+  const monthCell=e('td'),open=b(monthName(month),()=>changeMonth(month));open.setAttribute('aria-label','Open '+monthName(month,true)+' financial information');monthCell.append(open);row.append(monthCell);
+  let combined=0,complete=accountList.some(a=>a.type!=='savings'),short=false;
+  for(const account of accountList){
+   const projection=[...report.accounts,...report.savings].find(a=>a.id===account.id);
+   const amount=projection?.projected==null?null:projection.projected-(account.type==='savings'?0:projection.cushion||0);
+   const cell=e('td',amount==null?'Not set':dollars(amount));
+   if(amount!=null&&amount<0){cell.classList.add('finance-outlook-shortfall');short=true}
+   if(account.type!=='savings'){if(amount==null)complete=false;else combined+=amount}
+   row.append(cell);
+  }
+  const total=e('td',complete?dollars(combined):'Not set');
+  if(short||complete&&combined<0)total.classList.add('finance-outlook-shortfall');
+  row.append(total);
+  const change=historical?null:report.household.filter(item=>item.date.slice(0,7)===month).reduce((sum,item)=>sum+item.delta,0);
+  const changeCell=e('td',change==null?'—':dollars(change));if(change!=null&&change<0)changeCell.classList.add('finance-outlook-negative');
+  row.append(changeCell);body.append(row);
+ }
+ table.append(body);const scroll=e('div',undefined,'finance-outlook-scroll');scroll.append(table);section.append(scroll);
+ section.append(e('small','Combined checking carries balances forward and deducts protected cushions. Remaining month change shows the planned net movement from today onward. Both are estimates, not available cash. Savings remain separate.'));
+ return section;
+}
 function financePeriodMode(){try{return localStorage.getItem(preferenceKey()+'-period')==='month'?'month':'paycheck'}catch{return 'paycheck'}}
 function periodDetails(menu,a,period){
  const detail=e('details',undefined,'wb-period-detail');detail.append(e('summary','View calculation'));
@@ -2034,6 +2078,7 @@ function periodDetails(menu,a,period){
 
 function workbook(root,report){
  root.classList.add('budget-sheet');
+ root.append(monthlyOutlook());
  const end=T.monthEnd(billMonth),pastMonth=end<today(),currentMonth=billMonth===today().slice(0,7);
  const periodMode=financePeriodMode();
  const planStart=pastMonth?billMonth+'-01':today();
