@@ -48,6 +48,7 @@
     lastOwner = null;
   const aliases = {
     "Grocery List": "Shopping List",
+    "Focus & Unwind": "Focus timer",
     "Little Joys": "Time for You",
     Notes: "Quick notes",
     Tasks: "Daily priorities",
@@ -2719,36 +2720,7 @@
     output.setAttribute("aria-label", "Time remaining");
     ring.append(output);
     p.append(ring);
-    const task = node("select");
-    task.setAttribute("aria-label", "Choose something to focus on");
-    task.add(new Option("Choose a task (optional)", ""));
-    for (const [key, label] of [
-      ["priorities", "Task"],
-      ["projects", "Project"],
-      ["chores", "Chore"],
-      ["notes", "Brain Dump"],
-    ])
-      for (const x of data(key).filter(
-        (x) =>
-          !x.archived &&
-          !x.done &&
-          (key !== "notes" || x.noteSection === "brain-dump"),
-      ))
-        task.add(new Option(label + " · " + titleOf(x), key + ":" + x.id));
-    task.value = t.task || "";
-    task.onchange = () => {
-      t.task = task.value;
-      save();
-    };
-    const quick = node("input");
-    quick.placeholder = "Or enter a quick task";
-    quick.setAttribute("aria-label", "Quick focus task");
-    quick.value = t.quick || "";
-    quick.onchange = () => {
-      t.quick = quick.value;
-      save();
-    };
-    p.append(line(task, quick));
+    timerOptions(p, t, modes);
     const controls = line(
       button(
         t.end
@@ -2790,6 +2762,138 @@
       ),
     );
     p.append(controls);
+    root.append(p);
+    tickTimer();
+  }
+  function unwind(root) {
+    const t = timerModel();
+    const scene = node("section", undefined, "fu-page");
+    const appearance = state.redesignAppearance;
+    if (appearance?.studio?.images?.Body?.mode !== "custom" && !(appearance?.studio?.regions || appearance?.regions)?.Body && document.body.dataset.dashboardTheme !== "oz")
+      scene.classList.add("fu-palace");
+    scene.innerHTML = `
+      <div class="fu-banner"><h1>Focus &amp; Unwind</h1>Focus, Play, Relax — Your Time, Your Way.</div>
+      <div class="fu-row">
+        <section class="fu-frame">
+          <h2>Focus Timer</h2><span>Time for yourself</span>
+          <img src="./assets/focus-unwind/hourglass.png" alt="">
+          <div class="fu-clock">
+            <button aria-label="Subtract a minute">−</button>
+            <output data-focus-clock aria-label="Time remaining" aria-live="off"></output>
+            <button aria-label="Add a minute">+</button>
+          </div>
+          <div class="fu-minutes"></div>
+          <div class="fu-controls"><button>Start</button><button>Reset</button></div>
+          <details><summary>Timer options &amp; history</summary></details>
+        </section>
+        <button class="fu-frame">
+          <h2>Little Joys</h2><span>Find a little peace</span>
+          <img src="./assets/focus-unwind/garden.png" alt="">
+        </button>
+        <button class="fu-frame">
+          <h2>Games</h2><span>Play and explore</span>
+          <img src="./assets/focus-unwind/games.png" alt="">
+        </button>
+      </div>`;
+    const [joy, games] = scene.querySelectorAll("button.fu-frame");
+    joy.onclick = () => go("Time for You");
+    games.onclick = () => go("Games");
+    const presets = scene.querySelector(".fu-minutes");
+    const [minus, plus, start, reset] = scene.querySelectorAll("section button");
+    const duration = () => t.minutes[t.mode];
+    function update() {
+      start.textContent = t.end ? "Pause" : t.remaining && t.remaining < duration()*60000 ? "Resume" : "Start";
+      for (const b of presets.querySelectorAll("button")) {
+        b.disabled = !!t.end;
+        b.setAttribute("aria-pressed", Number(b.value) === duration());
+      }
+      input.disabled = !!t.end;
+      input.value = duration();
+      minus.disabled = !!t.end || duration() <= 1;
+      plus.disabled = !!t.end || duration() >= 240;
+      tickTimer();
+    }
+    function setMinutes(value) {
+      if (t.end) return;
+      if (Number.isInteger(value) && value >= 1 && value <= 240) {
+        t.mode = "focus";
+        t.minutes.focus = value;
+        t.remaining = value * 60000;
+        save();
+      }
+      update();
+    }
+    for (const n of [5,15,25,30,60]) {
+      const b = button(n + " min", () => setMinutes(n));
+      b.value = n;
+      presets.append(b);
+    }
+    const input = node("input");
+    input.type = "number";
+    input.min = 1;
+    input.max = 240;
+    input.setAttribute("aria-label", "Custom minutes");
+    input.onchange = () => setMinutes(input.valueAsNumber);
+    input.title = "Custom minutes (1–240)";
+    presets.append(input);
+    minus.onclick = () => setMinutes(duration()-1);
+    plus.onclick = () => setMinutes(duration()+1);
+    start.onclick = () => {
+      if (t.end) {
+        t.remaining = Math.max(0, t.end - Date.now());
+        t.end = 0;
+      } else {
+        t.flexible = true;
+        t.remaining ||= duration()*60000;
+        t.sessionDuration = duration()*60000;
+        t.end = Date.now() + t.remaining;
+        t.started = now();
+      }
+      save();
+      update();
+    };
+    reset.onclick = () => {
+      t.end = 0;
+      t.remaining = duration()*60000;
+      save();
+      update();
+    };
+    timerOptions(scene.querySelector("details"), t);
+    scene.append(window.GlowHome.homeFairy());
+    root.append(scene);
+    update();
+  }
+  function timerOptions(p, t, modes) {
+    const task = node("select");
+    task.setAttribute("aria-label", "Choose something to focus on");
+    task.add(new Option("Choose a task (optional)", ""));
+    for (const [key, label] of [
+      ["priorities", "Task"],
+      ["projects", "Project"],
+      ["chores", "Chore"],
+      ["notes", "Brain Dump"],
+    ])
+      for (const x of data(key).filter(
+        (x) =>
+          !x.archived &&
+          !x.done &&
+          (key !== "notes" || x.noteSection === "brain-dump"),
+      ))
+        task.add(new Option(label + " · " + titleOf(x), key + ":" + x.id));
+    task.value = t.task || "";
+    task.onchange = () => {
+      t.task = task.value;
+      save();
+    };
+    const quick = node("input");
+    quick.placeholder = "Or enter a quick task";
+    quick.setAttribute("aria-label", "Quick focus task");
+    quick.value = t.quick || "";
+    quick.onchange = () => {
+      t.quick = quick.value;
+      save();
+    };
+    p.append(line(task, quick));
     const sessions = t.sessions.filter((x) => x.date === day()),
       dates = [
         ...new Set(
@@ -2818,7 +2922,7 @@
       ),
     );
     const settings = disclosure("Timer settings", "focus-settings");
-    for (const [key, label] of modes) {
+    for (const [key, label] of modes || []) {
       const [l, i] = field(label + " minutes", "number", t.minutes[key]);
       i.min = 1;
       i.max = 240;
@@ -2840,6 +2944,7 @@
       ["continuePages", "Continue across pages"],
       ["mini", "Mini timer"],
     ]) {
+      if (!modes && ["continuePages", "autoStart"].includes(key)) continue;
       const [l, i] = field(label, "checkbox", t.settings[key]);
       i.onchange = async () => {
         if (key === "notifications" && i.checked && "Notification" in window) {
@@ -2872,8 +2977,6 @@
           ),
       ),
     );
-    root.append(p);
-    tickTimer();
   }
   function tickTimer() {
     if (document.body.classList.contains("fb-account-locked")) return;
@@ -2896,17 +2999,22 @@
         task,
       });
       if (finished === "focus") t.cycles++;
-      t.mode =
-        finished === "focus"
-          ? t.cycles % 4 === 0
-            ? "long"
-            : "short"
-          : "focus";
-      t.remaining = t.minutes[t.mode] * 60000;
-      t.end = t.settings.autoStart ? Date.now() + t.remaining : 0;
-      if (t.end) {
-        t.started = now();
-        t.sessionDuration = t.remaining;
+      if (t.flexible) {
+        t.remaining = 0;
+        t.end = 0;
+      } else {
+        t.mode =
+          finished === "focus"
+            ? t.cycles % 4 === 0
+              ? "long"
+              : "short"
+            : "focus";
+        t.remaining = t.minutes[t.mode] * 60000;
+        t.end = t.settings.autoStart ? Date.now() + t.remaining : 0;
+        if (t.end) {
+          t.started = now();
+          t.sessionDuration = t.remaining;
+        }
       }
       if (
         t.settings.notifications &&
@@ -2914,7 +3022,7 @@
         Notification.permission === "granted"
       )
         new Notification("Focus Timer", {
-          body:
+          body: t.flexible ? "Timer complete." :
             finished === "focus"
               ? "Focus session complete. Time for a break."
               : "Break complete.",
@@ -2960,7 +3068,7 @@
     let mini = $("#masterMiniTimer");
     if (
       t.settings.mini &&
-      (t.end || t.remaining !== t.minutes[t.mode] * 60000) &&
+      (t.end || (t.remaining > 0 && t.remaining !== t.minutes[t.mode] * 60000)) &&
       page !== "Focus timer"
     ) {
       if (!mini) {
@@ -3448,7 +3556,7 @@
     "Meal Planner": meals,
     Collections: collections,
     "Packing Checklist": packing,
-    "Focus timer": timer,
+    "Focus timer": unwind,
     Exercise: exercise,
     "Time for You": joys,
   };
@@ -3475,6 +3583,7 @@
       if (
         lastPage === "Focus timer" &&
         state.masterFocus &&
+        !state.masterFocus.flexible &&
         !state.masterFocus.settings.continuePages &&
         state.masterFocus.end
       ) {
