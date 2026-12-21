@@ -1,9 +1,9 @@
 /* First layer takes precedence over legacy important rail and theme geometry. */
 @layer fairy {
  /* Home's original responsive size, measured against the viewport on every route. */
- body.fairy-shell { --guide:min(clamp(190px,35dvh,410px),26vw);--fairy-width:var(--guide);--rail-width:0px; }
- @media(max-width:850px){body.fairy-shell{--guide:min(220px,65vw,38dvh)}}
- @media(max-height:480px){body.fairy-shell{--guide:min(26vw,32dvh)}}
+ body.fairy-shell { --guide:min(clamp(228px,42dvh,492px),31.2vw);--fairy-width:var(--guide);--rail-width:0px; }
+ @media(max-width:850px){body.fairy-shell{--guide:min(264px,78vw,45.6dvh)}}
+ @media(max-height:480px){body.fairy-shell{--guide:min(31.2vw,38.4dvh)}}
  body.fairy-shell>aside, .fairy-shell #mobileNavToggle, .fairy-shell #railToggle,
  .fairy-shell #appMobileHeader, .fairy-shell .glow-bottom-nav, .fairy-shell .app-bottom-nav,
  .fb-account-locked :is(.fairy-global,.fairy-profile){display:none!important}

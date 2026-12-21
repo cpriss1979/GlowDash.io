@@ -1,0 +1,146 @@
+/* One shared backdrop for the selected workspaces. Explicit user Body themes
+   remove data-palace-background and continue to take precedence. */
+@layer fairy {
+  body.fairy-shell[data-palace-background]:not([data-dashboard-theme="oz"]):is(
+    [data-glow-page="Calendar"],
+    [data-glow-page="Daily priorities"],
+    [data-glow-page="Projects"],
+    [data-glow-page="Brain Dump"],
+    [data-glow-page="Chores"],
+    [data-glow-page="Recipes"],
+    [data-glow-page="Shopping List"],
+    [data-glow-page="Meal Planner"],
+    [data-glow-page="Wish List"],
+    [data-glow-page="Gift Planner"],
+    [data-glow-page="Exercise"],
+    [data-glow-page="Bookmarks"],
+    [data-glow-page="Focus timer"],
+    [data-glow-page="Time for You"],
+    [data-glow-page="Games"],
+    [data-glow-page="Packing Checklist"],
+    [data-glow-page="Collections"]
+  )>main {
+    background:#d8d5f1 url(assets/woodland-tunnel/tunnel.webp) center top/cover fixed no-repeat!important;
+  }
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts,
+  body.fairy-shell[data-palace-background]:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-palace {
+    background:transparent!important;
+  }
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts::before,
+  body.fairy-shell[data-palace-background][data-glow-page="Brain Dump"] .ocean-thoughts::after {
+    background:none!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] #content{
+    width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-thoughts{
+    min-height:calc(100dvh - 70px);padding:0 clamp(18px,3vw,48px) 8vh!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-thoughts h2{
+    display:block;height:auto!important;margin:0 0 clamp(20px,3vh,36px) clamp(210px,22vw,330px)!important;
+    padding:clamp(12px,2vh,26px) 0 0!important;
+    font-size:clamp(31px,4vw,54px)!important;text-align:left;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-thoughts form{display:flex!important;flex-direction:column!important}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-writing{
+    display:block;width:min(55vw,calc(100% - clamp(280px,30vw,460px)));height:clamp(300px,48dvh,560px);overflow-y:auto;resize:none;
+    padding:0 clamp(4px,1.5vw,20px)!important;margin:0!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+    font:400 clamp(19px,1.8vw,24px)/1.35 Georgia,serif!important;color:#172653!important;
+    white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 1px 3px #fff!important;
+    margin-left:clamp(280px,30vw,460px)!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-writing:empty::after{
+    content:attr(data-placeholder);color:#34486fa8;font-style:italic;pointer-events:none;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-writing:focus-visible{outline:none!important;box-shadow:inset 3px 0 #709ccc!important}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-divider{display:none!important}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-save{
+    display:flex!important;justify-content:center!important;align-items:center!important;
+    margin:clamp(16px,3vh,32px) 0 0!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-save button{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    padding:4px 20px!important;font:700 clamp(23px,2.4vw,34px) RoseScript,cursive!important;
+    color:#17306d!important;text-shadow:0 1px 3px white!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-save button::before{display:none!important}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-status{
+    position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+    clip-path:inset(50%)!important;white-space:nowrap!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved{margin:0 0 0 auto!important;width:max-content;max-width:min(70vw,680px)}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved>summary{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    padding:4px!important;color:#17306d!important;text-shadow:0 1px 3px white!important;
+  }
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved>summary::after{display:none!important}
+  body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved article{
+    background:transparent!important;border:0!important;border-bottom:1px solid #7394ba99!important;
+    border-radius:0!important;box-shadow:none!important;
+  }
+  @media(max-width:700px){
+    body.fairy-shell[data-glow-page="Brain Dump"] .ocean-thoughts h2{margin-left:28vw!important;padding-top:90px!important;font-size:clamp(25px,7vw,35px)!important}
+    body.fairy-shell[data-glow-page="Brain Dump"] .ocean-writing{height:22dvh;margin-top:12px!important;margin-left:38vw!important;width:52vw!important;font-size:19px!important}
+    body.fairy-shell[data-glow-page="Brain Dump"] .ocean-save{justify-content:flex-end!important;padding-right:10px!important}
+    body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved{max-width:112px!important;margin-right:0!important}
+    body.fairy-shell[data-glow-page="Brain Dump"] .ocean-saved>summary{font-size:15px!important;text-align:right!important;line-height:1.15!important}
+  }
+  @media(min-width:901px){
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-page{
+      height:100dvh;min-height:0!important;overflow:hidden;grid-template-rows:auto minmax(0,1fr);align-content:stretch;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-banner{
+      margin:clamp(48px,6vh,68px) auto 0!important;padding:0!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row{
+      width:calc(100% - var(--guide) - 3vw)!important;max-width:none!important;
+      height:min(48dvh,calc(100dvh - 250px))!important;
+      margin:0 1vw 2vh calc(var(--guide) + 1vw)!important;align-self:start;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame{
+      height:100%!important;min-height:0!important;max-height:100%!important;
+      overflow:auto!important;padding:clamp(16px,1.5vw,24px) clamp(12px,1.5vw,24px)!important;
+      gap:3px!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame{
+      justify-content:center!important;gap:clamp(8px,1.3dvh,14px)!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row button.fu-frame>img{
+      height:min(26dvh,245px)!important;width:min(24vw,245px)!important;max-width:90%!important;
+      margin:0!important;object-fit:contain!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame>h2{
+      font-size:clamp(28px,2.7vw,38px)!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-clock output{
+      font-size:clamp(25px,3dvh,34px)!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-minutes{
+      margin:2px 0!important;gap:3px!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-minutes button{
+      font-size:clamp(12px,1vw,14px)!important;padding:3px 2px!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-controls button:first-child{
+      font-size:clamp(16px,1.3vw,21px)!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame :is(.fu-clock button,.fu-controls button,.fu-minutes input){
+      padding:3px 5px!important;font-size:clamp(12px,1vw,16px)!important;
+    }
+  }
+  @media(max-width:900px){
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-banner{margin-top:30px!important}
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame{
+      height:360px!important;min-height:360px!important;max-height:360px!important;
+      padding:30px 28px!important;gap:5px!important;overflow:auto!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame>details{
+      align-self:flex-end;margin-right:12px;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame :is(button,input[type=number]){
+      padding:4px 3px!important;font-size:14px!important;
+    }
+  }
+}
