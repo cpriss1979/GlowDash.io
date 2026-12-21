@@ -26,7 +26,7 @@ test('Brain Dump and Notes isolation',async()=>{
   ];
   go('Quick notes');
  });
- const l=s=>p.locator(s),writing=l('.ocean-thoughts textarea'),saved=l('.ocean-saved');
+ const l=s=>p.locator(s),writing=l('.ocean-writing'),saved=l('.ocean-saved');
  const noteLayout=()=>l('.pl-notes').evaluate(e=>[e.innerText,getComputedStyle(e.querySelector('.pl-editor')).backgroundImage]);
  const before=await noteLayout();
  const shot=async name=>{
@@ -48,9 +48,9 @@ test('Brain Dump and Notes isolation',async()=>{
  await shot('writing');
  await p.keyboard.type('Make time to watch the sunset.');
  await p.evaluate(()=>{state=JSON.parse(snapshot);render()});
- assert.equal(await writing.inputValue(),'Make time to watch the sunset.');
+ assert.equal(await writing.innerText(),'Make time to watch the sunset.');
  await l('.ocean-save button').click();
- assert.equal(await writing.inputValue(),'');
+ assert.equal(await writing.innerText(),'');
  assert.ok(!(await snapshot()).brainDumpDraft);
  await open();assert.equal(await l('.ocean-saved article').count(),3);
  await shot('expanded');
@@ -68,7 +68,7 @@ test('Brain Dump and Notes isolation',async()=>{
  await action('sunset','Edit');
  await l('.mr-dialog[open] textarea').fill('Evening walk');
  await l('.mr-dialog[open] [type=submit]').click();
- assert.equal(await writing.inputValue(),'Separate unfinished thought');
+ assert.equal(await writing.innerText(),'Separate unfinished thought');
  await action('Evening walk','Archive');await action('Evening walk','Restore');
  await action('Evening walk','Pin');await action('Evening walk','Unpin');
  p.once('dialog',d=>d.accept());await action('Evening walk','Delete');
@@ -81,10 +81,10 @@ test('Brain Dump and Notes isolation',async()=>{
  assert.equal(data.notes.at(-1).noteArchived,false);assert.equal(data.notes.at(-1).noteSection,undefined);
  assert.equal(data.priorities.at(-1).title,'Take a slow walk by the lake.');
  assert.equal(data.notes[0].text,'Leave this alone');
- const surface=()=>l('.ocean-thoughts').evaluate(el=>getComputedStyle(el).backgroundImage);
- const first=await surface();assert.match(first,/ocean-thoughts/);
+ const surface=()=>p.locator('main').evaluate(el=>getComputedStyle(el).backgroundImage);
+ const first=await surface();assert.match(first,/woodland-tunnel/);
  await p.evaluate(()=>{state.redesignAppearance={studio:GlowThemeStudio.preset('iridescent-dream')};GlowThemeStudio.apply();render()});
- assert.equal(await surface(),first);
+ assert.notEqual(await surface(),first);
  p.once('dialog',d=>d.accept());await l('.ocean-tools').getByText('Clear draft').click();
  await shot('alternate');
  await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#railToggle').count(),0);

@@ -698,10 +698,13 @@
     const owner = state, list = data("notes");
     const ui = thoughts;
     const panel = node("section", undefined, "ocean-thoughts");
-    const editor = node("form"), writing = node("textarea");
-    writing.placeholder = "Write whatever is on your mind…";
+    const editor = node("form"), writing = node("div", undefined, "ocean-writing");
+    writing.contentEditable = "plaintext-only";
+    writing.setAttribute("role", "textbox");
+    writing.setAttribute("aria-multiline", "true");
+    writing.dataset.placeholder = "Write whatever is on your mind…";
     writing.setAttribute("aria-label", "Brain dump");
-    writing.value = owner.brainDumpDraft?.text || "";
+    writing.innerText = owner.brainDumpDraft?.text || "";
     const status = node("span", ui.message, "ocean-status");
     status.setAttribute("role", "status");
     ui.message = "";
@@ -728,12 +731,12 @@
       if (owner !== state || !confirm("Clear your unsaved draft?")) return;
       delete owner.brainDumpDraft;
       save();
-      writing.value = "";
+      writing.replaceChildren();
       clear.hidden = true;
       status.textContent = "Draft cleared";
       writing.focus();
     });
-    clear.hidden = !writing.value;
+    clear.hidden = !writing.innerText;
     const tools = line(find, filter, clear);
     tools.classList.add("ocean-tools");
     saved.append(summary, tools, rows);
@@ -741,15 +744,15 @@
     root.append(panel);
     writing.oninput = () => {
       if (owner !== state || !panel.isConnected) return;
-      clear.hidden = !writing.value;
-      owner.brainDumpDraft = {...owner.brainDumpDraft, text: writing.value};
+      clear.hidden = !writing.innerText;
+      owner.brainDumpDraft = {...owner.brainDumpDraft, text: writing.innerText};
       save();
       status.textContent = "Draft saved";
     };
     editor.onsubmit = event => {
       event.preventDefault();
       if (owner !== state || !panel.isConnected) return;
-      const text = writing.value;
+      const text = writing.innerText;
       if (!text.trim()) { writing.focus(); return; }
       change("Save thought", () => {
         const draft = owner.brainDumpDraft;
