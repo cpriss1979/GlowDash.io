@@ -1,8 +1,16 @@
 /* Walnut Finance surface. The woodland and wood assets are reusable and scoped here. */
 @layer fairy {
  html body.fairy-shell[data-glow-page="Finances"] {background:#142216 url(assets/finance-walnut/woodland.png) left center/cover fixed no-repeat!important;}
- html body.fairy-shell[data-glow-page="Finances"]>main {padding:0!important;background:transparent!important;min-height:100dvh!important;}
- html body.fairy-shell[data-glow-page="Finances"] #content.coastal-finance {max-height:none!important;overflow:visible!important;}
+ html body.fairy-shell[data-glow-page="Finances"]>main,
+ html body.fairy-shell[data-palace-background][data-glow-page="Finances"]:not([data-dashboard-theme="oz"])>main {
+  padding:0!important;min-height:100dvh!important;
+  background:url(assets/finance-walnut/walnut.png) right top/calc(100% - var(--guide,31.2vw)) auto repeat-y!important;
+ }
+ html body.fairy-shell[data-glow-page="Finances"] #content.coastal-finance,
+ html body.fairy-shell[data-palace-background][data-glow-page="Finances"] #content.coastal-finance {
+  max-height:none!important;overflow:visible!important;
+  background:#382b24 url(assets/finance-walnut/walnut.png) center top/cover repeat-y!important;
+ }
 }
 @layer coastal-finance {
  html body[data-glow-page="Finances"] #content.coastal-finance {
@@ -42,11 +50,12 @@
  .coastal-finance .walnut-total strong {font-weight:700!important;white-space:nowrap!important;}
  .coastal-finance .walnut-owner>.walnut-total:last-child,.coastal-finance .walnut-combined {border-top:1px solid var(--fin-line)!important;font-style:italic!important;}
  .coastal-finance .walnut-positive strong,.coastal-finance td.walnut-positive {color:#8bd8a4!important;}
- .coastal-finance .walnut-owner>.walnut-total:last-child strong,.coastal-finance .walnut-combined.walnut-positive strong,.coastal-finance .walnut-forecast-totals .walnut-positive strong {color:#f4fff0!important;background:#00743b!important;border:1px solid #64a47a!important;border-radius:12px!important;padding:1px 9px!important;font-style:normal!important;}
+ .coastal-finance .walnut-account-grid .walnut-owner>.walnut-total:last-child strong,.coastal-finance .walnut-combined.walnut-positive strong,.coastal-finance .walnut-forecast-totals .walnut-positive strong {color:#f4fff0!important;background:#00743b!important;border:1px solid #64a47a!important;border-radius:12px!important;padding:1px 9px!important;font-style:normal!important;}
  .coastal-finance .walnut-outgoing strong,.coastal-finance td.walnut-outgoing,.coastal-finance .walnut-shortfall {color:#f0a99d!important;}
  .coastal-finance .walnut-disclosure>summary,.coastal-finance .finance-extra-card>summary,.coastal-finance .cf-savings-disclosure>summary {display:list-item!important;cursor:pointer!important;list-style:disclosure-closed inside!important;padding:3px 5px!important;font:italic 600 14px Georgia,serif!important;background:transparent!important;border:0!important;box-shadow:none!important;}
  .coastal-finance .walnut-disclosure[open]>summary,.coastal-finance .finance-extra-card[open]>summary {list-style-type:disclosure-open!important;}
  .coastal-finance .cf-savings-disclosure {background:transparent!important;border:0!important;margin:0!important;padding:0!important;}
+ .coastal-finance .cf-savings-disclosure>summary {color:var(--fin-ink)!important;}
  .coastal-finance .walnut-section>h2 {display:flex!important;justify-content:space-between!important;align-items:center!important;}
  .coastal-finance .walnut-table-scroll {overflow-x:auto!important;width:100%!important;}
  .coastal-finance .walnut-table {width:100%!important;border-collapse:collapse!important;background:transparent!important;color:var(--fin-ink)!important;table-layout:auto!important;}
@@ -69,6 +78,13 @@
  .coastal-finance .walnut-status-late {background:#dba49c!important;color:#502822!important;}
  .coastal-finance .walnut-status-due-soon {background:#e8d59c!important;color:#51401c!important;}
  .coastal-finance :is(.walnut-period-controls,.walnut-transaction-filters,.walnut-forecast-filters,.cf-row) {display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;margin:4px 0!important;}
+ .coastal-finance .walnut-transaction-filters>select,.coastal-finance .walnut-transaction-filters>.coastal-range-field,.coastal-finance .walnut-transaction-filters>label {width:auto!important;flex:0 1 auto!important;max-width:100%!important;margin:0!important;}
+ .coastal-finance .walnut-transaction-filters>.coastal-range-field {display:inline-flex!important;align-items:center!important;gap:3px!important;background:transparent!important;border:0!important;}
+ .coastal-finance .walnut-transaction-filters .coastal-date-field {display:inline-flex!important;align-items:center!important;gap:2px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+ .coastal-finance .walnut-transaction-filters .coastal-date-field :is(input,button) {width:auto!important;max-width:125px!important;margin:0!important;color:var(--fin-ink)!important;background:#382b24!important;border:1px solid #a78c6080!important;}
+ .coastal-finance .walnut-transaction-filters .coastal-date-field .finance-glyph {display:none!important;}
+ .coastal-finance .walnut-transaction-filters .finance-search {display:inline-flex!important;width:170px!important;max-width:100%!important;margin:0!important;}
+ .coastal-finance .walnut-transaction-filters .finance-search input {width:100%!important;min-width:0!important;}
  .coastal-finance .walnut-transaction-totals,.coastal-finance .walnut-forecast-totals {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;}
  .coastal-finance .walnut-forecast-totals {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
  .coastal-finance .walnut-transaction-totals>.walnut-total,.coastal-finance .walnut-forecast-totals>.walnut-total {display:block!important;text-align:center!important;border-right:1px solid var(--fin-line)!important;}
@@ -92,6 +108,10 @@
  .coastal-finance [hidden] {display:none!important;}
  html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) {color:#f3e9d7!important;background:#382b24 url(assets/finance-walnut/walnut.png) center/cover!important;border:1px solid #a78c60!important;border-radius:8px!important;box-shadow:0 12px 28px #0007!important;max-height:90dvh!important;overflow:auto!important;}
  html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(input,select,textarea,button) {color:#f3e9d7!important;background:#382b24!important;border:1px solid #a78c60!important;}
+ html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(.cf-card,.cf-inline-form,.wb-panel,.cf-row,fieldset) {color:#f3e9d7!important;background:transparent!important;border-color:#a78c60!important;box-shadow:none!important;}
+ html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(h2,h3,p,label,span,small,th,td,summary) {color:#f3e9d7!important;background:transparent!important;text-shadow:none!important;}
+ html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(th,td) {border-bottom:1px solid #a78c6080!important;padding:5px 8px!important;}
+ html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(button,input,select,textarea):focus-visible {outline:2px solid #ede0bb!important;outline-offset:2px!important;}
 }
 @media(max-width:900px){@layer coastal-finance {
  html body[data-glow-page="Finances"] #content.coastal-finance {margin-left:max(180px,var(--guide,27vw))!important;width:calc(100% - max(180px,var(--guide,27vw)))!important;padding-inline:12px!important;}

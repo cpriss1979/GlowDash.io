@@ -80,32 +80,39 @@ test('Finance portal keeps account views and every section reachable',async()=>{
   {id:'rick-save',name:'Rick Savings',type:'savings',opening:5000,asOf:'2026-11-01',ownerId:'rick'},
   {id:'crystal-check',name:'Crystal Checking',type:'checking',opening:8000,asOf:'2026-11-01',ownerId:'crystal',accent:'#f7dcef'},
   {id:'crystal-save',name:'Crystal Savings',type:'savings',opening:3000,asOf:'2026-11-01',ownerId:'crystal'}];save();render()});
- assert.equal(await page.locator('.finance-user-summary').count(),2);
- for(const owner of ['Rick','Crystal']){await page.getByRole('button',{name:owner,exact:true}).click();assert.equal(await page.locator('.finance-user-summary').count(),1);assert.equal(await page.locator('.finance-individual-available').count(),1);assert.equal(await page.locator('.finance-individual-summary>.finance-account-disclosure').count(),2);}
- await page.getByRole('button',{name:'All Accounts',exact:true}).click();assert.equal(await page.locator('.finance-user-summary').count(),2);
- for(const label of ['Recurring Income','Recurring Bills','Reconcile','Recently Removed','Archive','Print Finance','Manage Accounts']){
+ assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),2);
+ for(const owner of ['Rick','Crystal']){await page.locator('.finance-user-nav button').filter({hasText:owner}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),1);}
+ await page.locator('.finance-user-nav button').filter({hasText:'All Accounts'}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),2);
+ for(const label of ['Recurring Income','Recurring Bills','Reconcile','Recently Deleted','Archive','Print','Accounts']){
   const card=page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText(label,{exact:true})});
   assert.equal(await card.count(),1,label);
-  await card.locator(':scope > summary').click();assert.equal(await card.evaluate(n=>n.open),false);
+  assert.equal(await card.evaluate(n=>n.open),false);
   await card.locator(':scope > summary').click();assert.equal(await card.evaluate(n=>n.open),true);
+  await card.locator(':scope > summary').click();assert.equal(await card.evaluate(n=>n.open),false);
  }
- for(const label of ['Income','Bills','Activity','Forecast','Overview']){
-  await page.locator('.finance-main-tabs').getByRole('button',{name:new RegExp(label)}).click();
+ for(const label of ['Income','Bills','Transactions','Forecast','Overview']){
+  await page.locator('.finance-main-tabs button').filter({hasText:label}).click();
   assert.equal(await page.locator('.finance-main-tabs [aria-current=page]').count(),1,label);
-  if(label==='Activity')assert.ok(await page.locator('.finance-transactions-compact').count());
-  if(label==='Forecast')assert.ok(await page.locator('.finance-monthly-outlook').count());
+  if(label==='Transactions')assert.ok(await page.locator('.walnut-transaction-filters').count());
+  if(label==='Forecast')assert.ok(await page.locator('.walnut-forecast-totals').count());
  }
  await page.locator('.archive-launcher').click();assert.equal(await page.locator('#appPageTitle').innerText(),'Archive');
  await page.evaluate(()=>financeTest.navigateFinance('Overview'));
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Reconcile',{exact:true})}).locator(':scope > summary').click();
  await page.getByRole('button',{name:'Open Reconcile'}).click();assert.ok(await page.locator('.finance-reconcile-card').count());
  await page.evaluate(()=>financeTest.navigateFinance('Overview'));
- await page.getByRole('button',{name:'Open Recently Removed'}).click();assert.ok(await page.locator('.finance-recovery-table').count());
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Recently Deleted',{exact:true})}).locator(':scope > summary').click();
+ await page.getByRole('button',{name:'Open Recently Deleted'}).click();assert.ok(await page.locator('.finance-recovery-table').count());
  await page.evaluate(()=>financeTest.navigateFinance('Overview'));
- await page.getByRole('button',{name:'Open Print Finance'}).click();assert.ok(await page.locator('#wbFinancePopup').count());await page.locator('#wbFinancePopup .wb-popup-close').click();
- await page.getByRole('button',{name:'Open Manage Accounts'}).click();assert.ok(await page.locator('#wbFinancePopup').count());
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Print',{exact:true})}).locator(':scope > summary').click();
+ await page.getByRole('button',{name:'Open Print'}).click();assert.ok(await page.locator('#wbFinancePopup').count());await page.locator('#wbFinancePopup .wb-popup-close').click();
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Accounts',{exact:true})}).locator(':scope > summary').click();
+ await page.getByRole('button',{name:'Open Accounts'}).click();assert.ok(await page.locator('#wbFinancePopup').count());
  await page.locator('#wbFinancePopup .wb-popup-close').click();
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Recurring Income',{exact:true})}).locator(':scope > summary').click();
  await page.getByRole('button',{name:'Open Recurring Income'}).click();assert.ok(await page.locator('.wb-schedule-manager').count());
  await page.evaluate(()=>financeTest.navigateFinance('Overview'));
+ await page.locator('.finance-extra-card').filter({has:page.locator('summary').getByText('Recurring Bills',{exact:true})}).locator(':scope > summary').click();
  await page.getByRole('button',{name:'Open Recurring Bills'}).click();assert.ok(await page.locator('.wb-schedule-manager').count());
  await page.evaluate(()=>financeTest.navigateFinance('Overview'));
  await page.setViewportSize({width:390,height:844});

@@ -206,6 +206,7 @@ test("Shared titles, transparent text and protected menu interactions",async()=>
    assert.ok(title);
    assert.ok(!(await p.locator("#content h1:visible,#content h2:visible").allInnerTexts()).includes(title));
   }
+  await p.locator('.finance-main-tabs button').filter({hasText:'Transactions'}).click();
   await p.locator(".finance-add-menu summary").click();
   await p.getByRole("button",{name:"Choose month",exact:true}).press("Enter");
   assert.equal(await p.locator(".finance-add-menu[open]").count(),0);
