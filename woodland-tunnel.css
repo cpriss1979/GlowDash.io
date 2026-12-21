@@ -96,20 +96,19 @@
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row{
       width:calc(100% - var(--guide) - 3vw)!important;max-width:none!important;
-      height:min(52dvh,calc(100dvh - 250px))!important;
+      height:min(48dvh,calc(100dvh - 250px))!important;
       margin:0 1vw 2vh calc(var(--guide) + 1vw)!important;align-self:start;
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame{
       height:100%!important;min-height:0!important;max-height:100%!important;
-      overflow:auto!important;padding:clamp(14px,1.3vw,20px) clamp(10px,1.4vw,22px)!important;
+      overflow:auto!important;padding:clamp(16px,1.5vw,24px) clamp(12px,1.5vw,24px)!important;
       gap:3px!important;
     }
-    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame>img{
-      height:min(13dvh,120px)!important;width:auto!important;max-width:90%!important;
-      margin:0!important;object-fit:contain!important;transform:none!important;
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame{
+      justify-content:center!important;gap:clamp(8px,1.3dvh,14px)!important;
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row button.fu-frame>img{
-      height:min(29dvh,270px)!important;width:min(24vw,270px)!important;max-width:90%!important;
+      height:min(26dvh,245px)!important;width:min(24vw,245px)!important;max-width:90%!important;
       margin:0!important;object-fit:contain!important;
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame>h2{
@@ -122,10 +121,26 @@
       margin:2px 0!important;gap:3px!important;
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-minutes button{
-      font-size:clamp(12px,1.1vw,16px)!important;padding:4px 2px!important;
+      font-size:clamp(12px,1vw,14px)!important;padding:3px 2px!important;
     }
     body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame .fu-controls button:first-child{
-      font-size:clamp(18px,1.5vw,24px)!important;
+      font-size:clamp(16px,1.3vw,21px)!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame :is(.fu-clock button,.fu-controls button,.fu-minutes input){
+      padding:3px 5px!important;font-size:clamp(12px,1vw,16px)!important;
+    }
+  }
+  @media(max-width:900px){
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-banner{margin-top:30px!important}
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row .fu-frame{
+      height:360px!important;min-height:360px!important;max-height:360px!important;
+      padding:30px 28px!important;gap:5px!important;overflow:auto!important;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame>details{
+      align-self:flex-end;margin-right:12px;
+    }
+    body.fairy-shell:is([data-glow-page="Focus timer"],[data-glow-page="Time for You"],[data-glow-page="Games"]) .fu-row section.fu-frame :is(button,input[type=number]){
+      padding:4px 3px!important;font-size:14px!important;
     }
   }
 }

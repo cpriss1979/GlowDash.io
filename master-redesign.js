@@ -2778,8 +2778,7 @@
       <div class="fu-banner"><h1>Focus &amp; Unwind</h1>Focus, Play, Relax — Your Time, Your Way.</div>
       <div class="fu-row">
         <section class="fu-frame">
-          <h2>Focus Timer</h2><span>Time for yourself</span>
-          <img src="./assets/focus-unwind/ice.webp" alt="">
+          <h2>Focus Timer</h2>
           <div class="fu-clock">
             <button aria-label="Subtract a minute">−</button>
             <output data-focus-clock aria-label="Time remaining" aria-live="off"></output>
