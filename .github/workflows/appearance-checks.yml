@@ -5,6 +5,22 @@ on:
     paths:
       - 'index.html'
       - 'home-redesign.*'
+      - 'fairy-navigation.*'
+      - 'assets/treehouse-profile/**'
+      - 'tests/home-browser.test.mjs'
+      - 'dashboard-appearance.*'
+      - 'master-redesign.*'
+      - 'dashboard-personalize.js'
+      - 'dashboard-layout.js'
+      - 'tests/appearance-browser.test.mjs'
+      - '.github/workflows/appearance-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'home-redesign.*'
+      - 'fairy-navigation.*'
+      - 'assets/treehouse-profile/**'
       - 'tests/home-browser.test.mjs'
       - 'dashboard-appearance.*'
       - 'master-redesign.*'
