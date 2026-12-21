@@ -18,7 +18,7 @@ test.before(async()=>{
     }catch{res.statusCode=404;res.end("Not found");}
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));url="http://127.0.0.1:"+server.address().port;
-  browser=await chromium.launch({...(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{}),args:["--no-sandbox"]});
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),...(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{}),args:["--no-sandbox"]});
 });
 test.after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
 async function open(){
@@ -93,7 +93,7 @@ test("Planner actions use isolated records and preserve unrelated data", async()
  p.on("dialog",d=>d.accept());
  const l=s=>p.locator(s), click=s=>l(s).first().click(), route=n=>p.evaluate(n=>go(n),n);
  const action=async name=>{
-   await click(".mr-row:visible .mr-menu summary");
+   await l(".mr-row:visible .mr-menu summary").first().press("Enter");
    await l(".mr-menu[open]").getByRole("button",{name,exact:true}).click();
  };
  const submit=()=>click(".mr-dialog[open] [type=submit]");
