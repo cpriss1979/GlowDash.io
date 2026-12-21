@@ -38,6 +38,7 @@
     'Packing Checklist', 'Daily priorities', 'Finances'
   ]);
   function isArchiveView(node) {
+    if (node.matches('.finance-extra-card')) return false;
     if (node.matches('.glow-project-archive,.project-archive,.rose-archive,.hg-archive,.joy-archive')) return true;
     const first = node.querySelector(':scope > summary, :scope > h2, :scope > .cardhead > h2');
     return first && /^(?:Archived?\b|Completed archive\b|Finance archive\b)/i.test(first.textContent.trim());
@@ -48,6 +49,7 @@
   }
   function returnViews() {
     for (const node of archiveNodes) {
+      node.querySelectorAll('details.mr-menu[open]').forEach(menu => { menu.open = false; });
       if (node._archivePlaceholder?.isConnected) node._archivePlaceholder.replaceWith(node);
       node.hidden = true;
       node._archivePlaceholder = null;
@@ -60,10 +62,16 @@
     if (pageName !== currentPage) {
       if (dialog.open) dialog.close();
       returnViews();
+      body.replaceChildren();
       currentPage = pageName;
     }
     const views = archivePages.has(pageName) ? findViews() : [];
-    launcher.hidden = !views.length && !archiveNodes.length;
+    launcher.hidden = pageName !== 'Finances' && !views.length && !archiveNodes.length;
+    if (pageName === 'Finances') {
+      content.querySelectorAll('.finance-footer a,.finance-footer button').forEach(link => {
+        if (link.textContent.trim() === 'Archive') link.hidden = true;
+      });
+    }
     if (!dialog.open) {
       views.forEach(node => { node.hidden = true; });
       return;
@@ -91,10 +99,14 @@
     }
   }
   launcher.onclick = () => {
+    if (currentPage === 'Finances') {
+      window.dashboardOpenFinanceArchive?.();
+      return;
+    }
     dialog.showModal();
     sync();
   };
-  dialog.addEventListener('close', () => { returnViews(); queueSync(); });
+  dialog.addEventListener('close', () => { returnViews(); body.replaceChildren(); queueSync(); });
   new MutationObserver(queueSync).observe(content, { childList: true, subtree: true });
   queueSync();
 })();

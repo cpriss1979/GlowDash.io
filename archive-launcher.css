@@ -12,6 +12,7 @@ body .archive-launcher {
   cursor: pointer;
 }
 body .archive-launcher[hidden] { display: none !important; }
+body .finance-footer [hidden] { display:none !important; }
 body #content [hidden]:is(details,section) { display:none !important; }
 .archive-launcher img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 3px #35255066); }
 .archive-launcher::after { content:""; position:absolute; inset:7px; border-radius:50%; background:linear-gradient(110deg,transparent 35%,#fff9 50%,transparent 65%); opacity:0; pointer-events:none; }

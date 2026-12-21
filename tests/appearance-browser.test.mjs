@@ -82,7 +82,12 @@ test("main pages still render without appearance runtime errors",async()=>{
   for(const route of ["Calendar","Projects","Quick notes","Finances","Journal","Blog","Overview"]){
     await page.evaluate(route=>go(route),route);await settle(page);
     assert.equal(await page.locator(".gd-page-tools").count(),0);
+    if(["Projects","Quick notes","Finances"].includes(route))
+      assert.equal(await page.locator(".archive-launcher").isVisible(),true,route+" archive launcher");
   }
+  await page.evaluate(()=>go("Finances"));await settle(page);
+  await page.locator(".archive-launcher").click();
+  assert.equal(await page.locator("#appPageTitle").innerText(),"Archive");
   assert.deepEqual(errors.filter(e=>!/firebase|Failed to fetch|network|fetch/i.test(e)),[]);
  }finally{await context.close();}
 });
@@ -93,8 +98,9 @@ test("Planner actions use isolated records and preserve unrelated data", async()
  p.on("dialog",d=>d.accept());
  const l=s=>p.locator(s), click=s=>l(s).first().click(), route=n=>p.evaluate(n=>go(n),n);
  const action=async name=>{
-   await l(".mr-row:visible .mr-menu summary").first().press("Enter");
-   await l(".mr-menu[open]").getByRole("button",{name,exact:true}).click();
+   const menu=l(".mr-row:visible .mr-menu").first();
+   await menu.evaluate(node=>{node.open=true});
+   await menu.getByRole("button",{name,exact:true}).press("Enter");
  };
  const submit=()=>click(".mr-dialog[open] [type=submit]");
  try{
@@ -124,11 +130,11 @@ test("Planner actions use isolated records and preserve unrelated data", async()
     await l(".mr-dialog [name=progress]").fill("45");await submit();
     assert.equal(await row.locator("progress").getAttribute("value"),"45");
   }
-  await action("Archive");await click(".pl-projects .mr-disclosure:last-child>summary");
-  await click(".pl-projects .mr-disclosure:last-child .mr-menu summary");
+  await action("Archive");await click(".archive-launcher");
+  await click(".archive-dialog .mr-disclosure:last-child .mr-menu summary");
   await click(".mr-menu[open] button:text-is('Restore')");
   assert.equal(await p.evaluate(()=>state.projects.filter(x=>!x.archived).length),7);
-  await route("Quick notes");
+  await route("Quick notes");await settle(p);
   for(const t of ["First","Second"]){
     await l(".pl-editor input").fill(t);await l(".pl-editor textarea").fill("A thought");await click(".pl-editor [type=submit]");
   }
@@ -140,7 +146,12 @@ test("Planner actions use isolated records and preserve unrelated data", async()
   await action("Edit");await l(".pl-editor textarea").fill("Edited");await click(".pl-editor [type=submit]");
   await l(".pl-notes input[type=search]").fill("Edited");
   assert.equal(await l(".mr-row").count(),1);
-  for(const a of ["Pin","Unpin","Archive","Restore","Delete"])await action(a);
+  for(const a of ["Pin","Unpin","Archive"])await action(a);
+  await click(".archive-launcher");
+  await click(".archive-dialog .mr-menu summary");
+  await click(".archive-dialog .mr-menu[open] button:text-is('Restore')");
+  await click(".archive-dialog-heading button");
+  await action("Delete");
   assert.equal(await p.evaluate(()=>state.notes.length),1);
   await click(".pl-editor .mr-page-undo");assert.equal(await p.evaluate(()=>state.notes.length),2);
   await route("Calendar");
