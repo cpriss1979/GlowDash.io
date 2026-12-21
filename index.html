@@ -4052,12 +4052,13 @@ function hideOldAccountField(form){let field=form.querySelector('select[name="ac
 const beforeReorganizedOverview=render;render=function(){beforeReorganizedOverview();if(page==='Overview'){let grid=content.querySelector('.grid');let projects=grid&&[...grid.children].find(c=>c.querySelector('h2')?.textContent==='Projects in motion');if(projects)grid.append(projects)}};render();
 
 
-const centralClock = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-const centralDate = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const centralClock = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',hour12:true});
+const centralDate = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',year:'numeric'});
 function updateDashboardClock(){
  const now=new Date(),clock=document.getElementById('digitalClock'),day=document.getElementById('date');
- if(clock)clock.textContent=centralClock.format(now);
- if(day && day.textContent!==centralDate.format(now))day.textContent=centralDate.format(now);
+ if(clock)clock.textContent=centralClock.format(now).replace(/\s?(AM|PM)$/i,(_,period)=>period.toLowerCase());
+ const formattedDate=centralDate.format(now).replace(/, ([A-Za-z]{3}) /,', $1. ');
+ if(day && day.textContent!==formattedDate)day.textContent=formattedDate;
 }
 updateDashboardClock();setInterval(updateDashboardClock,1000);
 const beforeBookmarksAtBottom=render;render=function(){beforeBookmarksAtBottom();if(page==='Overview'){const grid=content.querySelector('.grid');const bookmarks=grid&&[...grid.children].find(c=>c.querySelector('h2')?.textContent==='Your home bookmarks');if(bookmarks)grid.append(bookmarks)}content.querySelectorAll('button').forEach(b=>{if(/^Edit(?:\s|$)/i.test(b.textContent.trim()))b.classList.add('plain-edit')})};render();
