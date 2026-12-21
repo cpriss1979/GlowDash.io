@@ -273,3 +273,18 @@
   .fairy-shell #appSyncError:not([hidden]) button{min-height:40px!important;padding:5px 8px!important;font-size:11px!important}
  }
 }
+@layer fairy {
+ @media(min-width:1050px){
+  /* The open diary occupies the full height beside the fairy and profile. */
+  body.fairy-shell[data-glow-page="Journal"]>main:has(.rose-diary){
+   position:relative!important;padding-top:0!important;
+  }
+  body.fairy-shell[data-glow-page="Journal"] .rose-book{
+   --height:max(645px,100dvh)!important;
+  }
+  body.fairy-shell[data-glow-page="Journal"] #appSyncError:not([hidden]){
+   position:absolute!important;top:160px!important;left:8px!important;right:auto!important;
+   width:calc(var(--guide) - 20px)!important;margin:0!important;
+  }
+ }
+}
