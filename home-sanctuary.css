@@ -1,5 +1,5 @@
 @layer fairy {
-  body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/sanctuary/forest.webp) center/cover no-repeat!important}
+  body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/sanctuary/forest-reference.webp) center/cover no-repeat!important}
   body.fairy-shell[data-glow-page="Overview"] #content{padding:0!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}
 }
 @layer aurora {
