@@ -81,6 +81,9 @@ test('Finance portal keeps account views and every section reachable',async()=>{
   {id:'crystal-check',name:'Crystal Checking',type:'checking',opening:8000,asOf:'2026-11-01',ownerId:'crystal',accent:'#f7dcef'},
   {id:'crystal-save',name:'Crystal Savings',type:'savings',opening:3000,asOf:'2026-11-01',ownerId:'crystal'}];save();render()});
  assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),2);
+ const rickSummary=await page.locator('.walnut-owner-grid .walnut-owner').first().innerText();
+ assert.match(rickSummary,/Checking balance\s+\$100\.00/);
+ assert.match(rickSummary,/Available before next deposit\s+\$80\.00/);
  for(const owner of ['Rick','Crystal']){await page.locator('.finance-user-nav button').filter({hasText:owner}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),1);}
  await page.locator('.finance-user-nav button').filter({hasText:'All Accounts'}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),2);
  for(const label of ['Recurring Income','Recurring Bills','Reconcile','Recently Deleted','Archive','Print','Accounts']){

@@ -2304,16 +2304,25 @@ function walnutTable(headers,items,build){
 function walnutTotal(label,amount,kind=''){
  const line=e('div',undefined,'walnut-total '+kind);line.append(e('span',label),e('strong',amount==null?'Not set':dollars(amount)));return line;
 }
-function walnutOwnerSummary(root,items,metric){
+function walnutOwnerSummary(root,items,metric,source=m){
  const grid=e('div',undefined,'walnut-owner-grid'+(metric?'':' walnut-account-grid'));
+ const monthBills=metric?[]:T.billMonthRows(billsForMonth(),billMonth);
  for(const [key,label] of ownerOptions().filter(([id])=>id&&(!selectedOwner()||selectedOwner()===id))){
   const accounts=items.filter(a=>financeOwnerKey(a)===key),section=e('section',undefined,'walnut-owner');
   section.append(e('h2',label+(label.endsWith('s')?'’':'’s')+' '+(metric?'':'Accounts')));
   if(metric)metric(section,accounts,key);
   else{
    let total=0,complete=accounts.length>0;
-   for(const a of accounts){const line=walnutTotal(a.type==='savings'?'Savings':'Checking',a.current);section.append(line);if(a.current==null)complete=false;else total+=a.current;
+   for(const a of accounts){const line=walnutTotal(a.type==='savings'?'Savings balance':'Checking balance',a.current);section.append(line);if(a.current==null)complete=false;else total+=a.current;
     if(a.type==='savings'){const funds=accountFunds(a,m,false);funds.open=false;funds.querySelector('summary').textContent='Savings Funds ('+(m.goals||[]).filter(g=>g.account===a.id&&!g.deleted&&!g.archived).length+')';section.append(funds)}
+   }
+   const checking=accounts.filter(a=>a.type!=='savings');
+   if(checking.length){
+    const amounts=checking.map(a=>workbookAccountAmounts(a,monthBills,source));
+    const available=amounts.every(x=>x.available!=null)?amounts.reduce((sum,x)=>sum+x.available,0):null;
+    const line=walnutTotal('Available before next deposit',available,'walnut-available');
+    line.title='Recorded checking balance less bills due before the next deposit, pending payments, protected cushions and other commitments. Expected income is not included.';
+    section.append(line);
    }
    section.append(walnutTotal('Total Account Balance',complete?total:null,'walnut-positive'));
   }
@@ -2385,7 +2394,7 @@ function walnutOverview(root){
  const cutoff=T.monthEnd(billMonth)<today()?T.monthEnd(billMonth):today();
  const source=cutoff<today()?balanceModelOn(m,cutoff):m;
  const report=C.forecast(source,cutoff,0);
- walnutOwnerSummary(root,[...report.accounts,...report.savings].filter(a=>matchesOwner(a.id)));
+ walnutOwnerSummary(root,[...report.accounts,...report.savings].filter(a=>matchesOwner(a.id)),null,source);
  const bills=walnutCurrentBills(),open=bills.filter(x=>x.status!=='cleared');
  const section=walnutSection('Current Bills','walnut-current-bills');
  const controls=row();controls.classList.add('walnut-period-controls');
