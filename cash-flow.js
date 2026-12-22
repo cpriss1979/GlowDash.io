@@ -2302,7 +2302,7 @@ function walnutTable(headers,items,build){
  table.append(body);wrap.append(table);return wrap;
 }
 function walnutTotal(label,amount,kind=''){
- const line=e('div',undefined,'walnut-total '+kind);line.append(e('span',label),e('strong',amount==null?'Not set':dollars(amount)));return line;
+ const line=e('div',undefined,'walnut-total '+kind+(amount==null?' is-unset':''));line.append(e('span',label),e('strong',amount==null?'Not set':dollars(amount)));return line;
 }
 function walnutOwnerSummary(root,items,metric,source=m){
  const grid=e('div',undefined,'walnut-owner-grid'+(metric?'':' walnut-account-grid'));
@@ -2312,19 +2312,15 @@ function walnutOwnerSummary(root,items,metric,source=m){
   section.append(e('h2',label+(label.endsWith('s')?'’':'’s')+' '+(metric?'':'Accounts')));
   if(metric)metric(section,accounts,key);
   else{
-   let total=0,complete=accounts.length>0;
-   for(const a of accounts){const line=walnutTotal(a.type==='savings'?'Savings balance':'Checking balance',a.current);section.append(line);if(a.current==null)complete=false;else total+=a.current;
+   for(const a of accounts){const line=walnutTotal(a.type==='savings'?'Savings balance':'Checking balance',a.current);section.append(line);
     if(a.type==='savings'){const funds=accountFunds(a,m,false);funds.open=false;funds.querySelector('summary').textContent='Savings Funds ('+(m.goals||[]).filter(g=>g.account===a.id&&!g.deleted&&!g.archived).length+')';section.append(funds)}
    }
    const checking=accounts.filter(a=>a.type!=='savings');
-   if(checking.length){
-    const amounts=checking.map(a=>workbookAccountAmounts(a,monthBills,source));
-    const available=amounts.every(x=>x.available!=null)?amounts.reduce((sum,x)=>sum+x.available,0):null;
-    const line=walnutTotal('Available before next deposit',available,'walnut-available');
-    line.title='Recorded checking balance less bills due before the next deposit, pending payments, protected cushions and other commitments. Expected income is not included.';
-    section.append(line);
-   }
-   section.append(walnutTotal('Total Account Balance',complete?total:null,'walnut-positive'));
+   const amounts=checking.map(a=>workbookAccountAmounts(a,monthBills,source));
+   const available=checking.length&&amounts.every(x=>x.available!=null)?amounts.reduce((sum,x)=>sum+x.available,0):null;
+   const line=walnutTotal('Available before next deposit',available,'walnut-available');
+   line.title='Recorded checking balance less bills due before the next deposit, pending payments, protected cushions and other commitments. Expected income is not included.';
+   section.append(line);
   }
   grid.append(section);
  }

@@ -84,6 +84,8 @@ test('Finance portal keeps account views and every section reachable',async()=>{
  const rickSummary=await page.locator('.walnut-owner-grid .walnut-owner').first().innerText();
  assert.match(rickSummary,/Checking balance\s+\$100\.00/);
  assert.match(rickSummary,/Available before next deposit\s+\$80\.00/);
+ assert.doesNotMatch(rickSummary,/Total Account Balance/);
+ assert.equal(await page.locator('.walnut-owner').first().locator('.walnut-total').last().locator('strong').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 116, 59)');
  for(const owner of ['Rick','Crystal']){await page.locator('.finance-user-nav button').filter({hasText:owner}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),1);}
  await page.locator('.finance-user-nav button').filter({hasText:'All Accounts'}).click();assert.equal(await page.locator('.walnut-owner-grid .walnut-owner').count(),2);
  for(const label of ['Recurring Income','Recurring Bills','Reconcile','Recently Deleted','Archive','Print','Accounts']){
