@@ -121,6 +121,22 @@
  #content.coastal-finance .finance-reconcile-card>label {color:#294453!important;}
  #content.coastal-finance .wb-schedule-table td button.secondary:not(.cf-destructive) {color:var(--fin-ink)!important;}
 
+ /* Finance contrast: dark text on the retained light surfaces, cream on walnut. */
+ #content.coastal-finance :is(.finance-removed-panel,.wb-schedule-block),
+ #content.coastal-finance :is(.finance-removed-panel,.wb-schedule-block) :is(h1,h2,h3,p,span,small,strong,b,th,td,label,summary):not(button *) {
+  color:#294453!important;
+ }
+ #content.coastal-finance .wb-schedule-table th,
+ #content.coastal-finance .wb-schedule-account-heading {color:#294453!important;}
+ #content.coastal-finance .wb-schedule-table td button.cf-destructive {color:#f0a99d!important;}
+ #content.coastal-finance .finance-removed-panel button.finance-restore {color:#8bd8a4!important;}
+ #content.coastal-finance .finance-undo button {color:#f3e9d7!important;}
+ body.fairy-shell #content.coastal-finance .finance-footer nav a {color:#294453!important;}
+ @media(max-width:650px) {
+  #content.coastal-finance .wb-schedule-table td[data-label]::before {color:#f3e9d7!important;}
+  #content.coastal-finance :is(.finance-removed-panel,.wb-schedule-block) .wb-table td[data-label]::before {color:#294453!important;}
+ }
+
 }
 @media(max-width:900px){@layer coastal-finance {
  html body[data-glow-page="Finances"] #content.coastal-finance {margin-left:max(180px,var(--guide,27vw))!important;width:calc(100% - max(180px,var(--guide,27vw)))!important;padding-inline:12px!important;}
