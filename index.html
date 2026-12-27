@@ -4115,7 +4115,7 @@ function applyDashboardActionColors(){
   else if(/^(?:[＋+]\s*)?(?:Add\b|Quick add\b|More income\b)/i.test(label)||/^[＋+]$/.test(label))action='add';
   if(!action)return;
   button.dataset.uiAction=action;
-  const color={delete:'#c6cbd2',edit:'#3f4a5c',add:'#194f85'}[action];button.style.setProperty('color',color,'important');button.style.setProperty('font-weight','700','important');
+  const color={delete:'#c6cbd2',edit:button.closest('.coastal-finance,.wb-finance-popup')?'#f3e9d7':'#3f4a5c',add:'#194f85'}[action];button.style.setProperty('color',color,'important');button.style.setProperty('font-weight','700','important');
   if(action==='delete'&&button.closest('.coastal-finance,.wb-finance-popup')){button.style.setProperty('background','#303b4d','important');button.style.setProperty('background-image','none','important')}
   if(action==='add'){button.style.setProperty('background','#e7f1fc','important');button.style.setProperty('background-image','none','important')}
   if(action==='edit'&&button.closest('.games-card'))button.style.setProperty('background','#edf1f6','important');
@@ -5223,7 +5223,7 @@ const content=document.getElementById('content');let lastPage=page;const prior=r
 <link rel="stylesheet" href="./focus-unwind.css?v=fairy3">
 <script src="./master-redesign.js?v=fairy3"></script>
 <link rel="stylesheet" href="./finance-workbook.css?v=20261212-coastal-glass">
-<link rel="stylesheet" href="./finance-desk.css?v=walnut-available-3">
+<link rel="stylesheet" href="./finance-desk.css?v=walnut-text-contrast-4">
 <link rel="stylesheet" href="./woodland-tunnel.css?v=1">
 <script src="./finance-workbook.js"></script>
 
