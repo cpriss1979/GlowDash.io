@@ -112,6 +112,15 @@
  html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(h2,h3,p,label,span,small,th,td,summary) {color:#f3e9d7!important;background:transparent!important;text-shadow:none!important;}
  html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(th,td) {border-bottom:1px solid #a78c6080!important;padding:5px 8px!important;}
  html body :is(#wbFinancePopup,.finance-confirm-dialog,.finance-print-popup) :is(button,input,select,textarea):focus-visible {outline:2px solid #ede0bb!important;outline-offset:2px!important;}
+ /* Text contrast only: light panel labels and walnut table actions. */
+ html body #wbFinancePopup .wb-popup-body,
+ html body #wbFinancePopup .wb-popup-body :is(.cf-card,.cf-inline-form,.wb-panel,.cf-row,fieldset,h1,h2,h3,p,label,span,small,strong,b,th,td,summary,a):not(button *) {
+  color:#294453!important;
+ }
+ html body #wbFinancePopup .wb-popup-body :is(.cf-error,.cf-warning):not(button *) {color:#8b2538!important;}
+ #content.coastal-finance .finance-reconcile-card>label {color:#294453!important;}
+ #content.coastal-finance .wb-schedule-table td button.secondary:not(.cf-destructive) {color:var(--fin-ink)!important;}
+
 }
 @media(max-width:900px){@layer coastal-finance {
  html body[data-glow-page="Finances"] #content.coastal-finance {margin-left:max(180px,var(--guide,27vw))!important;width:calc(100% - max(180px,var(--guide,27vw)))!important;padding-inline:12px!important;}
