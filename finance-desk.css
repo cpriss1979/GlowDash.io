@@ -1,6 +1,19 @@
 /* Walnut Finance surface. The woodland and wood assets are reusable and scoped here. */
 @layer fairy {
- html body.fairy-shell[data-glow-page="Finances"] {background:#142216 url(assets/finance-walnut/woodland.png) left center/cover fixed no-repeat!important;}
+ html body.fairy-shell[data-glow-page="Finances"] {background:#382b24!important;}
+ /* Rotate the original artwork in the Finance rail only; contain keeps its whole design intact. */
+ @media(min-width:601px){
+  html body.fairy-shell[data-glow-page="Finances"] {--finance-art-rail:var(--guide,31.2vw);}
+  html body.fairy-shell[data-glow-page="Finances"]>main::before {
+   content:"";position:fixed;top:0;left:0;width:100dvh;height:var(--finance-art-rail);
+   background:#f3e3c9 url(assets/finance-walnut/finance-sidebar-bill.webp) center/contain no-repeat;
+   transform-origin:top left;transform:translateX(var(--finance-art-rail)) rotate(90deg);
+   pointer-events:none;z-index:0;
+  }
+ }
+ @media(min-width:601px) and (max-width:900px){
+  html body.fairy-shell[data-glow-page="Finances"] {--finance-art-rail:max(180px,var(--guide,27vw));}
+ }
  html body.fairy-shell[data-glow-page="Finances"]>main,
  html body.fairy-shell[data-palace-background][data-glow-page="Finances"]:not([data-dashboard-theme="oz"])>main {
   padding:0!important;min-height:100dvh!important;
