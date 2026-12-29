@@ -44,7 +44,7 @@ test('Home scene and fairy navigation work without changing records',async()=>{
   try{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
-    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/forest\.webp/);
+    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/oceanfront-palace\.webp/);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
     assert.equal(await page.locator('.gh-fairy-nav').evaluate(element=>element.matches(':popover-open')),true);
