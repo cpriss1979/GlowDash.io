@@ -67,7 +67,18 @@
   const avatar=old.querySelector('.dashboard-profile-avatar');
   const name=button('',()=>DashboardProfile.open());
   const clock=old.querySelector('.glow-header-clock');
-  profile.append(avatar,name,clock);
+  // Reuse the existing live, timezone-aware profile greeting rather than
+  // baking any identity or time into the decorative frame.
+  const greeting=document.createElement('span');
+  greeting.className='fairy-greeting';
+  const greetingSource=document.getElementById('dashboardGreeting');
+  function refreshGreeting(){
+    const salutation=greetingSource?.textContent?.split('\n')[0]?.trim();
+    greeting.textContent=salutation?salutation.replace(/,?$/,','):'Welcome,';
+  }
+  profile.append(avatar,name,clock,greeting);
+  if(greetingSource)new MutationObserver(refreshGreeting).observe(greetingSource,{childList:true,characterData:true,subtree:true});
+  refreshGreeting();
   // Coordinates follow the approved master image scaled to 300 x 297.
   const mask=document.createElementNS('http://www.w3.org/2000/svg','svg');
   mask.setAttribute('width','0');
@@ -99,6 +110,6 @@
   };
   addEventListener('dashboard:profile-changed',refreshName);
   addEventListener('dashboard:data-applied',refreshName);
-  function refreshName(){name.title=name.textContent=DashboardProfile.displayName()||'Profile'}
+  function refreshName(){name.title=name.textContent=DashboardProfile.displayName()||'Profile';refreshGreeting()}
   refresh();
 })();

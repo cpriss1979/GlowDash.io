@@ -45,6 +45,7 @@ test('Home scene and fairy navigation work without changing records',async()=>{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
     assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/oceanfront-palace\.webp/);
+    assert.ok(Math.abs((await page.locator('.fairy-profile').boundingBox()).width-306)<1);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
     assert.equal(await page.locator('.gh-fairy-nav').evaluate(element=>element.matches(':popover-open')),true);
@@ -74,7 +75,7 @@ test('Home customization menu opens the current background editor',async()=>{
   }finally{await context.close()}
 });
 
-test('Treehouse uses live saved identity and opens the profile editor',async()=>{
+test('Gemstone plaque uses live saved identity and opens the profile editor',async()=>{
   const {context,page,errors}=await open(390,844);
   try{
     await page.evaluate(()=>{
@@ -85,6 +86,9 @@ test('Treehouse uses live saved identity and opens the profile editor',async()=>
       dispatchEvent(new Event('dashboard:profile-changed'));
     });
     const profile=page.locator('.fairy-profile');
+    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/iridescent-gemstone\.webp/);
+    assert.ok(Math.abs((await profile.boundingBox()).width-Math.min(250,390*.64)*.85)<1);
+    assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|afternoon|evening),$/);
     assert.equal(await profile.locator(':scope > button').nth(1).innerText(),'Avery Test');
     await profile.locator('.dashboard-profile-avatar img').waitFor({state:'visible'});
     assert.match(await profile.locator('#date').innerText(),/^\w{3}, \w{3}\. \d{1,2}, \d{4}$/);
