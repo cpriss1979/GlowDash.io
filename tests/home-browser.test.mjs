@@ -97,3 +97,72 @@ test('Treehouse uses live saved identity and opens the profile editor',async()=>
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
 });
+
+test('Home layout edits save, cancel, reload, and keep other page data intact',async()=>{
+  const {context,page,errors}=await open();
+  try{
+    const stateKey='test-home-layout-snapshot';
+    const original=await page.evaluate(key=>{
+      state.redesignHomeSections=['Calendar','Finances'];
+      state.redesignLayouts={home:{},blog:{test:{x:12,y:20}}};
+      save=()=>localStorage.setItem(key,JSON.stringify(state));
+      go('Overview');
+      return JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions,blog:state.redesignLayouts.blog});
+    },stateKey);
+    const edit=async()=>{
+      await page.getByLabel('Customize Home').click();
+      await page.getByRole('button',{name:'Edit Layout',exact:true}).click();
+    };
+    const calendar=page.locator('.gh-shortcut[data-route="Calendar"]');
+    await calendar.waitFor();
+    assert.equal(await page.locator('.gh-shortcut').count(),2);
+    assert.equal(await page.getByRole('button',{name:'Move Calendar',exact:true}).count(),0);
+    const geometry=()=>calendar.evaluate(el=>[el.style.left,el.style.top,el.style.width,el.style.height]);
+    const initial=await geometry();
+    await edit();
+    await page.getByRole('button',{name:'Move Calendar',exact:true}).press('ArrowDown');
+    await page.getByRole('button',{name:'Resize Calendar',exact:true}).press('ArrowDown');
+    assert.notDeepEqual(await geometry(),initial);
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.deepEqual(await geometry(),initial);
+    await edit();
+    const handle=page.getByRole('button',{name:'Move Calendar',exact:true});
+    const box=await handle.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width/2+24,box.y+box.height/2+36,{steps:5});
+    await page.mouse.up();
+    await page.getByRole('button',{name:'Resize Calendar',exact:true}).press('ArrowDown');
+    await page.getByRole('button',{name:'Remove Finance shortcut',exact:true}).click();
+    await page.getByLabel('Shortcut to add').selectOption('Quick notes');
+    await page.getByRole('button',{name:'Add shortcut',exact:true}).click();
+    const changed=await geometry();
+    assert.notDeepEqual(changed,initial);
+    await page.getByRole('button',{name:'Save Layout',exact:true}).click();
+    assert.equal(await page.locator('.gh-layout-area').getAttribute('data-editing'),'false');
+    assert.deepEqual(await page.evaluate(()=>state.redesignHomeSections),['Calendar','Quick notes']);
+    assert.equal(await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions,blog:state.redesignLayouts.blog})),original);
+    await page.reload();
+    await page.evaluate(key=>{
+      document.body.classList.remove('fb-account-locked');
+      document.querySelectorAll('[inert]').forEach(el=>el.inert=false);
+      document.getElementById('fbAccountGate')?.remove();
+      state=JSON.parse(localStorage.getItem(key));save=()=>{};go('Overview');
+    },stateKey);
+    await calendar.waitFor();
+    assert.deepEqual(await geometry(),changed);
+    assert.equal(await page.locator('.gh-shortcut[data-route="Finances"]').count(),0);
+    assert.equal(await page.locator('.gh-shortcut[data-route="Quick notes"]').count(),1);
+    await page.setViewportSize({width:390,height:844});
+    await edit();
+    await page.getByRole('button',{name:'Resize Calendar',exact:true}).press('ArrowDown');
+    await page.getByRole('button',{name:'Save Layout',exact:true}).click();
+    assert.ok(await page.evaluate(()=>state.redesignLayouts.homeCompact.Calendar));
+    await page.setViewportSize({width:1440,height:900});
+    await page.waitForFunction(top=>document.querySelector('.gh-shortcut[data-route="Calendar"]')?.style.top===top,changed[1]);
+    assert.deepEqual(await geometry(),changed);
+    await calendar.getByRole('button',{name:'Open Calendar',exact:true}).click();
+    assert.equal(await page.locator('body').getAttribute('data-glow-page'),'Calendar');
+    assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+});
