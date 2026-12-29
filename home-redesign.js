@@ -98,7 +98,7 @@
   function appearance(){const ui=dialog('Card Appearance'),p=prefs();const size=control(ui,'Card size','select',p.size,['Compact','Standard','Large']),desc=control(ui,'Show section descriptions','checkbox',p.descriptions),live=control(ui,'Show live section information','checkbox',p.live),hover=control(ui,'Enable subtle hover effects','checkbox',p.hover);ui.add(el('h3','Card artwork'));const label=el('label','Section'),select=el('select');sections.forEach(s=>select.add(new Option(s[1],s[0])));label.append(select);ui.add(label);const preview=el('div',undefined,'gh-art-preview');ui.add(preview);function draw(){preview.replaceChildren(art(find(select.value),{art:{}}),art(find(select.value),p));}select.onchange=draw;draw();ui.add(el('p','Default artwork on the left; your chosen artwork on the right.'));ui.imageTarget=()=>select.value;uploader(ui,'Change image',(src,target)=>{p.art[target]=src;draw();},16000,320);ui.add(btn('Restore default artwork',()=>{delete p.art[select.value];draw();}));saveButton(ui,()=>{if(ui.busy)return false;if(JSON.stringify(p.art).length>250000){alert('Custom card artwork has reached its sync limit. Restore another card’s default artwork first.');return false;}return commit(ui.owner,()=>{write({...p,size:size.value,descriptions:desc.checked,live:live.checked,hover:hover.checked});});});}
   function paintBanner(host,p,config){host.replaceChildren();host.hidden=!p.visible;host.dataset.size=p.size;host.dataset.corners=p.corners;host.style.setProperty('--gh-position','center '+p.position+'%');const image=window.DashboardAppearance?.homeImage(config)||'';host.style.backgroundImage=image||'none';if(p.welcome){const text=el('div',undefined,'gh-welcome');text.append(el('h2',p.title),el('p',p.subtitle));host.append(text);}if(!image&&!p.welcome)host.hidden=true;}
   function banner(){const ui=dialog('Banner & Appearance'),p=prefs(),config=structuredClone(state.dashboardAppearanceV2?.images?.Overview||{mode:'theme'});const preview=el('div',undefined,'gh-banner gh-banner-preview'),frame=el('section',undefined,'gh-preview-frame');frame.append(el('span','BANNER PREVIEW','gh-eyebrow'),preview);ui.add(frame);const visible=control(ui,'Show banner','checkbox',p.banner.visible),size=control(ui,'Banner size','select',p.banner.size,['Compact','Standard','Large']),corners=control(ui,'Corner shape','select',p.banner.corners,['Square','Soft Rounded','Fully Rounded']),pos=control(ui,'Image positioning','range',p.banner.position);pos.min=0;pos.max=100;const welcome=control(ui,'Show welcome message','checkbox',p.banner.welcome),title=control(ui,'Welcome title','text',p.banner.title),subtitle=control(ui,'Welcome subtitle','text',p.banner.subtitle);title.maxLength=100;subtitle.maxLength=180;function sync(){p.banner={visible:visible.checked,size:size.value,corners:corners.value,position:Number(pos.value),welcome:welcome.checked,title:title.value,subtitle:subtitle.value};paintBanner(preview,p.banner,config);}for(const n of [visible,size,corners,pos,welcome,title,subtitle])n.oninput=sync;const display=group(ui,'Banner Display');display.append(visible.closest('label'));const shape=group(ui,'Banner Shape & Size');shape.append(size.closest('label'),corners.closest('label'),pos.closest('label'));segments(size);segments(corners);const overlay=group(ui,'Text Overlay');overlay.append(welcome.closest('label'),title.closest('label'),subtitle.closest('label'));const images=group(ui,'Image Actions','Choose an image that feels like home.');const upload=uploader(ui,'Change image',src=>{config.mode='custom';config.src=src;visible.checked=true;sync();},140000,1200);const uploadLabel=upload.closest('label'),uploadStatus=uploadLabel.nextElementSibling;images.append(uploadLabel,uploadStatus);const imageActions=el('div',undefined,'gh-image-actions');imageActions.append(btn('Remove image',()=>{config.mode='none';delete config.src;sync();}),btn('Use theme image',()=>{config.mode='theme';delete config.src;sync();}));images.append(imageActions);sync();saveButton(ui,()=>{if(ui.busy)return false;sync();const images={...state.dashboardAppearanceV2?.images,Overview:config};if(JSON.stringify(images).length>350000){alert('Remove another page’s uploaded image before adding this one.');return false;}return commit(ui.owner,()=>{write(p);state.dashboardAppearanceV2.images=images;});});}
-  function reset(){const ui=dialog('Restore Default Layout');ui.d.classList.add('gh-reset-dialog');const note=el('div',undefined,'gh-reset-note');note.append(el('h3','Reset your Home preferences?'),el('p','Your sections, card order, appearance, and card artwork will return to their defaults.'));const keep=el('div',undefined,'gh-preserve-note');keep.append(el('strong','Your content stays safe'),el('p','Your banner image, global theme, and all dashboard content—including Finance—will stay.'));ui.add(note);ui.add(keep);ui.footer.append(btn('Restore Default Layout',()=>{if(commit(ui.owner,()=>{write(base());state.redesignHomeSections=[...defaults];if(state.redesignLayouts)delete state.redesignLayouts.home;if(state.dashboardAppearanceV2.layouts)delete state.dashboardAppearanceV2.layouts.Overview;}))ui.d.close();}));}
+  function reset(){const ui=dialog('Restore Default Layout');ui.d.classList.add('gh-reset-dialog');const note=el('div',undefined,'gh-reset-note');note.append(el('h3','Reset your Home preferences?'),el('p','Your sections, card order, appearance, and card artwork will return to their defaults.'));const keep=el('div',undefined,'gh-preserve-note');keep.append(el('strong','Your content stays safe'),el('p','Your banner image, global theme, and all dashboard content—including Finance—will stay.'));ui.add(note);ui.add(keep);ui.footer.append(btn('Restore Default Layout',()=>{if(commit(ui.owner,()=>{write(base());state.redesignHomeSections=[...defaults];if(state.redesignLayouts){delete state.redesignLayouts.home;delete state.redesignLayouts.homeCompact;}if(state.dashboardAppearanceV2.layouts)delete state.dashboardAppearanceV2.layouts.Overview;}))ui.d.close();}));}
   function homeFairy(){
     const fairy=el('div',undefined,'gh-fairy');
     const trigger=el('button'),image=el('img');
@@ -142,6 +142,213 @@
     fairy.append(trigger,menu);
     return fairy;
   }
+  // Sanctuary uses the original per-user Home layout records (x/y/w/h/cw/z)
+  // and shortcut selection. Compact screens have their own geometry, not a
+  // destructive rewrite of the desktop layout. Edits stay in a draft until saved.
+  const homeLayoutKeys=['home','homeCompact'];
+  let layoutEditor=null, layoutObserver=null, layoutExitObserver=null;
+  const finite=(value,fallback)=>typeof value==='number'&&Number.isFinite(value)?value:fallback;
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  const homeBounds=(rect,width)=>{
+    width=Math.max(1,Math.floor(width));
+    const minWidth=Math.min(144,width),minHeight=104,maxHeight=1000,maxBottom=24000;
+    const scale=Math.min(1,width/Math.max(1,finite(rect.cw,width)));
+    const w=Math.round(clamp(finite(rect.w,220)*scale,minWidth,width));
+    const h=Math.round(clamp(finite(rect.h,124),minHeight,maxHeight));
+    return {x:Math.round(clamp(finite(rect.x,0)*scale,0,width-w)),y:Math.round(clamp(finite(rect.y,0),0,maxBottom-h)),w,h,cw:width,z:Math.round(clamp(finite(rect.z,1),1,999))};
+  };
+  function homeRects(chosen,saved,width,size='Standard'){
+    width=Math.max(1,Math.floor(width));
+    const result={}, occupied=[], gap=12;
+    const [target,h]=size==='Compact'?[190,110]:size==='Large'?[260,148]:[224,124];
+    const columns=Math.max(1,Math.floor((width+gap)/(target+gap)));
+    const w=Math.min(width,Math.floor((width-gap*(columns-1))/columns),target+48);
+    const intersects=(a,b)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
+    for(const route of chosen){
+      if(!saved?.[route]||typeof saved[route]!=='object')continue;
+      const r=homeBounds(saved[route],width);result[route]=r;occupied.push(r);
+    }
+    for(const route of chosen){
+      if(result[route])continue;
+      let slot=0,r;
+      do{
+        r=homeBounds({x:slot%columns*(w+gap),y:Math.floor(slot/columns)*(h+gap),w,h,cw:width},width);
+        slot++;
+      }while(slot<15000&&r.y<24000-h&&occupied.some(other=>intersects(r,other)));
+      result[route]=r;occupied.push(r);
+    }
+    return result;
+  }
+  function clearLayoutEditor(){
+    layoutEditor=null;
+    layoutExitObserver?.disconnect();layoutExitObserver=null;
+  }
+  function beginLayout(){
+    if(layoutEditor?.owner===state)return;
+    const owner=state;
+    layoutEditor={owner,chosen:ordered(),layouts:Object.fromEntries(homeLayoutKeys.map(key=>{const saved=state.redesignLayouts?.[key];return [key,saved&&typeof saved==='object'&&!Array.isArray(saved)?structuredClone(saved):{}];}))};
+    layoutExitObserver?.disconnect();
+    layoutExitObserver=new MutationObserver(()=>{if(page!=='Overview'||owner!==state)clearLayoutEditor();});
+    const root=document.getElementById('content');
+    if(root)layoutExitObserver.observe(root,{childList:true});
+    render();
+    requestAnimationFrame(()=>document.querySelector('.gh-layout-toolbar select')?.focus());
+  }
+  function mountLayout(scene,p){
+    layoutObserver?.disconnect();layoutObserver=null;
+    if(layoutEditor&&layoutEditor.owner!==state)clearLayoutEditor();
+    const owner=state,editing=layoutEditor?.owner===owner,draft=editing?layoutEditor:null;
+    const area=el('section',undefined,'gh-layout-area');
+    area.setAttribute('aria-label','Home shortcuts');
+    area.dataset.editing=String(editing);
+    const viewport=el('div',undefined,'gh-layout-viewport'),stage=el('div',undefined,'gh-layout-stage');
+    viewport.append(stage);
+    let currentKey='',width=0,rects={},dragging=false,dirtyWidth=false;
+    let select,add,saveButton,toolbar;
+    const chosen=()=>editing?draft.chosen:ordered();
+    const key=()=>matchMedia('(max-width:600px)').matches?'homeCompact':'home';
+    const read=()=>editing?draft.layouts[currentKey]:state.redesignLayouts?.[currentKey]||{};
+    function snapshot(){
+      if(!editing||owner!==state||!currentKey)return;
+      const records=draft.layouts[currentKey];
+      for(const route of chosen())if(rects[route])records[route]={...rects[route]};
+    }
+    function extent(){
+      stage.style.height=Math.max(viewport.clientHeight,16,...Object.values(rects).map(r=>r.y+r.h+12))+'px';
+    }
+    function selectOptions(){
+      if(!editing)return;
+      const previous=select.value,hidden=sections.filter(s=>!draft.chosen.includes(s[0]));
+      select.replaceChildren(new Option(hidden.length?'Choose a shortcut':'All shortcuts are on Home',''));
+      hidden.forEach(s=>select.add(new Option(s[1],s[0])));
+      if(hidden.some(s=>s[0]===previous))select.value=previous;
+      select.disabled=!hidden.length;add.disabled=!select.value;
+    }
+    function refresh(force=false){
+      if(!area.isConnected||owner!==state)return;
+      const nextWidth=Math.floor(viewport.clientWidth),nextKey=key();
+      if(nextWidth<1)return;
+      if(dragging){dirtyWidth=true;return;}
+      if(!force&&width===nextWidth&&currentKey===nextKey){extent();return;}
+      width=nextWidth;currentKey=nextKey;
+      rects=homeRects(chosen(),read(),width,p.size);
+      stage.replaceChildren();
+      for(const route of chosen())drawCard(route);
+      extent();selectOptions();
+    }
+    function drawCard(route){
+      const s=find(route),wrap=el('div',undefined,'gh-shortcut');
+      wrap.dataset.route=route;
+      const shortcut=btn('',()=>{if(!editing&&owner===state){go(route);document.getElementById('content').scrollTop=0;window.scrollTo(0,0);}});
+      shortcut.className='gh-card';
+      // Keep the existing artwork and appearance options; no shortcut owns page data.
+      shortcut.setAttribute('aria-label','Open '+s[1]);
+      shortcut.append(art(s,p));
+      const copy=el('span',undefined,'gh-card-copy');
+      copy.append(el('strong',s[1],'gh-shortcut-title'));
+      if(p.descriptions)copy.append(el('small',s[4]));
+      if(p.live){const text=summary(route);if(text)copy.append(el('small',text));}
+      shortcut.append(copy);
+      if(editing){shortcut.tabIndex=-1;shortcut.setAttribute('aria-disabled','true');}
+      wrap.append(shortcut);stage.append(wrap);
+      function paint(){
+        const r=rects[route];
+        Object.assign(wrap.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',zIndex:String(r.z)});
+      }
+      function apply(start,dx,dy,sizing){
+        const proposed={...start,cw:width,z:rects[route].z};
+        if(sizing){proposed.w=clamp(start.w+dx,Math.min(144,width),width-start.x);proposed.h=start.h+dy;}
+        else{proposed.x=start.x+dx;proposed.y=start.y+dy;}
+        rects[route]=homeBounds(proposed,width);paint();extent();
+      }
+      function bringForward(){
+        rects[route].z=Math.min(999,Math.max(...Object.values(rects).map(r=>r.z))+1);
+        paint();
+      }
+      function wire(handle,sizing){
+        handle.onclick=ev=>{ev.preventDefault();ev.stopPropagation();};
+        handle.onpointerdown=ev=>{
+          if(!editing||owner!==state||dragging||ev.button!==0)return;
+          ev.preventDefault();ev.stopPropagation();
+          const start={...rects[route]},cx=ev.clientX,cy=ev.clientY,scroll=viewport.scrollTop;
+          bringForward();dragging=true;handle.setPointerCapture(ev.pointerId);
+          const pointer=ev.pointerId;
+          function move(e){
+            if(e.pointerId!==pointer||owner!==state||!wrap.isConnected)return;
+            const bounds=viewport.getBoundingClientRect();
+            if(e.clientY>bounds.bottom-24)viewport.scrollTop+=18;
+            else if(e.clientY<bounds.top+24)viewport.scrollTop-=18;
+            apply(start,e.clientX-cx,e.clientY-cy+viewport.scrollTop-scroll,sizing);
+          }
+          function end(e,cancel=false){
+            if(e.pointerId!==pointer)return;
+            handle.onpointermove=handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=null;
+            if(cancel&&wrap.isConnected){rects[route]=start;paint();extent();}
+            dragging=false;
+            if(handle.hasPointerCapture(pointer))handle.releasePointerCapture(pointer);
+            if(!cancel)snapshot();
+            if(dirtyWidth){dirtyWidth=false;refresh(true);}
+          }
+          handle.onpointermove=move;handle.onpointerup=e=>end(e);
+          handle.onpointercancel=e=>end(e,true);handle.onlostpointercapture=e=>end(e,true);
+        };
+        handle.onkeydown=e=>{
+          if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||owner!==state)return;
+          e.preventDefault();e.stopPropagation();
+          const step=e.shiftKey?1:16;
+          bringForward();apply({...rects[route]},e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0,sizing);
+          snapshot();
+          wrap.scrollIntoView({block:'nearest',inline:'nearest'});
+        };
+      }
+      if(editing){
+        const controls=el('div',undefined,'gh-shortcut-tools');
+        const move=btn('Move',()=>{}),resize=btn('Resize',()=>{}),remove=btn('Remove',()=>{
+          if(dragging||owner!==state)return;
+          snapshot();draft.chosen=draft.chosen.filter(r=>r!==route);refresh(true);select.focus();
+        });
+        move.className='gh-shortcut-move';resize.className='gh-shortcut-resize';
+        move.setAttribute('aria-label','Move '+s[1]);resize.setAttribute('aria-label','Resize '+s[1]);remove.setAttribute('aria-label','Remove '+s[1]+' shortcut');
+        move.title='Drag or use arrow keys to move';resize.title='Drag or use arrow keys to resize';
+        wire(move,false);wire(resize,true);controls.append(move,remove);wrap.append(controls,resize);
+      }
+      paint();
+    }
+    if(editing){
+      toolbar=el('div',undefined,'gh-layout-toolbar');
+      toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Edit Home layout');
+      select=el('select');select.setAttribute('aria-label','Shortcut to add');
+      add=btn('Add shortcut',()=>{
+        const route=select.value;if(dragging||owner!==state||!routes.includes(route)||draft.chosen.includes(route))return;
+        snapshot();draft.chosen.push(route);refresh(true);
+        stage.querySelectorAll('.gh-shortcut').forEach(node=>{if(node.dataset.route===route)node.scrollIntoView({block:'nearest',inline:'nearest'});});
+      });
+      select.onchange=()=>{add.disabled=!select.value;};
+      const focusSettings=()=>requestAnimationFrame(()=>document.querySelector('.gh-sanctuary .gh-menu summary')?.focus());
+      const cancel=btn('Cancel',()=>{clearLayoutEditor();render();focusSettings();});
+      saveButton=btn('Save Layout',()=>{
+        if(dragging||owner!==state)return;
+        snapshot();
+        clearLayoutEditor();
+        if(!commit(owner,()=>{
+          state.redesignHomeSections=[...draft.chosen];state.redesignLayouts??={};
+          for(const k of homeLayoutKeys)state.redesignLayouts[k]=structuredClone(draft.layouts[k]);
+        })){
+          layoutEditor=draft;render();
+        }else focusSettings();
+      });
+      toolbar.append(select,add,cancel,saveButton);area.append(toolbar);
+      area.onkeydown=e=>{if(e.key==='Escape'&&!dragging){e.preventDefault();clearLayoutEditor();render();focusSettings();}};
+    }
+    area.append(viewport);scene.append(area);
+    // A resize redraws the presentation only. Saved coordinates are never
+    // rewritten merely by switching devices or resizing the browser.
+    const observer=new ResizeObserver(()=>{
+      if(!area.isConnected){observer.disconnect();return;}
+      refresh();
+    });
+    layoutObserver=observer;observer.observe(viewport);refresh(true);
+  }
   function renderHome(root){const p=prefs(),page=el('section',undefined,'gh-home gh-sanctuary');
     const settings=state.dashboardAppearanceV2?.images?.Overview;
     if(settings?.mode==='custom'&&settings.src)page.style.setProperty('--sanctuary-image',`url(${JSON.stringify(settings.src)})`);
@@ -156,7 +363,7 @@
     trigger.setAttribute('aria-label','Customize Home');
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
-    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,head);root.append(page);}
-  window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults};
-  addEventListener('dashboard:account-changing',()=>document.querySelectorAll('.gh-dialog').forEach(d=>d.close()));
+    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,head);root.append(page);mountLayout(page,p);}
+  window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults,layoutGeometry:{bounds:homeBounds,resolve:homeRects}};
+  addEventListener('dashboard:account-changing',()=>{clearLayoutEditor();layoutObserver?.disconnect();layoutObserver=null;document.querySelectorAll('.gh-dialog').forEach(d=>d.close());});
 })();

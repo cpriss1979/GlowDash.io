@@ -12,3 +12,59 @@
   @keyframes sanctuary-water-glimmer{0%,100%{opacity:0}45%,55%{opacity:.55}}
   @media(prefers-reduced-motion:reduce){.gh-sanctuary-water::before,.gh-sanctuary-water::after{animation:none!important;opacity:0!important}}
 }
+
+/* Home-only layout canvas. Keep the original scene, profile, fairy and menu
+   untouched; use the existing card artwork and theme tokens for shortcuts. */
+body.glow-redesign #content .gh-sanctuary .gh-layout-area {
+  position:absolute;top:94px;right:16px;bottom:16px;left:calc(var(--guide,0px) + 12px);
+  display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;z-index:2;
+}
+.gh-sanctuary .gh-layout-viewport {
+  flex:1;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;scrollbar-width:thin;
+}
+.gh-sanctuary .gh-layout-stage {position:relative;width:100%;min-height:100%;isolation:isolate}
+.gh-sanctuary .gh-shortcut {position:absolute;box-sizing:border-box;min-width:0;min-height:0}
+body.glow-redesign #content .gh-sanctuary .gh-shortcut>.gh-card {
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;margin:0!important;overflow:hidden;
+  gap:8px!important;padding:10px!important;text-align:left;
+}
+body.glow-redesign #content .gh-sanctuary .gh-shortcut>.gh-card>img {
+  flex:0 0 auto!important;width:min(36%,96px)!important;height:auto!important;max-height:100%;object-fit:contain;
+}
+.gh-sanctuary .gh-shortcut .gh-card-copy {min-width:0;max-height:100%;overflow:auto;text-align:left}
+.gh-sanctuary .gh-shortcut-title {display:block;font-size:inherit;line-height:1.25;overflow-wrap:anywhere}
+.gh-sanctuary .gh-layout-area[data-editing="true"] .gh-shortcut>.gh-card {pointer-events:none;cursor:default}
+body.glow-redesign #content .gh-sanctuary .gh-layout-area[data-editing="true"] .gh-shortcut>.gh-card {
+  padding:36px 8px 29px!important;
+}
+.gh-sanctuary .gh-layout-toolbar {
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;padding:8px;
+  border:1px solid var(--gh-line);border-radius:12px;background:var(--gh-panel);color:var(--gh-ink);
+}
+body.glow-redesign #content .gh-sanctuary .gh-layout-toolbar :is(button,select) {
+  width:auto!important;min-width:0!important;max-width:100%;margin:0!important;
+  padding:5px 8px!important;min-height:36px;
+}
+.gh-sanctuary .gh-layout-toolbar select {flex:1 1 150px}
+.gh-sanctuary .gh-shortcut-tools {
+  position:absolute;top:3px;left:4px;right:4px;display:flex;gap:4px;z-index:1;
+}
+body.glow-redesign #content .gh-sanctuary .gh-shortcut :is(.gh-shortcut-tools button,.gh-shortcut-resize) {
+  width:auto!important;min-width:0!important;min-height:26px!important;
+  margin:0!important;padding:3px 6px!important;font-size:12px!important;white-space:nowrap;
+  line-height:1.2;
+}
+.gh-sanctuary .gh-shortcut-tools button {flex:1}
+.gh-sanctuary .gh-shortcut-move {cursor:grab;touch-action:none;user-select:none}
+.gh-sanctuary .gh-shortcut-move:active {cursor:grabbing}
+.gh-sanctuary .gh-shortcut-resize {position:absolute;right:4px;bottom:3px;z-index:1;cursor:nwse-resize;touch-action:none;user-select:none}
+@media(max-width:600px){
+  body.glow-redesign #content .gh-sanctuary .gh-layout-area {
+    top:120px;left:12px;right:12px;bottom:calc(var(--guide,140px) + 8px);
+  }
+}
+@media(max-width:600px) and (max-height:500px){
+  body.glow-redesign #content .gh-sanctuary .gh-layout-area {top:84px;bottom:12px;left:calc(var(--guide,0px) + 8px)}
+}
