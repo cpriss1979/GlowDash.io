@@ -214,34 +214,41 @@
 }
 @layer fairy {
  /* The art is a transparent frame; saved identity and clock remain live controls. */
+ .fairy-shell{--profile-plaque-width:calc(min(360px,calc(var(--guide) - 12px)) * .85)}
  .fairy-shell .fairy-profile{
   position:absolute!important;top:6px!important;left:6px!important;right:auto!important;
-  display:block!important;width:min(360px,calc(var(--guide) - 12px))!important;
-  height:auto!important;aspect-ratio:1947/808!important;padding:0!important;border:0!important;
-  border-radius:0!important;background:url(assets/treehouse-profile/treehouse.png) center/100% 100% no-repeat!important;
+  display:block!important;width:var(--profile-plaque-width)!important;container-type:inline-size;
+  height:auto!important;aspect-ratio:1950/807!important;padding:0!important;border:0!important;
+  border-radius:0!important;background:url(assets/profile-plaque/iridescent-gemstone.webp) center/100% 100% no-repeat!important;
   box-shadow:none!important;filter:drop-shadow(0 2px 4px #25154b55);
   pointer-events:none;z-index:50;
  }
  .fairy-shell .fairy-profile .dashboard-profile-avatar{
-  position:absolute!important;left:18.2%!important;top:35.4%!important;
-  width:13.2%!important;height:37.5%!important;grid-column:auto!important;grid-row:auto!important;
-  border-radius:48% 48% 8% 8%!important;overflow:hidden!important;
-  background:#dce2f6!important;pointer-events:auto;
+  position:absolute!important;left:12%!important;top:34.2%!important;
+  width:16.4%!important;height:39.6%!important;grid-column:auto!important;grid-row:auto!important;
+  border-radius:50%!important;overflow:hidden!important;
+  background:radial-gradient(circle at 35% 25%,#f6edff,#d8d8f7 52%,#f3cce9)!important;pointer-events:auto;
  }
  .fairy-shell .fairy-profile .dashboard-profile-avatar :is(img,svg){width:100%!important;height:100%!important;object-fit:cover!important}
- .fairy-shell .fairy-profile .dashboard-profile-avatar span{font:700 clamp(13px,1.9vw,23px) Georgia,serif!important}
+ .fairy-shell .fairy-profile .dashboard-profile-avatar span{font:700 clamp(10px,6cqw,19px) Georgia,serif!important}
  .fairy-shell .fairy-profile>button:nth-child(2){
-  position:absolute!important;left:43%!important;top:23%!important;width:39%!important;height:23%!important;
-  font:700 clamp(17px,2.3vw,32px)/1 RoseScript,cursive!important;
+  position:absolute!important;left:33%!important;top:43%!important;width:54%!important;height:18%!important;
+  font:700 clamp(12px,6cqw,21px)/1 RoseScript,cursive!important;
   text-align:center!important;color:#390c4b!important;pointer-events:auto;
  }
+ .fairy-shell .fairy-profile .fairy-greeting{
+  position:absolute!important;left:33%!important;top:31%!important;width:54%!important;height:12%!important;
+  display:grid;place-items:center;text-align:center;color:#390c4b!important;
+  font:600 clamp(8px,4.1cqw,13px)/1 Georgia,serif!important;white-space:nowrap;
+  background:none!important;text-shadow:none!important;pointer-events:none;
+ }
  .fairy-shell .fairy-profile .date-blessing{
-  position:absolute!important;left:43%!important;top:52%!important;width:39%!important;height:23%!important;
+  position:absolute!important;left:33%!important;top:61%!important;width:54%!important;height:20%!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
   gap:1px!important;pointer-events:none;
  }
  .fairy-shell .fairy-profile .date-blessing :is(#date,#digitalClock){
-  font:600 clamp(9px,1.1vw,15px)/1.1 Georgia,serif!important;
+  font:600 clamp(8px,3.65cqw,12px)/1.1 Georgia,serif!important;
   color:#280d42!important;white-space:nowrap!important;
  }
  .fairy-shell .fairy-profile .dashboard-profile-avatar:focus-visible,
@@ -249,20 +256,16 @@
   outline:2px solid #bde2ff!important;outline-offset:2px!important;
  }
  .fairy-shell #appSyncError:not([hidden]){
-  margin-left:calc(min(360px,calc(var(--guide) - 12px)) + 12px)!important;
- }
- @media(max-width:850px){
-  .fairy-shell .fairy-profile>button:nth-child(2){font-size:clamp(16px,5.2vw,22px)!important}
-  .fairy-shell .fairy-profile .date-blessing :is(#date,#digitalClock){font-size:clamp(8px,2.5vw,11px)!important}
+  margin-left:calc(var(--profile-plaque-width) + 12px)!important;
  }
  @media(max-width:600px){
-  .fairy-shell .fairy-profile{width:min(250px,64vw)!important}
+  .fairy-shell{--profile-plaque-width:calc(min(250px,64vw) * .85)}
   .fairy-shell:not([data-glow-page="Overview"],[data-glow-page="Focus timer"],[data-glow-page="Brain Dump"])>main{
    padding-top:115px!important;
   }
   .fairy-shell #appSyncError:not([hidden]){
    position:absolute!important;top:8px!important;right:8px!important;left:auto!important;
-   width:calc(100vw - min(250px,64vw) - 24px)!important;
+   width:calc(100vw - var(--profile-plaque-width) - 24px)!important;
    min-height:0!important;margin:0!important;padding:0!important;display:flex!important;
    justify-content:flex-end!important;background:transparent!important;border:0!important;box-shadow:none!important;
   }

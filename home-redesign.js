@@ -149,15 +149,74 @@
   let layoutEditor=null, layoutObserver=null, layoutExitObserver=null;
   const finite=(value,fallback)=>typeof value==='number'&&Number.isFinite(value)?value:fallback;
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  const homeBounds=(rect,width)=>{
+  const hexColor=(value,fallback)=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value.toLowerCase():fallback;
+  function shortcutStyle(value={}){
+    if(!value||typeof value!=='object')value={};
+    const shape=['rounded','rectangle','circle','image'].includes(value.shape)?value.shape:'rounded';
+    return {
+      shape,
+      background:['theme','custom','transparent'].includes(value.background)?value.background:shape==='image'?'transparent':'theme',
+      color:hexColor(value.color,'#e9def7'),
+      opacity:Math.round(clamp(finite(value.opacity,100),0,100)),
+      border:['theme','none','solid','dashed','dotted','double'].includes(value.border)?value.border:shape==='image'?'none':'theme',
+      borderColor:hexColor(value.borderColor,'#b89ad9'),
+      borderWidth:Math.round(clamp(finite(value.borderWidth,1),1,8))
+    };
+  }
+  function shortcutStyles(value){
+    return Object.fromEntries(routes.filter(route=>value&&Object.hasOwn(value,route)).map(route=>[route,shortcutStyle(value[route])]));
+  }
+  // Colors are validated before becoming CSS values. Transparency affects only
+  // the surface, not the icon or title. A contrasting shadow protects labels
+  // on translucent surfaces against the changing scene behind them.
+  function shortcutInk(style){
+    if(style.background==='theme'&&style.opacity===100)return null;
+    if(style.background!=='custom'||style.opacity<80)return {ink:'#ffffff',halo:'#241936'};
+    const channels=style.color.slice(1).match(/../g).map(hex=>parseInt(hex,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    const luminance=channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
+    return luminance>.179?{ink:'#171225',halo:'#ffffff'}:{ink:'#ffffff',halo:'#171225'};
+  }
+  function paintShortcut(wrap,style){
+    wrap.dataset.shape=style.shape;wrap.dataset.background=style.background;wrap.dataset.border=style.border;
+    wrap.style.setProperty('--shortcut-color',style.background==='theme'?'var(--gh-panel)':style.color);
+    wrap.style.setProperty('--shortcut-opacity',style.opacity+'%');
+    wrap.style.setProperty('--shortcut-border-color',style.borderColor);
+    wrap.style.setProperty('--shortcut-border-width',style.borderWidth+'px');
+    wrap.style.setProperty('--shortcut-border-style',style.border);
+    const ink=shortcutInk(style);
+    wrap.toggleAttribute('data-custom-ink',!!ink);
+    if(ink){wrap.style.setProperty('--shortcut-ink',ink.ink);wrap.style.setProperty('--shortcut-halo',ink.halo);}
+    else{wrap.style.removeProperty('--shortcut-ink');wrap.style.removeProperty('--shortcut-halo');}
+  }
+  function styleShortcut(route,initial,apply){
+    const ui=dialog(find(route)[1]+' shortcut style'),style=shortcutStyle(initial);
+    ui.d.classList.add('gh-shortcut-dialog');
+    const shape=control(ui,'Shape','select',style.shape.charAt(0).toUpperCase()+style.shape.slice(1),['Rounded','Rectangle','Circle','Image']);
+    shape.options[3].textContent='Image only';
+    const background=control(ui,'Background','select',style.background.charAt(0).toUpperCase()+style.background.slice(1),['Theme','Custom','Transparent']);
+    const color=control(ui,'Background color','color',style.color);
+    const opacity=control(ui,'Background opacity (%)','number',style.opacity);opacity.min=0;opacity.max=100;opacity.step=1;
+    const border=control(ui,'Border style','select',style.border.charAt(0).toUpperCase()+style.border.slice(1),['Theme','None','Solid','Dashed','Dotted','Double']);
+    const borderColor=control(ui,'Border color','color',style.borderColor);
+    const borderWidth=control(ui,'Border width (px)','number',style.borderWidth);borderWidth.min=1;borderWidth.max=8;borderWidth.step=1;
+    function sync(){color.disabled=background.value!=='Custom';opacity.disabled=background.value==='Transparent';borderColor.disabled=borderWidth.disabled=['None','Theme'].includes(border.value);}
+    shape.onchange=()=>{if(shape.value==='Image'){background.value='Transparent';border.value='None';}sync();};
+    background.onchange=border.onchange=sync;sync();
+    ui.footer.append(btn('Apply Style',()=>{
+      if(ui.owner===state)apply(shortcutStyle({shape:shape.value.toLowerCase(),background:background.value.toLowerCase(),color:color.value,opacity:opacity.valueAsNumber,border:border.value.toLowerCase(),borderColor:borderColor.value,borderWidth:borderWidth.valueAsNumber}));
+      ui.d.close();
+    }));
+  }
+  const homeBounds=(rect,width,shape='rounded')=>{
     width=Math.max(1,Math.floor(width));
-    const minWidth=Math.min(144,width),minHeight=104,maxHeight=1000,maxBottom=24000;
+    const minWidth=Math.min(112,width),minHeight=84,maxHeight=1000,maxBottom=24000;
     const scale=Math.min(1,width/Math.max(1,finite(rect.cw,width)));
-    const w=Math.round(clamp(finite(rect.w,220)*scale,minWidth,width));
-    const h=Math.round(clamp(finite(rect.h,124),minHeight,maxHeight));
+    let w=Math.round(clamp(finite(rect.w,220)*scale,minWidth,width));
+    let h=Math.round(clamp(finite(rect.h,124),minHeight,maxHeight));
+    if(shape==='circle'){w=h=Math.round(clamp(Math.min(w,h),minWidth,Math.min(width,maxHeight)));}
     return {x:Math.round(clamp(finite(rect.x,0)*scale,0,width-w)),y:Math.round(clamp(finite(rect.y,0),0,maxBottom-h)),w,h,cw:width,z:Math.round(clamp(finite(rect.z,1),1,999))};
   };
-  function homeRects(chosen,saved,width,size='Standard'){
+  function homeRects(chosen,saved,width,size='Standard',styles={}){
     width=Math.max(1,Math.floor(width));
     const result={}, occupied=[], gap=12;
     const [target,h]=size==='Compact'?[190,110]:size==='Large'?[260,148]:[224,124];
@@ -166,13 +225,13 @@
     const intersects=(a,b)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
     for(const route of chosen){
       if(!saved?.[route]||typeof saved[route]!=='object')continue;
-      const r=homeBounds(saved[route],width);result[route]=r;occupied.push(r);
+      const r=homeBounds(saved[route],width,shortcutStyle(styles[route]).shape);result[route]=r;occupied.push(r);
     }
     for(const route of chosen){
       if(result[route])continue;
       let slot=0,r;
       do{
-        r=homeBounds({x:slot%columns*(w+gap),y:Math.floor(slot/columns)*(h+gap),w,h,cw:width},width);
+        r=homeBounds({x:slot%columns*(w+gap),y:Math.floor(slot/columns)*(h+gap),w,h,cw:width},width,shortcutStyle(styles[route]).shape);
         slot++;
       }while(slot<15000&&r.y<24000-h&&occupied.some(other=>intersects(r,other)));
       result[route]=r;occupied.push(r);
@@ -186,7 +245,7 @@
   function beginLayout(){
     if(layoutEditor?.owner===state)return;
     const owner=state;
-    layoutEditor={owner,chosen:ordered(),layouts:Object.fromEntries(homeLayoutKeys.map(key=>{const saved=state.redesignLayouts?.[key];return [key,saved&&typeof saved==='object'&&!Array.isArray(saved)?structuredClone(saved):{}];}))};
+    layoutEditor={owner,chosen:ordered(),styles:shortcutStyles(prefs().shortcutStyles),layouts:Object.fromEntries(homeLayoutKeys.map(key=>{const saved=state.redesignLayouts?.[key];return [key,saved&&typeof saved==='object'&&!Array.isArray(saved)?structuredClone(saved):{}];}))};
     layoutExitObserver?.disconnect();
     layoutExitObserver=new MutationObserver(()=>{if(page!=='Overview'||owner!==state)clearLayoutEditor();});
     const root=document.getElementById('content');
@@ -204,8 +263,9 @@
     const viewport=el('div',undefined,'gh-layout-viewport'),stage=el('div',undefined,'gh-layout-stage');
     viewport.append(stage);
     let currentKey='',width=0,rects={},dragging=false,dirtyWidth=false;
-    let select,add,saveButton,toolbar;
+    let select,add,saveButton,toolbar,findShortcut;
     const chosen=()=>editing?draft.chosen:ordered();
+    const styles=()=>editing?draft.styles:shortcutStyles(p.shortcutStyles);
     const key=()=>matchMedia('(max-width:600px)').matches?'homeCompact':'home';
     const read=()=>editing?draft.layouts[currentKey]:state.redesignLayouts?.[currentKey]||{};
     function snapshot(){
@@ -223,6 +283,9 @@
       hidden.forEach(s=>select.add(new Option(s[1],s[0])));
       if(hidden.some(s=>s[0]===previous))select.value=previous;
       select.disabled=!hidden.length;add.disabled=!select.value;
+      findShortcut.replaceChildren(new Option('Find shortcut',''));
+      chosen().forEach(route=>findShortcut.add(new Option(find(route)[1],route)));
+      findShortcut.disabled=!chosen().length;
     }
     function refresh(force=false){
       if(!area.isConnected||owner!==state)return;
@@ -231,7 +294,7 @@
       if(dragging){dirtyWidth=true;return;}
       if(!force&&width===nextWidth&&currentKey===nextKey){extent();return;}
       width=nextWidth;currentKey=nextKey;
-      rects=homeRects(chosen(),read(),width,p.size);
+      rects=homeRects(chosen(),read(),width,p.size,styles());
       stage.replaceChildren();
       for(const route of chosen())drawCard(route);
       extent();selectOptions();
@@ -249,6 +312,7 @@
       if(p.descriptions)copy.append(el('small',s[4]));
       if(p.live){const text=summary(route);if(text)copy.append(el('small',text));}
       shortcut.append(copy);
+      paintShortcut(wrap,shortcutStyle(styles()[route]));
       if(editing){shortcut.tabIndex=-1;shortcut.setAttribute('aria-disabled','true');}
       wrap.append(shortcut);stage.append(wrap);
       function paint(){
@@ -257,9 +321,13 @@
       }
       function apply(start,dx,dy,sizing){
         const proposed={...start,cw:width,z:rects[route].z};
-        if(sizing){proposed.w=clamp(start.w+dx,Math.min(144,width),width-start.x);proposed.h=start.h+dy;}
+        const shape=shortcutStyle(styles()[route]).shape;
+        if(sizing&&shape==='circle'){
+          const delta=Math.abs(dx)>=Math.abs(dy)?dx:dy;
+          proposed.w=proposed.h=clamp(start.w+delta,Math.min(112,width),Math.min(width-start.x,1000));
+        }else if(sizing){proposed.w=clamp(start.w+dx,Math.min(112,width),width-start.x);proposed.h=start.h+dy;}
         else{proposed.x=start.x+dx;proposed.y=start.y+dy;}
-        rects[route]=homeBounds(proposed,width);paint();extent();
+        rects[route]=homeBounds(proposed,width,shape);paint();extent();
       }
       function bringForward(){
         rects[route].z=Math.min(999,Math.max(...Object.values(rects).map(r=>r.z))+1);
@@ -269,7 +337,7 @@
         handle.onclick=ev=>{ev.preventDefault();ev.stopPropagation();};
         handle.onpointerdown=ev=>{
           if(!editing||owner!==state||dragging||ev.button!==0)return;
-          ev.preventDefault();ev.stopPropagation();
+          ev.preventDefault();ev.stopPropagation();handle.focus({preventScroll:true});
           const start={...rects[route]},cx=ev.clientX,cy=ev.clientY,scroll=viewport.scrollTop;
           bringForward();dragging=true;handle.setPointerCapture(ev.pointerId);
           const pointer=ev.pointerId;
@@ -307,10 +375,20 @@
           if(dragging||owner!==state)return;
           snapshot();draft.chosen=draft.chosen.filter(r=>r!==route);refresh(true);select.focus();
         });
+        const style=btn('Style',()=>{
+          if(dragging||owner!==state||layoutEditor!==draft)return;
+          styleShortcut(route,styles()[route],next=>{
+            if(owner!==state||layoutEditor!==draft||!wrap.isConnected)return;
+            draft.styles[route]=next;
+            rects[route]=homeBounds(rects[route],width,next.shape);
+            paintShortcut(wrap,next);paint();extent();snapshot();
+          });
+        });
+        style.className='gh-shortcut-style';style.setAttribute('aria-label','Style '+s[1]);
         move.className='gh-shortcut-move';resize.className='gh-shortcut-resize';
         move.setAttribute('aria-label','Move '+s[1]);resize.setAttribute('aria-label','Resize '+s[1]);remove.setAttribute('aria-label','Remove '+s[1]+' shortcut');
         move.title='Drag or use arrow keys to move';resize.title='Drag or use arrow keys to resize';
-        wire(move,false);wire(resize,true);controls.append(move,remove);wrap.append(controls,resize);
+        wire(move,false);wire(resize,true);controls.append(move,remove);wrap.append(controls,style,resize);
       }
       paint();
     }
@@ -324,6 +402,14 @@
         stage.querySelectorAll('.gh-shortcut').forEach(node=>{if(node.dataset.route===route)node.scrollIntoView({block:'nearest',inline:'nearest'});});
       });
       select.onchange=()=>{add.disabled=!select.value;};
+      findShortcut=el('select');findShortcut.setAttribute('aria-label','Find shortcut to edit');
+      findShortcut.onchange=()=>{
+        const route=findShortcut.value;if(!route||dragging)return;
+        const card=[...stage.querySelectorAll('.gh-shortcut')].find(node=>node.dataset.route===route);
+        card?.scrollIntoView({block:'nearest',inline:'nearest'});
+        card?.querySelector('.gh-shortcut-style')?.focus();
+        findShortcut.value='';
+      };
       const focusSettings=()=>requestAnimationFrame(()=>document.querySelector('.gh-sanctuary .gh-menu summary')?.focus());
       const cancel=btn('Cancel',()=>{clearLayoutEditor();render();focusSettings();});
       saveButton=btn('Save Layout',()=>{
@@ -333,11 +419,12 @@
         if(!commit(owner,()=>{
           state.redesignHomeSections=[...draft.chosen];state.redesignLayouts??={};
           for(const k of homeLayoutKeys)state.redesignLayouts[k]=structuredClone(draft.layouts[k]);
+          write({...prefs(),shortcutStyles:structuredClone(draft.styles)});
         })){
           layoutEditor=draft;render();
         }else focusSettings();
       });
-      toolbar.append(select,add,cancel,saveButton);area.append(toolbar);
+      toolbar.append(select,add,findShortcut,cancel,saveButton);area.append(toolbar);
       area.onkeydown=e=>{if(e.key==='Escape'&&!dragging){e.preventDefault();clearLayoutEditor();render();focusSettings();}};
     }
     area.append(viewport);scene.append(area);
@@ -364,6 +451,6 @@
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
     const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,head);root.append(page);mountLayout(page,p);}
-  window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults,layoutGeometry:{bounds:homeBounds,resolve:homeRects}};
+  window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults,layoutGeometry:{bounds:homeBounds,resolve:homeRects,style:shortcutStyle,styles:shortcutStyles,ink:shortcutInk}};
   addEventListener('dashboard:account-changing',()=>{clearLayoutEditor();layoutObserver?.disconnect();layoutObserver=null;document.querySelectorAll('.gh-dialog').forEach(d=>d.close());});
 })();

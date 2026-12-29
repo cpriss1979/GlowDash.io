@@ -44,7 +44,8 @@ test('Home scene and fairy navigation work without changing records',async()=>{
   try{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
-    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/forest\.webp/);
+    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/oceanfront-palace\.webp/);
+    assert.ok(Math.abs((await page.locator('.fairy-profile').boundingBox()).width-306)<1);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
     assert.equal(await page.locator('.gh-fairy-nav').evaluate(element=>element.matches(':popover-open')),true);
@@ -74,7 +75,7 @@ test('Home customization menu opens the current background editor',async()=>{
   }finally{await context.close()}
 });
 
-test('Treehouse uses live saved identity and opens the profile editor',async()=>{
+test('Gemstone plaque uses live saved identity and opens the profile editor',async()=>{
   const {context,page,errors}=await open(390,844);
   try{
     await page.evaluate(()=>{
@@ -85,6 +86,9 @@ test('Treehouse uses live saved identity and opens the profile editor',async()=>
       dispatchEvent(new Event('dashboard:profile-changed'));
     });
     const profile=page.locator('.fairy-profile');
+    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/iridescent-gemstone\.webp/);
+    assert.ok(Math.abs((await profile.boundingBox()).width-Math.min(250,390*.64)*.85)<1);
+    assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|afternoon|evening),$/);
     assert.equal(await profile.locator(':scope > button').nth(1).innerText(),'Avery Test');
     await profile.locator('.dashboard-profile-avatar img').waitFor({state:'visible'});
     assert.match(await profile.locator('#date').innerText(),/^\w{3}, \w{3}\. \d{1,2}, \d{4}$/);
@@ -163,6 +167,79 @@ test('Home layout edits save, cancel, reload, and keep other page data intact',a
     assert.deepEqual(await geometry(),changed);
     await calendar.getByRole('button',{name:'Open Calendar',exact:true}).click();
     assert.equal(await page.locator('body').getAttribute('data-glow-page'),'Calendar');
+    assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+});
+
+test('Sanctuary diamond and independent shortcut style settings stay local to Home',async()=>{
+  const {context,page,errors}=await open();
+  try{
+    const snapshotKey='test-home-style-snapshot';
+    await page.evaluate(key=>{
+      state.redesignHomeSections=['Calendar','Finances'];
+      state.redesignLayouts={home:{}};
+      state.dashboardAppearanceV2={...state.dashboardAppearanceV2,home:{...state.dashboardAppearanceV2?.home,shortcutStyles:{}}};
+      save=()=>localStorage.setItem(key,JSON.stringify(state));
+      go('Overview');
+    },snapshotKey);
+    const diamond=page.getByLabel('Customize Home');
+    const diamondBox=await diamond.boundingBox();
+    const visualSize=await diamond.evaluate(el=>getComputedStyle(el,'::before').width);
+    assert.equal(visualSize,'38px');
+    assert.ok(1440-(diamondBox.x+diamondBox.width)<25);
+    const edit=async()=>{await diamond.click();await page.getByRole('button',{name:'Edit Layout',exact:true}).click()};
+    const calendar=page.locator('.gh-shortcut[data-route="Calendar"]');
+    const finance=page.locator('.gh-shortcut[data-route="Finances"]');
+    await edit();
+    await page.getByRole('button',{name:'Style Calendar',exact:true}).click();
+    let dialog=page.locator('.gh-shortcut-dialog[open]');
+    await dialog.getByLabel('Shape',{exact:true}).selectOption('Circle');
+    await dialog.getByLabel('Background',{exact:true}).selectOption('Custom');
+    await dialog.getByLabel('Background color',{exact:true}).fill('#efb9df');
+    await dialog.getByLabel('Background opacity (%)',{exact:true}).fill('55');
+    await dialog.getByLabel('Border style',{exact:true}).selectOption('Dashed');
+    await dialog.getByLabel('Border color',{exact:true}).fill('#815bbb');
+    await dialog.getByLabel('Border width (px)',{exact:true}).fill('3');
+    await dialog.getByRole('button',{name:'Apply Style',exact:true}).click();
+    assert.equal(await calendar.getAttribute('data-shape'),'circle');
+    assert.equal(await calendar.getAttribute('data-border'),'dashed');
+    assert.equal(await calendar.evaluate(el=>el.style.getPropertyValue('--shortcut-opacity')),'55%');
+    const rect=await calendar.boundingBox();assert.ok(Math.abs(rect.width-rect.height)<1);
+    assert.equal(await finance.getAttribute('data-shape'),'rounded');
+    assert.equal(await page.evaluate(()=>Object.keys(state.dashboardAppearanceV2.home.shortcutStyles).length),0);
+    await page.getByRole('button',{name:'Style Finance',exact:true}).click();
+    dialog=page.locator('.gh-shortcut-dialog[open]');
+    await dialog.getByLabel('Shape',{exact:true}).selectOption('Image');
+    await dialog.getByRole('button',{name:'Apply Style',exact:true}).click();
+    assert.equal(await finance.getAttribute('data-background'),'transparent');
+    assert.equal(await finance.getAttribute('data-border'),'none');
+    await page.getByRole('button',{name:'Save Layout',exact:true}).click();
+    assert.equal(await page.evaluate(()=>state.dashboardAppearanceV2.home.shortcutStyles.Calendar.shape),'circle');
+    assert.equal(await page.evaluate(()=>state.dashboardAppearanceV2.home.shortcutStyles.Finances.shape),'image');
+    assert.equal(await finance.locator('.gh-card-copy').isVisible(),false);
+    assert.equal(await finance.getByRole('button',{name:'Open Finance',exact:true}).count(),1);
+    await page.reload();
+    await page.evaluate(key=>{
+      document.body.classList.remove('fb-account-locked');
+      document.querySelectorAll('[inert]').forEach(el=>el.inert=false);
+      document.getElementById('fbAccountGate')?.remove();
+      state=JSON.parse(localStorage.getItem(key));save=()=>{};go('Overview');
+    },snapshotKey);
+    assert.equal(await calendar.getAttribute('data-border'),'dashed');
+    assert.equal(await finance.getAttribute('data-shape'),'image');
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await calendar.getAttribute('data-shape'),'circle');
+    await edit();
+    await page.getByLabel('Find shortcut to edit').selectOption('Calendar');
+    await page.getByRole('button',{name:'Style Calendar',exact:true}).click();
+    dialog=page.locator('.gh-shortcut-dialog[open]');
+    assert.equal(await dialog.getByLabel('Background opacity (%)',{exact:true}).inputValue(),'55');
+    await dialog.getByLabel('Shape',{exact:true}).selectOption('Rectangle');
+    await dialog.getByRole('button',{name:'Apply Style',exact:true}).click();
+    await page.getByRole('button',{name:'Cancel',exact:true}).click();
+    assert.equal(await calendar.getAttribute('data-shape'),'circle');
+    await page.evaluate(()=>go('Calendar'));
+    assert.equal(await page.locator('.gh-shortcut').count(),0);
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
 });
