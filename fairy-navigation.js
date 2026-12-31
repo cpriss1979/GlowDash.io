@@ -52,11 +52,50 @@
     const menu=document.createElement('nav');
     menu.className='book-navigation-menu';
     menu.setAttribute('aria-label','Book navigation');
-    menu.popover='auto';
+    menu.hidden=true;
+    const nativePopover=typeof menu.showPopover==='function'&&typeof menu.hidePopover==='function';
+    if(nativePopover)menu.popover='manual';
     menu.id='bookNavigationMenu';
     trigger.setAttribute('aria-controls',menu.id);
-    trigger.popoverTargetElement=menu;
-    const close=()=>{if(menu.matches(':popover-open'))menu.hidePopover();};
+    let opened=false;
+    function close(restoreFocus=false){
+      if(!opened)return;
+      opened=false;
+      if(nativePopover&&menu.matches(':popover-open'))menu.hidePopover();
+      menu.hidden=true;
+      menu.dataset.open='false';
+      trigger.setAttribute('aria-expanded','false');
+      window.removeEventListener('resize',place);
+      window.removeEventListener('scroll',place);
+      if(restoreFocus&&trigger.isConnected)trigger.focus();
+    }
+    function open(){
+      if(opened)return;
+      showBooks();
+      menu.hidden=false;
+      menu.dataset.open='true';
+      opened=true;
+      trigger.setAttribute('aria-expanded','true');
+      if(nativePopover)menu.showPopover();
+      place();
+      requestAnimationFrame(()=>{if(opened)place();});
+      window.addEventListener('resize',place);
+      window.addEventListener('scroll',place);
+    }
+    // Explicit activation: no dependence on native popover-target activation.
+    trigger.onclick=e=>{
+      e.preventDefault();
+      e.stopPropagation();
+      if(opened)close();else open();
+    };
+    document.addEventListener('click',e=>{
+      if(opened&&!trigger.contains(e.target)&&!menu.contains(e.target))close();
+    },true);
+    document.addEventListener('keydown',e=>{
+      if(opened&&e.key==='Escape'){
+        e.preventDefault();e.stopPropagation();close(true);
+      }
+    },true);
     const destination=(label,route)=>{
       close();
       if(label==='Themes') DashboardThemes.open();
@@ -72,7 +111,7 @@
         header.append(backButton);
       }
       const heading=document.createElement('h2');heading.textContent=title;
-      const closeButton=button('×',close);closeButton.setAttribute('aria-label','Close navigation');
+      const closeButton=button('×',()=>close(true));closeButton.setAttribute('aria-label','Close navigation');
       header.append(heading,closeButton);return header;
     };
     function showBooks(focusId){
@@ -101,7 +140,7 @@
       menu.replaceChildren(menuHeader('Navigation'),grid);
       menu.dataset.view='books';
       if(focusId)grid.querySelector('[data-book="'+focusId+'"]')?.focus();
-      if(menu.matches(':popover-open'))place();
+      if(opened)place();
     }
     function showGroup(category){
       const links=document.createElement('div');links.className='book-destination-list';
@@ -139,20 +178,7 @@
       menu.style.left=left+'px';
       menu.style.transformOrigin=(Math.max(0,rect.left+rect.width/2-left))+'px bottom';
     }
-    menu.onbeforetoggle=e=>{
-      if(e.newState==='open'){
-        showBooks();
-        trigger.setAttribute('aria-expanded','true');
-        requestAnimationFrame(()=>{if(menu.matches(':popover-open'))place();});
-        window.addEventListener('resize',place);
-        window.addEventListener('scroll',place);
-      }else{
-        trigger.setAttribute('aria-expanded','false');
-        window.removeEventListener('resize',place);
-        window.removeEventListener('scroll',place);
-      }
-    };
-    nav.append(trigger,menu);
+    nav.append(trigger);
     return {nav,menu,close};
   }
   function related(){
@@ -198,7 +224,7 @@
   if(greetingSource)new MutationObserver(refreshGreeting).observe(greetingSource,{childList:true,characterData:true,subtree:true});
   refreshGreeting();
   const books=createNavigation();
-  document.body.append(profile,books.nav);
+  document.body.append(profile,books.nav,books.menu);
   document.body.classList.add('fairy-shell');
   function refresh(){
     refreshName();
