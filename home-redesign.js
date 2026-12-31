@@ -441,6 +441,11 @@
     if(settings?.mode==='custom'&&settings.src)page.style.setProperty('--sanctuary-image',`url(${JSON.stringify(settings.src)})`);
     page.dataset.sparkles=p.waterSparkles===false?'off':'on';
     const water=el('div',undefined,'gh-sanctuary-water');water.setAttribute('aria-hidden','true');
+    // Independent artwork: wallpaper changes never alter the character layer.
+    const character=el('img',undefined,'gh-bay-character');
+    character.src='./assets/dolphin-bay/barbie-dolphin.webp';
+    character.alt='';character.setAttribute('aria-hidden','true');character.draggable=false;
+    character.width=640;character.height=361;
     // Explicit theme surfaces take precedence over the scene and crystal faces.
     const appearanceSettings=state.redesignAppearance;
     const regions=appearanceSettings?.studio?.regions || appearanceSettings?.regions || {};
@@ -450,7 +455,7 @@
     trigger.setAttribute('aria-label','Customize Home');
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
-    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,head);root.append(page);mountLayout(page,p);}
+    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,character,head);root.append(page);mountLayout(page,p);}
   window.GlowHome={homeFairy,prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults,layoutGeometry:{bounds:homeBounds,resolve:homeRects,style:shortcutStyle,styles:shortcutStyles,ink:shortcutInk}};
   addEventListener('dashboard:account-changing',()=>{clearLayoutEditor();layoutObserver?.disconnect();layoutObserver=null;document.querySelectorAll('.gh-dialog').forEach(d=>d.close());});
 })();

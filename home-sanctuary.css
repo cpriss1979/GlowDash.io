@@ -1,9 +1,30 @@
 @layer fairy {
-  body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/sanctuary/oceanfront-palace.webp) center/cover no-repeat!important}
+  body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/dolphin-bay/sanctuary-background.webp) center/cover no-repeat!important}
+  /* Dolphin Bay: reserve the existing guide space for the character and a
+     compact, temporary fairy navigation button (Home only). */
+  body.fairy-shell[data-glow-page="Overview"] {
+    --bay-fairy-size:clamp(44px,5.3vw,80px);
+    --bay-character-width:max(1px,min(calc((var(--guide) - var(--bay-fairy-size) - 10px) * 1.34),760px,90dvh));
+    --bay-fairy-left:calc(var(--bay-character-width) * .74 + 4px);
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-global{left:var(--bay-fairy-left)!important;bottom:4px!important}
+  body.fairy-shell[data-glow-page="Overview"] :is(.fairy-global,.fairy-global>button,.fairy-global>button>img){width:var(--bay-fairy-size)!important}
+  @media(max-width:600px) and (min-height:501px){
+    body.fairy-shell[data-glow-page="Overview"]{
+      --bay-character-width:max(1px,min(100vw,calc((100vw - var(--bay-fairy-size) - 12px) * 1.34),calc((var(--guide) - 8px) * 1.77),640px));
+    }
+  }
   body.fairy-shell[data-glow-page="Overview"] #content{padding:0!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}
 }
 @layer aurora {
   body.glow-redesign #content .gh-sanctuary{position:relative;display:block;min-height:100dvh;width:100%;padding:0!important;background:var(--sanctuary-image,transparent) center/cover no-repeat!important;isolation:isolate}
+  body.glow-redesign #content .gh-sanctuary>.gh-bay-character{
+    position:absolute!important;left:0!important;bottom:0!important;
+    width:var(--bay-character-width, min(50vw,480px))!important;height:auto!important;aspect-ratio:640/361;
+    object-fit:contain;object-position:left bottom;max-width:100%!important;max-height:none!important;
+    box-shadow:none!important;border:0!important;background:transparent!important;margin:0!important;padding:0!important;
+    pointer-events:none!important;user-select:none;z-index:1;
+  }
   .gh-sanctuary .gh-heading{position:absolute;z-index:5}
   .gh-sanctuary .gh-sanctuary-water{position:absolute;left:24%;right:10%;top:69%;bottom:5%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 17% 86%,transparent)}
   .gh-sanctuary-water::before,.gh-sanctuary-water::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#e9f6ff 0 1.5px,transparent 3px);background-size:87px 59px,139px 91px;opacity:0}
@@ -13,8 +34,8 @@
   @media(prefers-reduced-motion:reduce){.gh-sanctuary-water::before,.gh-sanctuary-water::after{animation:none!important;opacity:0!important}}
 }
 
-/* Home-only layout canvas. Keep the original scene, profile, fairy and menu
-   untouched; use the existing card artwork and theme tokens for shortcuts. */
+/* Home-only layout canvas. Keep the profile, menu and reserved guide space;
+   use the existing card artwork and theme tokens for shortcuts. */
 body.glow-redesign #content .gh-sanctuary .gh-layout-area {
   position:absolute;top:94px;right:16px;bottom:16px;left:calc(var(--guide,0px) + 12px);
   display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;z-index:2;

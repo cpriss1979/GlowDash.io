@@ -44,7 +44,7 @@ test('Home scene and fairy navigation work without changing records',async()=>{
   try{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
-    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/oceanfront-palace\.webp/);
+    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/dolphin-bay\/sanctuary-background\.webp/);
     assert.ok(Math.abs((await page.locator('.fairy-profile').boundingBox()).width-306)<1);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
@@ -53,6 +53,46 @@ test('Home scene and fairy navigation work without changing records',async()=>{
     assert.equal(await page.locator('body').getAttribute('data-glow-page'),'Calendar');
     assert.equal(await page.locator('.gh-fairy-nav').evaluate(element=>element.matches(':popover-open')),false);
     assert.equal(await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions})),before);
+    assert.deepEqual(errors,[]);
+  }finally{await context.close()}
+});
+
+test('Dolphin Bay artwork stays independent of wallpapers and fits the Home guide area',async()=>{
+  const {context,page,errors}=await open();
+  const character=page.locator('.gh-bay-character');
+  const fairy=page.locator('.fairy-global');
+  try{
+    for(const [width,height] of [[1440,900],[3440,1440],[390,844],[600,400]]){
+      await page.setViewportSize({width,height});
+      await character.evaluate(el=>el.decode());
+      const scene=await page.locator('.gh-sanctuary').boundingBox();
+      const art=await character.boundingBox(),nav=await fairy.boundingBox();
+      assert.equal(await character.evaluate(el=>el.naturalWidth),640);
+      assert.equal(await character.evaluate(el=>el.naturalHeight),361);
+      assert.equal(await character.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+      assert.ok(Math.abs(art.width/art.height-640/361)<.03);
+      assert.ok(Math.abs(art.x-scene.x)<2);
+      assert.ok(Math.abs(art.y+art.height-scene.y-scene.height)<2);
+      assert.ok(nav.width<=81);
+      assert.ok(nav.x>=art.x+art.width*.73);
+      assert.ok(nav.x+nav.width<=width+1);
+    }
+    await page.setViewportSize({width:1440,height:900});
+    const before=await character.boundingBox();
+    await page.evaluate(()=>{
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+      canvas.getContext('2d').fillRect(0,0,32,32);
+      state.dashboardAppearanceV2??={};
+      state.dashboardAppearanceV2.images??={};
+      state.dashboardAppearanceV2.images.Overview={mode:'custom',src:canvas.toDataURL('image/png')};
+      go('Overview');
+    });
+    assert.match(await page.locator('.gh-sanctuary').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image/);
+    const after=await character.boundingBox();
+    for(const key of ['x','y','width','height'])assert.ok(Math.abs(after[key]-before[key])<2);
+    await page.evaluate(()=>go('Calendar'));
+    assert.equal(await character.count(),0);
+    assert.ok((await fairy.boundingBox()).width>81);
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
 });
