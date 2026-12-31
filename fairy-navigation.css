@@ -6,7 +6,7 @@
  @media(max-height:480px){body.fairy-shell{--guide:min(31.2vw,38.4dvh)}}
  body.fairy-shell>aside, .fairy-shell #mobileNavToggle, .fairy-shell #railToggle,
  .fairy-shell #appMobileHeader, .fairy-shell .glow-bottom-nav, .fairy-shell .app-bottom-nav,
- .fb-account-locked :is(.book-navigation,.fairy-profile){display:none!important}
+ .fb-account-locked :is(.book-navigation,.book-navigation-menu,.fairy-profile){display:none!important}
  body.fairy-shell>main {width:100%!important;max-width:none!important;margin-inline:0!important;left:0!important;min-width:0!important}
  .fairy-related button:hover{filter:brightness(1.06)!important}
  .fairy-shell :is(.fairy-related,.game-choices) button:is([aria-current],[aria-pressed=true]){
@@ -100,7 +100,7 @@
   .fairy-shell .fu-page .fu-banner:before{display:none}
   .fairy-shell .fu-page .fu-banner h1{font-size:32px!important}
  }
- @media print{.book-navigation,.fairy-profile,.fairy-related{display:none!important}}
+ @media print{.book-navigation,.book-navigation-menu,.fairy-profile,.fairy-related{display:none!important}}
 }
 @layer fairy {
  /* Reuse the Home scene across the full canvas, behind each page's artwork. */
@@ -268,7 +268,7 @@
  .fairy-shell .book-navigation>.book-stack-trigger{
   position:relative!important;display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:44px!important;
   padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
-  border-radius:12px!important;aspect-ratio:3/2;pointer-events:auto;cursor:pointer;
+  border-radius:12px!important;aspect-ratio:3/2;pointer-events:auto!important;cursor:pointer;touch-action:manipulation;
  }
  .fairy-shell .book-stack-trigger img{
   display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain;
@@ -283,10 +283,10 @@
   border:1px solid #c8bddb!important;border-radius:20px!important;
   background:radial-gradient(ellipse at 35% 95%,#59466aed,#241830f7 70%)!important;
   color:#fff8f0!important;box-shadow:0 8px 28px #160c25a0!important;
-  backdrop-filter:blur(12px);pointer-events:auto;isolation:isolate;
+  backdrop-filter:blur(12px);pointer-events:auto!important;isolation:isolate;z-index:10000!important;
  }
- .fairy-shell .book-navigation-menu:not(:popover-open){display:none!important}
- .fairy-shell .book-navigation-menu:popover-open{display:block!important}
+ .fairy-shell .book-navigation-menu[hidden],.fairy-shell .book-navigation-menu:not([data-open="true"]){display:none!important}
+ .fairy-shell .book-navigation-menu[data-open="true"]:not([hidden]){display:block!important}
  .book-navigation-menu::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
   background:radial-gradient(circle,#fff8bc 0 1px,transparent 2px) 7px 9px/89px 91px,
@@ -321,7 +321,7 @@
  .fairy-shell .book-navigation-menu .navigation-book:is(:hover,[aria-current]){
   background:#ffffff1c!important;border-color:#d5c2e9!important;
  }
- .fairy-shell .book-navigation :is(button):focus-visible{
+ .fairy-shell :is(.book-navigation,.book-navigation-menu) button:focus-visible{
   outline:2px solid #d5edff!important;outline-offset:2px!important;
  }
  .book-destination-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start}
@@ -331,11 +331,11 @@
  @media(max-width:480px){.book-navigation-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
  @media(max-width:320px){.book-navigation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(prefers-reduced-motion:no-preference){
-  .book-navigation-menu[data-view="books"]:popover-open .navigation-book{
+  .book-navigation-menu[data-view="books"][data-open="true"] .navigation-book{
    animation:book-float-in .46s cubic-bezier(.2,.8,.2,1) both;
    animation-delay:calc(var(--book-order,0) * 45ms);
   }
-  .book-navigation-menu[data-view="books"]:popover-open::before{animation:book-sparkle 2.1s ease-out both}
+  .book-navigation-menu[data-view="books"][data-open="true"]::before{animation:book-sparkle 2.1s ease-out both}
  }
  @keyframes book-float-in{from{opacity:0;transform:translateY(27px) scale(.72) rotate(-4deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
  @keyframes book-sparkle{0%{opacity:0}38%{opacity:.7}100%{opacity:.38}}
