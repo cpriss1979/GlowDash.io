@@ -44,7 +44,7 @@ test('Home scene and fairy navigation work without changing records',async()=>{
   try{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
-    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/dolphin-bay\/sanctuary-background\.webp/);
+    assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/enchanted-forest\/sanctuary-background\.webp/);
     assert.ok(Math.abs((await page.locator('.fairy-profile').boundingBox()).width-306)<1);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
@@ -57,28 +57,39 @@ test('Home scene and fairy navigation work without changing records',async()=>{
   }finally{await context.close()}
 });
 
-test('Dolphin Bay artwork stays independent of wallpapers and fits the Home guide area',async()=>{
+test('Forest artwork fits the Home guide area and stays independent of wallpaper',async()=>{
   const {context,page,errors}=await open();
-  const character=page.locator('.gh-bay-character');
+  const peter=page.locator('.gh-forest-peter'),books=page.locator('.gh-forest-books');
   const fairy=page.locator('.fairy-global');
+  const boxes=async()=>Promise.all([peter.boundingBox(),books.boundingBox()]);
   try{
     for(const [width,height] of [[1440,900],[3440,1440],[390,844],[600,400]]){
       await page.setViewportSize({width,height});
-      await character.evaluate(el=>el.decode());
+      await Promise.all([peter.evaluate(el=>el.decode()),books.evaluate(el=>el.decode())]);
       const scene=await page.locator('.gh-sanctuary').boundingBox();
-      const art=await character.boundingBox(),nav=await fairy.boundingBox();
-      assert.equal(await character.evaluate(el=>el.naturalWidth),640);
-      assert.equal(await character.evaluate(el=>el.naturalHeight),361);
-      assert.equal(await character.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
-      assert.ok(Math.abs(art.width/art.height-640/361)<.03);
-      assert.ok(Math.abs(art.x-scene.x)<2);
-      assert.ok(Math.abs(art.y+art.height-scene.y-scene.height)<2);
-      assert.ok(nav.width<=81);
-      assert.ok(nav.x>=art.x+art.width*.73);
-      assert.ok(nav.x+nav.width<=width+1);
+      const [rabbit,stack]=await boxes(),nav=await fairy.boundingBox();
+      for(const [art,w,h] of [[peter,1144,1375],[books,1536,1024]]){
+        assert.deepEqual(await art.evaluate(el=>[el.naturalWidth,el.naturalHeight]),[w,h]);
+        assert.equal(await art.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+        assert.equal(await art.getAttribute('aria-hidden'),'true');
+      }
+      assert.ok(Math.abs(rabbit.width/rabbit.height-1144/1375)<.03);
+      assert.ok(Math.abs(stack.width/stack.height-1536/1024)<.03);
+      assert.ok(Math.abs(stack.x-scene.x)<2);
+      assert.ok(rabbit.x>stack.x);
+      assert.ok(Math.abs(rabbit.y+rabbit.height-scene.y-scene.height+8)<2);
+      assert.ok(stack.y+stack.height<=rabbit.y+rabbit.height+1);
+      assert.ok(nav.width>=43&&nav.width<=81);
+      assert.ok(nav.x>=0&&nav.x+nav.width<=width+1&&nav.y>=0&&nav.y+nav.height<=height+1);
+      assert.ok(rabbit.x+rabbit.width*.917<=width+1);
+      assert.ok(stack.x+stack.width<=width+1);
+      const navButton=page.getByRole('button',{name:'Page navigation'});
+      await navButton.click();
+      assert.equal(await page.locator('.gh-fairy-nav').evaluate(el=>el.matches(':popover-open')),true);
+      await page.keyboard.press('Escape');
     }
     await page.setViewportSize({width:1440,height:900});
-    const before=await character.boundingBox();
+    const before=await boxes();
     await page.evaluate(()=>{
       const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
       canvas.getContext('2d').fillRect(0,0,32,32);
@@ -88,10 +99,10 @@ test('Dolphin Bay artwork stays independent of wallpapers and fits the Home guid
       go('Overview');
     });
     assert.match(await page.locator('.gh-sanctuary').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image/);
-    const after=await character.boundingBox();
-    for(const key of ['x','y','width','height'])assert.ok(Math.abs(after[key]-before[key])<2);
+    const after=await boxes();
+    for(let i=0;i<2;i++)for(const key of ['x','y','width','height'])assert.ok(Math.abs(after[i][key]-before[i][key])<2);
     await page.evaluate(()=>go('Calendar'));
-    assert.equal(await character.count(),0);
+    assert.equal(await peter.count(),0);assert.equal(await books.count(),0);
     assert.ok((await fairy.boundingBox()).width>81);
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
