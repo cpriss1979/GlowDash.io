@@ -34,18 +34,21 @@ test('book buttons preserve direct navigation, nested destinations and settings 
     replaceChildren(...nodes){this.children=nodes}
     setAttribute(key,value){this.attrs[key]=value}
     matches(selector){return selector===':popover-open'&&this.isOpen}
-    hidePopover(){this.isOpen=false;this.onbeforetoggle({newState:'closed'})}
+    showPopover(){this.isOpen=true}
+    hidePopover(){this.isOpen=false}
+    contains(target){return target===this||this.children.some(child=>child.contains(target))}
     getBoundingClientRect(){return {left:4,top:600,width:120,height:80}}
     querySelector(){return null}
   }
   const visited=[],actions=[];
   context.document.createElement=tag=>new Element(tag);
+  const events={};context.document.addEventListener=(name,fn)=>{events[name]=fn;};
   context.document.getElementById=()=>({scrollTop:0});
   Object.assign(context,{page:'Overview',go:route=>visited.push(route),innerWidth:1440,innerHeight:900,requestAnimationFrame:()=>{},DashboardThemes:{open:()=>actions.push('Themes')},DashboardMobileUI:{openSettings:()=>actions.push('Settings')}});
   Object.assign(context.window,{addEventListener(){},removeEventListener(){},scrollTo(){}});
   const {nav,menu}=context.window.BookNavigation.createNavigation();
   const trigger=nav.children[0];
-  const open=()=>{menu.onbeforetoggle({newState:'open'});menu.isOpen=true;};
+  const open=()=>trigger.onclick({preventDefault(){},stopPropagation(){}});
   const category=id=>menu.children[1].children.find(el=>el.dataset.book===id);
   const descendants=node=>[node,...node.children.flatMap(descendants)];
   const named=name=>descendants(menu).find(el=>el.tagName==='button'&&el.textContent===name);
@@ -55,4 +58,7 @@ test('book buttons preserve direct navigation, nested destinations and settings 
   open();category('focus-unwind').onclick();named('Little Joys').onclick();assert.deepEqual(visited,['Overview','Projects','Time for You']);
   open();category('my-glow').onclick();named('Themes').onclick();assert.deepEqual(actions,['Themes']);
   open();category('my-glow').onclick();named('Settings').onclick();assert.deepEqual(actions,['Themes','Settings']);
+  open();events.click({target:new Element('div')});assert.equal(menu.hidden,true);
+  open();events.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(menu.hidden,true);
+  open();open();assert.equal(menu.hidden,true);
 });
