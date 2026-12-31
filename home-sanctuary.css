@@ -1,16 +1,10 @@
 @layer fairy {
   body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/enchanted-forest/sanctuary-background.webp) center/cover no-repeat!important}
-  /* Enchanted Forest: fit the scene within the existing Home guide space.
-     Keep the familiar compact fairy navigation temporarily above the books. */
+  /* Peter and the navigation stack retain the approved Home proportions. */
   body.fairy-shell[data-glow-page="Overview"] {
-    --forest-fairy-size:clamp(44px,5.3vw,80px);
     --forest-rabbit-height:min(60dvh,calc(var(--guide) * 1.04));
     --forest-ground:8px;
   }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-global{
-    left:2px!important;bottom:calc(var(--forest-ground) + var(--forest-rabbit-height) * .36)!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] :is(.fairy-global,.fairy-global>button,.fairy-global>button>img){width:var(--forest-fairy-size)!important}
   @media(max-width:600px) and (min-height:501px){
     body.fairy-shell[data-glow-page="Overview"]{
       --forest-rabbit-height:max(1px,min(calc(var(--guide) - 20px),92vw,60dvh));
@@ -20,8 +14,8 @@
 }
 @layer aurora {
   body.glow-redesign #content .gh-sanctuary{position:relative;display:block;min-height:100dvh;width:100%;padding:0!important;background:var(--sanctuary-image,transparent) center/cover no-repeat!important;isolation:isolate}
-  /* Separate transparent artwork; neither layer can intercept shortcut clicks. */
-  body.glow-redesign #content .gh-sanctuary>:is(.gh-forest-peter,.gh-forest-books){
+  /* Peter remains decorative and independently positioned. */
+  body.glow-redesign #content .gh-sanctuary>.gh-forest-peter{
     position:absolute!important;bottom:var(--forest-ground,8px)!important;
     width:auto!important;height:auto!important;object-fit:contain;
     max-width:none!important;max-height:none!important;
@@ -32,9 +26,10 @@
     left:calc(var(--forest-rabbit-height) * .17)!important;
     height:var(--forest-rabbit-height)!important;aspect-ratio:1144/1375;
   }
-  body.glow-redesign #content .gh-sanctuary>.gh-forest-books{
-    left:0!important;bottom:calc(var(--forest-ground,8px) + var(--forest-rabbit-height) * .035)!important;
-    width:calc(var(--forest-rabbit-height) * .48)!important;aspect-ratio:1536/1024;
+  body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary>.book-navigation{
+    position:absolute!important;left:0!important;
+    bottom:calc(var(--forest-ground,8px) + var(--forest-rabbit-height) * .035)!important;
+    width:calc(var(--forest-rabbit-height) * .48)!important;z-index:3;
   }
   .gh-sanctuary .gh-heading{position:absolute;z-index:5}
   .gh-sanctuary .gh-sanctuary-water{position:absolute;left:24%;right:10%;top:69%;bottom:5%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 17% 86%,transparent)}

@@ -6,22 +6,10 @@
  @media(max-height:480px){body.fairy-shell{--guide:min(31.2vw,38.4dvh)}}
  body.fairy-shell>aside, .fairy-shell #mobileNavToggle, .fairy-shell #railToggle,
  .fairy-shell #appMobileHeader, .fairy-shell .glow-bottom-nav, .fairy-shell .app-bottom-nav,
- .fb-account-locked :is(.fairy-global,.fairy-profile){display:none!important}
+ .fb-account-locked :is(.book-navigation,.fairy-profile){display:none!important}
  body.fairy-shell>main {width:100%!important;max-width:none!important;margin-inline:0!important;left:0!important;min-width:0!important}
- .fairy-global{position:fixed!important;bottom:4px!important;left:2px!important;width:var(--guide)!important;z-index:1000;pointer-events:none}
- .fairy-global>button{width:100%!important;min-width:0!important;height:auto!important;pointer-events:auto}
- .fairy-global img{width:100%!important;height:auto!important;max-height:none!important}
- .fairy-global .gh-fairy-nav{
-   width:min(296px,calc(100vw - 22px))!important;padding:44px 23px 30px!important;
-   background:center/100% 100% no-repeat url(assets/focus-unwind/frame.png),radial-gradient(ellipse,#fff6fe,#eadfffbb 74%,transparent 75%)!important;
-   border:0!important;box-shadow:none!important;backdrop-filter:none!important;overflow:hidden;pointer-events:auto;
-   filter:drop-shadow(0 5px 10px #2a0c5766);grid-template-rows:minmax(0,1fr)
- }
- .fairy-global .gh-fairy-nav:before{content:'';position:absolute;inset:0 0 auto;height:54px;background:center/contain no-repeat url(assets/focus-unwind/bow.png);pointer-events:none}
- .fairy-links{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ae82bc transparent;background:#ffeffced;border-radius:20px;padding:5px}
- .fairy-links button{font:600 15px/1.12 Georgia,serif!important;margin:0 0 3px!important;min-height:30px!important;padding:4px 6px!important;white-space:normal!important}
- .fairy-links button:is(:hover,:focus-visible),.fairy-related button:hover{filter:brightness(1.06)!important}
- .fairy-shell :is(.fairy-links,.fairy-related,.game-choices) button:is([aria-current],[aria-pressed=true]){
+ .fairy-related button:hover{filter:brightness(1.06)!important}
+ .fairy-shell :is(.fairy-related,.game-choices) button:is([aria-current],[aria-pressed=true]){
    background:linear-gradient(#87397a,#560b69)!important;color:white!important;text-shadow:none!important}
  .fairy-shell .fairy-profile{position:absolute;left:12px;right:auto;top:8px;z-index:50;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:0 6px;width:188px;padding:4px 8px 4px 4px;border-radius:28px;background:linear-gradient(130deg,#fdfbffec,#d9edfff5,#ffe3f6ed);box-shadow:0 1px 6px #2d183333}
  .fairy-profile button{padding:0!important;margin:0!important;min-height:0!important;background:none!important;box-shadow:none!important;border:none!important;color:#240e51!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:bold 14px Georgia!important;cursor:pointer}
@@ -59,10 +47,6 @@
  .fairy-shell .fairy-profile #date{text-transform:none!important;font-size:10px!important}
  .fairy-shell .fairy-profile #digitalClock{font-weight:600!important}
  .fairy-shell .fairy-profile button:nth-child(2){width:100%!important}
- .fairy-shell .gh-fairy-nav{isolation:isolate}
- .fairy-shell .gh-fairy-nav .fairy-links{position:relative}
- .fairy-shell .gh-fairy-nav:before{z-index:1}
- .fairy-shell .fairy-links button{height:auto!important}
  .fairy-shell .game-choices button{width:auto!important}
  .fairy-shell .fu-frame img{background:transparent!important;border:none!important}
  .fairy-shell .fu-page .fu-row .fu-frame{filter:drop-shadow(0 5px 6px #21096050)!important}
@@ -98,9 +82,6 @@
  .fairy-shell .fairy-profile .date-blessing{display:flex!important;flex-direction:column!important}
  .fairy-shell .fairy-profile .date-blessing #date{order:0!important}
  .fairy-shell .fairy-profile .date-blessing #digitalClock{order:1!important}
- .fairy-global>button{position:relative;outline:none!important;padding:0!important;box-shadow:none!important;border:0!important;background:transparent!important;border-radius:50%!important}
- .fairy-global>button:focus-visible{outline:3px solid #9fdfff!important;outline-offset:1px!important}
- .fairy-shell .fairy-links button{padding:5px!important;font:600 15px/1.15 Georgia,serif!important}
  .fairy-shell .fu-row{margin-bottom:1vh!important}
  .fairy-shell .fu-page .fu-row .fu-frame{padding-bottom:min(3cqw,5vh)!important}
  .fairy-shell .fu-page .fu-row .fu-frame>details{position:relative;z-index:1}
@@ -119,19 +100,7 @@
   .fairy-shell .fu-page .fu-banner:before{display:none}
   .fairy-shell .fu-page .fu-banner h1{font-size:32px!important}
  }
- @media print{.fairy-global,.fairy-profile,.fairy-related{display:none!important}}
-}
-/* Use the master silhouette for all palettes. Only fabric and wings can
-   receive the tinted copy. The butterfly, crown, skin and curls stay clear. */
-@layer fairy {
- .fairy-shell:is([data-glow-page="Bible"],[data-glow-page="Games"],[data-glow-page="Projects"],[data-glow-page="Exercise"],[data-glow-page="Collections"],[data-glow-page="Packing Checklist"]) {--fabric-strength:.77;--fabric:-52deg}
- .fairy-shell:is([data-glow-page="Finances"],[data-glow-page="Calendar"],[data-glow-page="Brain Dump"],[data-glow-page="Chores"],[data-glow-page="Shopping List"],[data-glow-page="Recipes"],[data-glow-page="Meal Planner"]) {--fabric-strength:.77;--fabric:-110deg}
- .fairy-shell:is([data-glow-page="Wish List"],[data-glow-page="Gift Planner"],[data-glow-page="Badges"]){--fabric-strength:.77;--fabric:23deg}
- .fairy-global>button::after{
-   content:"";position:absolute;inset:0;pointer-events:none;
-   background:center/contain no-repeat url(assets/aurora-palace/fairy.png)!important;
-   clip-path:url(#fairy-fabric);filter:hue-rotate(var(--fabric,0deg));opacity:var(--fabric-strength,0);
- }
+ @media print{.book-navigation,.fairy-profile,.fairy-related{display:none!important}}
 }
 @layer fairy {
  /* Reuse the Home scene across the full canvas, behind each page's artwork. */
@@ -175,10 +144,6 @@
  }
 }
 @layer fairy {
- .fairy-shell .fairy-global,.fairy-shell .fairy-global>button,.fairy-shell .fairy-global>button>img{
-   box-sizing:border-box!important;width:var(--guide)!important;max-width:none!important;height:auto!important;aspect-ratio:1261/1247!important;
- }
- .fairy-shell .fairy-global>button:not(:focus-visible),.fairy-shell .fairy-global>button>img{border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important}
  .fairy-shell .fu-page .fu-row button.fu-frame:last-child>img{box-shadow:none!important}
  @media(min-width:901px){
   .fairy-shell .fu-page .fu-row .fu-frame{padding-inline:3.25cqw!important}
@@ -290,4 +255,88 @@
    width:calc(var(--guide) - 20px)!important;margin:0!important;
   }
  }
+}
+
+/* Magical book navigation, shared across routes. Reserve the established guide
+   space for page content and keep the original profile sizing untouched. */
+@layer fairy {
+ .fairy-shell .book-navigation{
+  position:fixed!important;left:4px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
+  width:clamp(72px,8vw,116px)!important;box-sizing:border-box!important;
+  z-index:1000;pointer-events:none;
+ }
+ .fairy-shell .book-navigation>.book-stack-trigger{
+  position:relative!important;display:block!important;width:100%!important;height:auto!important;min-width:0!important;min-height:44px!important;
+  padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;background:transparent!important;
+  border-radius:12px!important;aspect-ratio:3/2;pointer-events:auto;cursor:pointer;
+ }
+ .fairy-shell .book-stack-trigger img{
+  display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain;
+  border:0!important;background:none!important;box-shadow:none!important;pointer-events:none;
+ }
+ .fairy-shell .book-stack-trigger:is(:hover,:focus-visible) img{filter:drop-shadow(0 0 8px #fff3c5aa)}
+ .fairy-shell .book-navigation-menu{
+  position:fixed!important;inset:auto;top:auto!important;right:auto!important;margin:0!important;
+  width:min(620px,calc(100vw - 20px))!important;max-width:none!important;
+  max-height:calc(100dvh - 20px);box-sizing:border-box!important;padding:12px!important;
+  overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid #c8bddb!important;border-radius:20px!important;
+  background:radial-gradient(ellipse at 35% 95%,#59466aed,#241830f7 70%)!important;
+  color:#fff8f0!important;box-shadow:0 8px 28px #160c25a0!important;
+  backdrop-filter:blur(12px);pointer-events:auto;isolation:isolate;
+ }
+ .fairy-shell .book-navigation-menu:not(:popover-open){display:none!important}
+ .fairy-shell .book-navigation-menu:popover-open{display:block!important}
+ .book-navigation-menu::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,#fff8bc 0 1px,transparent 2px) 7px 9px/89px 91px,
+   radial-gradient(circle,#fff 0 1px,transparent 2px) 21px 32px/137px 109px;
+  opacity:.38;
+ }
+ .book-menu-header{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:0 2px}
+ .fairy-shell .book-menu-header h2{margin:0!important;flex:1;font:600 18px/1.2 Georgia,serif!important;color:#fff8f0!important;background:transparent!important}
+ .fairy-shell .book-navigation-menu :is(.book-menu-header button,.book-destination-list button){
+  min-height:44px!important;width:auto!important;margin:0!important;padding:8px 12px!important;
+  white-space:normal!important;font:600 14px/1.25 system-ui,sans-serif!important;
+  background:#f6edf9!important;color:#33203f!important;border:1px solid #c8bddb!important;
+  border-radius:12px!important;box-shadow:none!important;cursor:pointer;text-align:left;
+ }
+ .book-navigation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;justify-content:center}
+ .fairy-shell .book-navigation-menu .navigation-book{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0!important;
+  width:100%!important;height:auto!important;min-height:80px!important;padding:6px!important;margin:0!important;
+  background:transparent!important;color:#fff8f0!important;font:600 14px/1.2 Georgia,serif!important;
+  border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important;cursor:pointer;
+  text-align:center;overflow-wrap:anywhere;
+ }
+ .fairy-shell .book-navigation-menu .navigation-book img{
+  width:100%!important;max-width:122px!important;height:clamp(70px,16dvh,138px)!important;
+  object-fit:contain!important;display:block!important;border:0!important;background:none!important;
+  filter:drop-shadow(0 5px 7px #190e2766);pointer-events:none;
+ }
+ .fairy-shell .book-navigation-menu .navigation-book span{background:transparent!important;color:#fff8f0!important}
+ .fairy-shell .book-navigation-menu .book-cover-missing{
+  border-color:#bca7d6!important;background:#372745!important;min-height:72px!important;
+ }
+ .fairy-shell .book-navigation-menu .navigation-book:is(:hover,[aria-current]){
+  background:#ffffff1c!important;border-color:#d5c2e9!important;
+ }
+ .fairy-shell .book-navigation :is(button):focus-visible{
+  outline:2px solid #d5edff!important;outline-offset:2px!important;
+ }
+ .book-destination-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start}
+ .book-destination-list section{display:grid;gap:6px;padding:0!important;border:0!important;background:transparent!important}
+ .fairy-shell .book-destination-list h3{font:600 14px/1.2 system-ui,sans-serif!important;margin:2px 0!important;color:#fff8f0!important;background:transparent!important}
+ .fairy-shell .book-destination-list button[aria-current]{background:#e2d4ef!important;border-color:#fff!important}
+ @media(max-width:480px){.book-navigation-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}}
+ @media(max-width:320px){.book-navigation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(prefers-reduced-motion:no-preference){
+  .book-navigation-menu[data-view="books"]:popover-open .navigation-book{
+   animation:book-float-in .46s cubic-bezier(.2,.8,.2,1) both;
+   animation-delay:calc(var(--book-order,0) * 45ms);
+  }
+  .book-navigation-menu[data-view="books"]:popover-open::before{animation:book-sparkle 2.1s ease-out both}
+ }
+ @keyframes book-float-in{from{opacity:0;transform:translateY(27px) scale(.72) rotate(-4deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+ @keyframes book-sparkle{0%{opacity:0}38%{opacity:.7}100%{opacity:.38}}
 }
