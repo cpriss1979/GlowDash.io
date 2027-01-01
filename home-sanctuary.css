@@ -161,3 +161,43 @@ body.glow-redesign #content .gh-sanctuary .gh-shortcut :is(.gh-shortcut-tools bu
 .gh-sanctuary .gh-layout-toolbar {max-height:45%;overflow:auto}
 .gh-shortcut-dialog .gh-field-color input[type=color] {min-height:38px;width:100%;cursor:pointer}
 .gh-shortcut-dialog .gh-field-color input[type=color]:disabled {cursor:default;opacity:.5}
+
+/* Default Sanctuary shortcuts only. Explicitly saved card styles and artwork
+   continue through the existing paintShortcut and per-account persistence. */
+@layer fairy {
+ body.glow-redesign #content .gh-sanctuary .gh-shortcut[data-woodland-default]>.gh-card{
+  background:linear-gradient(140deg,#2b6664ce,#1b4249d9 72%,#66547cbb)!important;
+  border:1px solid #d5e3e0d9!important;
+  box-shadow:inset 0 1px 0 #f5f7ff70,0 4px 13px #0c333b55!important;
+  color:#f8f6ff!important;
+ }
+ body.glow-redesign #content .gh-sanctuary .gh-shortcut[data-woodland-default]>.gh-card :is(strong,small,.gh-card-copy){
+  color:#f8f6ff!important;background:transparent!important;text-shadow:0 1px 2px #163a3b!important;
+ }
+ body.glow-redesign #content .gh-sanctuary .gh-shortcut[data-woodland-default]>.gh-card img.gh-silver{
+  filter:drop-shadow(0 1px 2px #183a37) drop-shadow(0 0 3px #d1ede6a0)!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-menu summary::before{
+  content:"⚙"!important;display:grid;place-items:center;background:linear-gradient(145deg,#597f6d,#1b4544 70%,#555b75)!important;
+  width:38px!important;height:38px!important;border:3px double #d8e9e3;border-radius:50%;
+  box-sizing:border-box;font:25px/1 Georgia,serif;color:#edf7f5;filter:drop-shadow(0 2px 3px #173b37)!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-menu summary::after{content:none!important;display:none!important}
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-menu>div{
+  background:var(--woodland-glass)!important;color:#f6f3ff!important;border:3px double #dce8e1!important;
+  border-radius:16px!important;box-shadow:var(--woodland-shadow)!important;padding:12px!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-menu>div button{
+  background:var(--woodland-link)!important;color:#29223d!important;border:1px solid #d5cbe5!important;box-shadow:none!important;border-radius:9px!important;
+  min-height:44px!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-menu .gh-tip{
+  background:var(--woodland-link)!important;color:#29223d!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-layout-toolbar{
+  background:var(--woodland-glass)!important;color:#f5f6fb!important;border-color:#c6dcd3!important;
+ }
+ body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-layout-toolbar :is(button,select){
+  background:var(--woodland-link)!important;color:#29223d!important;border-color:#d5cbe5!important;
+ }
+}
