@@ -356,3 +356,107 @@ dialog[data-berry-popup],#bookNavigationMenu {
   #bookNavigationMenu::after {flex:none!important}
 }
 .coastal-calendar :is(small,.coastal-calendar-days>span) {color:#204d34!important;text-shadow:none!important;}
+
+/* Proportional frame artwork. The original parchment is split into ornamental
+   pieces and displayed at its native aspect ratio; only plain paper expands.
+   Repeating side vines let tall forms grow without warping the flowers. */
+:where(dialog[data-berry-popup],#bookNavigationMenu) {
+  --berry-art-unit: .32px;
+  --berry-frame-art:
+    url("./assets/strawberry-woodland/frame-top-left.webp") left top / calc(235 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-top-right.webp") right top / calc(207 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-top-center.webp") center top / calc(325 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-bottom-left.webp") left bottom / calc(235 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-bottom-right.webp") right bottom / calc(207 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-bottom-center.webp") center bottom / calc(325 * var(--berry-art-unit)) auto no-repeat,
+    url("./assets/strawberry-woodland/frame-left-vine.webp") left center / calc(155 * var(--berry-art-unit)) auto repeat-y,
+    url("./assets/strawberry-woodland/frame-right-vine.webp") right center / calc(125 * var(--berry-art-unit)) auto repeat-y,
+    linear-gradient(180deg,#cb9c68,#fff0d8 40%,#b88e68 80%,#fbe8ca) center calc(39 * var(--berry-art-unit)) / calc(100% - 70 * var(--berry-art-unit)) 5px no-repeat,
+    linear-gradient(180deg,#d3a878,#fff4d9 40%,#aa947d 80%,#fbe8ca) center calc(100% - 27 * var(--berry-art-unit)) / calc(100% - 70 * var(--berry-art-unit)) 5px no-repeat,
+    linear-gradient(125deg,#fbe8ca,#fbe9d0 52%,#fae6c7) center / calc(100% - 70 * var(--berry-art-unit)) calc(100% - 63 * var(--berry-art-unit)) no-repeat;
+}
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::before,
+dialog#appSettings[data-berry-popup]::before {
+  content:""!important;display:block!important;
+  position:absolute!important;pointer-events:none!important;
+  border:0!important;border-image:none!important;border-radius:24px!important;
+  background:var(--berry-frame-art)!important;opacity:1!important;
+  animation:none!important;
+}
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+  --berry-top:88px;--berry-bottom:77px;--berry-edge:clamp(48px,5vw,76px);
+}
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::before {z-index:-1!important}
+/* Settings: plain cottage scenery stays separate. The hostess sits across the
+   lower-right parchment edge, and controls keep their own unobstructed area. */
+dialog#appSettings[data-berry-popup] {
+  isolation:isolate!important;
+  background:
+    url("./assets/strawberry-woodland/walking-peter.webp") left 5% bottom 5% / clamp(120px,20vw,250px) auto no-repeat,
+    url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+  --berry-art-unit:.39px;
+}
+dialog#appSettings[data-berry-popup]::before {
+  inset:0 6% 0 41%!important;z-index:-1!important;
+}
+dialog#appSettings[data-berry-popup]::after {
+  content:""!important;display:block!important;position:absolute!important;
+  inset:auto 2.5% 2.5% auto!important;width:var(--berry-side)!important;
+  height:min(calc(var(--berry-side) * 1.3465),52%)!important;
+  background:var(--berry-girl) right bottom / contain no-repeat!important;
+  pointer-events:none!important;z-index:0!important;
+}
+#appSettings[data-berry-popup] > :is(.app-dialog-heading,#appSettingsContent,.footer) {position:relative;z-index:1}
+@media(min-width:851px) {
+  dialog#appSettings[data-berry-popup] {
+    padding-left:47%!important;
+    padding-right:calc(var(--berry-side) + 1%)!important;
+    padding-top:clamp(104px,14vh,132px)!important;
+  }
+}
+@media(max-width:850px){
+  dialog#appSettings[data-berry-popup] {
+    --berry-art-unit:.28px;
+    background:url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+    padding:85px 42px 132px!important;
+  }
+  dialog#appSettings[data-berry-popup]::before {inset:0!important}
+  dialog#appSettings[data-berry-popup]::after {inset:auto 5% 2.5% auto!important;width:90px!important;height:121px!important}
+  /* Keep walking Peter visible at the bottom on small screens, away from controls. */
+  dialog#appSettings[data-berry-popup] {
+    background:url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+  }
+  dialog#appSettings[data-berry-popup]::before {
+    background:url("./assets/strawberry-woodland/walking-peter.webp") left 6% bottom 12px / 80px auto no-repeat,var(--berry-frame-art)!important;
+  }
+}
+@media(max-width:600px){
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+    --berry-art-unit:.22px;--berry-top:60px;--berry-bottom:50px;
+    padding:65px 36px 52px!important;
+  }
+  dialog#appSettings[data-berry-popup] {padding:75px 35px 132px!important;--berry-art-unit:.24px}
+}
+/* Storybook index: real destination buttons remain keyboard-accessible,
+   but look like printed links rather than a row of boxed controls. */
+#bookNavigationMenu .book-menu-header {background:transparent!important;border:0!important}
+#bookNavigationMenu .book-menu-header h2 {font-size:25px!important;padding-left:0!important}
+#bookNavigationMenu .woodland-category {border-right:0!important}
+#bookNavigationMenu .woodland-cover.book-cover-missing {border:0!important;background:none!important}
+#bookNavigationMenu .woodland-links {gap:0 12px!important;align-items:center}
+#bookNavigationMenu .woodland-link {
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#204d34!important;box-shadow:none!important;text-shadow:none!important;
+  font:600 16px/1.45 Georgia,serif!important;padding:4px 0!important;
+  min-height:32px!important;text-align:left!important;
+}
+#bookNavigationMenu .woodland-link:not(:first-child)::before {
+  content:"·";color:#a46b66;margin-right:10px;font-size:19px;
+}
+#bookNavigationMenu .woodland-link:hover {background:transparent!important;text-decoration:underline!important;color:#8d3949!important}
+#bookNavigationMenu .woodland-link[aria-current=page] {
+  background:transparent!important;color:#8d3949!important;
+  text-decoration:underline!important;text-underline-offset:3px;
+}
+#bookNavigationMenu .woodland-link:focus-visible {outline:2px solid #346749!important;outline-offset:3px!important}
+@media(max-width:600px) {#bookNavigationMenu .woodland-link {min-height:44px!important;font-size:15px!important}}
