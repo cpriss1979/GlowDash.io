@@ -292,3 +292,46 @@ dialog#appSettings[data-berry-popup] {
 @media(min-width:851px){
   #appSettings[data-berry-popup] {padding-left:min(610px,44vw)!important;padding-right:calc(var(--berry-side)*.78)!important}
 }
+/* Keep the Finance calendar's existing viewport-relative coordinates:
+   a CSS filter would establish an unintended fixed-position containing block. */
+dialog[data-berry-popup],#bookNavigationMenu {
+  filter:none!important;backdrop-filter:none!important;
+  scrollbar-color:#a38b76 transparent!important;
+}
+#bookNavigationMenu::before {display:block!important}
+:where(dialog[data-berry-popup]) :is(.wb-popup-close,.gd-dismiss) {
+  z-index:5!important;
+  right:calc(var(--berry-side) + 53px)!important;
+  top:30px!important;
+  min-width:38px!important;min-height:38px!important;
+}
+.coastal-calendar {z-index:2147483647!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important}
+@media(min-width:851px) {
+  dialog#appSettings[data-berry-popup] {
+    padding-top:clamp(128px,17vh,158px)!important;
+    padding-left:min(640px,47vw)!important;
+    padding-right:calc(var(--berry-side)*.77)!important;
+  }
+  #appSettings[data-berry-popup] #appSettingsContent {
+    max-height:calc(min(800px,100dvh - 20px) - 245px)!important;
+    overflow:auto!important;overscroll-behavior:contain;
+  }
+}
+#appSettings[data-berry-popup] .app-dialog-heading h2 {
+  flex:1!important;margin:0!important;text-align:center!important;
+}
+#appSettingsClose {font-size:0!important;width:42px!important;height:42px!important;}
+#appSettingsClose::after {content:"×";font:700 27px/1 Georgia,serif;}
+@media(max-width:600px){
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+    background:linear-gradient(#fff2dc,#fff2dc) center / calc(100% - 55px) calc(100% - 70px) no-repeat!important;
+    background-attachment:local!important;padding-bottom:38px!important;
+  }
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::after {
+    position:relative!important;inset:auto!important;margin:8px 0 0 auto!important;
+    width:63px!important;height:85px!important;
+  }
+  :where(dialog[data-berry-popup]) :is(.wb-popup-close,.gd-dismiss) {
+    right:30px!important;top:20px!important;
+  }
+}
