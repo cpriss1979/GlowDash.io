@@ -17,7 +17,7 @@ test('every existing page route remains reachable through the seven categories',
   const existing=destinations.flatMap(g=>g.slice(1));
   const routes=categories.flatMap(routesFor);
   assert.deepEqual([...routes].sort(),[...existing].sort());
-  for(const required of ['Overview','Calendar','Finances','Bible','Daily priorities','Projects','Journal','Blog','Brain Dump','Habit Tracker','Chores','Recipes','Shopping List','Meal Planner','Wish List','Gift Planner','Exercise','Bookmarks','Badges','Focus timer','Time for You','Games','Packing Checklist','Collections','Sharing'])assert.ok(routes.includes(required),required);
+  for(const required of ['Overview','Calendar','Finances','Bible','Daily priorities','Projects','Journal','Blog','Brain Dump','Habit Tracker','Chores','Recipes','Shopping List','Meal Planner','Wish List','Gift Planner','Exercise','Bookmarks','Badges','Focus timer','Time for You','Games','Packing Checklist','Collections','Sharing','Quick notes'])assert.ok(routes.includes(required),required);
 });
 test('only installed, approved book artwork is referenced',()=>{
   for(const category of categories){
@@ -26,7 +26,7 @@ test('only installed, approved book artwork is referenced',()=>{
   assert.ok(fs.existsSync(new URL('../assets/enchanted-forest/book-stack.webp',import.meta.url)));
 });
 
-test('book buttons preserve direct navigation, nested destinations and settings actions',()=>{
+test('all page links render together, activate exact routes, and dismiss the popup',()=>{
   // Exercise the actual handlers with an isolated DOM-shaped fixture.
   class Element {
     constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.dataset={};this.style={setProperty(){}};this.textContent='';this.isOpen=false;this.classList={add(){}};}
@@ -49,15 +49,23 @@ test('book buttons preserve direct navigation, nested destinations and settings 
   const {nav,menu}=context.window.BookNavigation.createNavigation();
   const trigger=nav.children[0];
   const open=()=>trigger.onclick({preventDefault(){},stopPropagation(){}});
-  const category=id=>menu.children[1].children.find(el=>el.dataset.book===id);
   const descendants=node=>[node,...node.children.flatMap(descendants)];
   const named=name=>descendants(menu).find(el=>el.tagName==='button'&&el.textContent===name);
-  open();assert.equal(menu.children[1].children.length,7);assert.equal(trigger.attrs['aria-expanded'],'true');
-  category('sanctuary').onclick();assert.deepEqual(visited,['Overview']);assert.equal(menu.isOpen,false);assert.equal(trigger.attrs['aria-expanded'],'false');
-  open();category('planning').onclick();assert.equal(menu.dataset.view,'destinations');named('Projects').onclick();assert.deepEqual(visited,['Overview','Projects']);assert.equal(menu.isOpen,false);
-  open();category('focus-unwind').onclick();named('Little Joys').onclick();assert.deepEqual(visited,['Overview','Projects','Time for You']);
-  open();category('my-glow').onclick();named('Themes').onclick();assert.deepEqual(actions,['Themes']);
-  open();category('my-glow').onclick();named('Settings').onclick();assert.deepEqual(actions,['Themes','Settings']);
+  const rows=()=>descendants(menu).filter(el=>el.className==='woodland-book-row');
+  open();assert.equal(rows().length,7);assert.equal(trigger.attrs['aria-expanded'],'true');
+  const routes=categories.flatMap(routesFor);
+  assert.deepEqual(descendants(menu).filter(el=>el.dataset.route).map(el=>el.dataset.route).sort(),[...routes].sort());
+  open(); // toggle closed before exercising every destination independently
+  for(const route of routes){
+    open();
+    descendants(menu).find(el=>el.dataset.route===route).onclick();
+    assert.equal(visited.at(-1),route);
+    assert.equal(menu.hidden,true);assert.equal(trigger.attrs['aria-expanded'],'false');
+  }
+  assert.deepEqual(visited,[...routes]);
+  open();named('Themes').onclick();assert.deepEqual(actions,['Themes']);
+  open();named('Settings').onclick();assert.deepEqual(actions,['Themes','Settings']);
+  open();named('×').onclick();assert.equal(menu.hidden,true);
   open();events.click({target:new Element('div')});assert.equal(menu.hidden,true);
   open();events.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(menu.hidden,true);
   open();open();assert.equal(menu.hidden,true);
