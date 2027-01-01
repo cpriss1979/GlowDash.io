@@ -12,7 +12,13 @@
  document.body.append(settings);$('appSettingsClose').onclick=()=>settings.close();header.querySelector('.app-home-logo').onclick=()=>navigate('Overview');$('appSettingsButton').onclick=openSettings;
  const error=document.createElement('section');error.id='appSyncError';error.hidden=true;error.setAttribute('role','alert');error.innerHTML='<p></p><button type="button" class="secondary">Resolve sync</button>';error.querySelector('button').onclick=openSettings;main.prepend(error);
  const syncBar=document.querySelector('.fb-sync-bar'),footer=document.querySelector('main>.footer'),syncAnchor=document.createComment('desktop sync panel'),backupAnchor=document.createComment('desktop backup controls');syncBar.before(syncAnchor);footer.before(backupAnchor);
- function openSettings(){if(!settings.open)settings.showModal()}
+ function openSettings(){
+  if(settings.open)return;
+  // The shared menu is available on desktop too; reuse, never clone, the existing controls.
+  $('appSettingsContent').append(syncBar,footer);
+  settings.showModal();
+ }
+ settings.addEventListener('close',()=>{if(!mobile.matches){syncAnchor.after(syncBar);backupAnchor.after(footer);}});
  function navigate(name){go(name);window.scrollTo(0,0)}
  function refreshStatus(){
   const text=$('fbSyncStatus')?.textContent||'Local-only mode';
@@ -26,7 +32,7 @@
  new MutationObserver(refreshStatus).observe($('fbSyncStatus'),{childList:true,subtree:true,characterData:true});
  function setupShell(){
   document.body.classList.toggle('app-mobile',mobile.matches);document.body.classList.toggle('app-mobile-home',mobile.matches&&page==='Overview');document.body.classList.toggle('app-mobile-calendar',mobile.matches&&page==='Calendar');document.body.classList.toggle('app-mobile-finance',mobile.matches&&page==='Finances');
-  if(mobile.matches){$('appSettingsContent').append(syncBar,footer)}else{syncAnchor.after(syncBar);backupAnchor.after(footer);if(settings.open)settings.close()}
+  if(mobile.matches||settings.open){$('appSettingsContent').append(syncBar,footer)}else{syncAnchor.after(syncBar);backupAnchor.after(footer)}
   $('appPageTitle').textContent=page==='Finances'&&window.dashboardFinanceTitle?window.dashboardFinanceTitle():({Overview:'Home',Finances:'Finance','Quick notes':'Notes','Daily priorities':'Tasks'})[page]||page;
   const bottom=$('phoneBottomNavigation');bottom.replaceChildren();
   [['Overview','Home','⌂'],['Calendar','Calendar','▦'],['Quick notes','Notes','✎'],['Daily priorities','Tasks','✓'],['Finances','Finance','$']].forEach(([target,label,icon])=>{
