@@ -41,7 +41,7 @@ test('My Glow tabs, profile, photos, posts and preferences',async()=>{
  const data=()=>p.evaluate(()=>JSON.parse(snapshot));
  p.on('dialog',d=>{console.log(d.message());d.accept()});
  await l('.book-stack-trigger').click();
- assert.equal(await l('.navigation-book[aria-current]').innerText(),'My Glow');
+ assert.equal(await l('.book-navigation-menu [aria-current="page"]').getAttribute('data-route'),'Blog');
  await p.keyboard.press('Escape');
  const wav=Buffer.alloc(8044,128);
  wav.write('RIFF');wav.writeUInt32LE(8036,4);wav.write('WAVEfmt ',8);
