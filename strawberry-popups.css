@@ -196,3 +196,99 @@ dialog#appSettings[data-berry-popup] {
     z-index:0!important;
   }
 }
+/* Browser-verified refinement: nine-slice parchment keeps ornaments inside
+   fixed edge bands rather than stretching them across headings or buttons. */
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+  --berry-edge:clamp(45px,5.5vw,76px);
+  --berry-top:76px;
+  --berry-bottom:60px;
+  background:transparent!important;
+  isolation:isolate!important;
+  backdrop-filter:none!important;
+}
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::before {
+  content:""!important;display:block!important;
+  position:absolute!important;inset:0 var(--berry-side) 0 0!important;
+  border:1px solid transparent!important;
+  border-image:var(--berry-frame) 210 130 175 175 fill / 76px 58px 60px 70px stretch!important;
+  background:transparent!important;
+  z-index:-1!important;pointer-events:none!important;opacity:1!important;
+  animation:none!important;
+}
+:where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::after {
+  content:""!important;display:block!important;
+  position:absolute!important;inset:0 0 0 auto!important;
+  width:var(--berry-side)!important;
+  background:var(--berry-girl) right bottom / contain no-repeat!important;
+  pointer-events:none!important;z-index:0!important;
+}
+#bookNavigationMenu .book-menu-header {background:#fff2dc!important;}
+#appSettings[data-berry-popup] {
+  padding-top:clamp(100px,15vh,150px)!important;
+  padding-left:49%!important;padding-right:calc(var(--berry-side) + 1%)!important;
+}
+#appSettings[data-berry-popup] .app-dialog-heading {
+  background:transparent!important;
+}
+#appSettings[data-berry-popup] .app-dialog-heading h2 {
+  font-size:clamp(25px,3.4vw,45px)!important;
+  text-align:center!important;
+}
+#appSettings[data-berry-popup] #appSettingsContent {
+  padding:6px!important;background:#fff2dced!important;border-radius:12px;
+}
+#appSettings[data-berry-popup] :is(#dashboardSettingsChoices,.glow-recovery,.berry-settings-links) {
+  display:grid!important;gap:7px!important;
+}
+#appSettings[data-berry-popup] :is(.berry-settings-links button,.glow-recovery>summary,#dashboardSettingsChoices summary) {
+  display:block!important;width:100%!important;min-height:42px!important;
+  padding:8px 12px!important;background:var(--berry-button)!important;
+  border:1px solid var(--berry-line)!important;border-radius:22px!important;
+  color:#204d34!important;font:600 17px Georgia,serif!important;text-align:left!important;
+}
+#appSettings[data-berry-popup] .glow-recovery:not([open])>:not(summary),
+#appSettings[data-berry-popup] #dashboardSettingsChoices details:not([open])>:not(summary) {
+  display:none!important;
+}
+#appSettings[data-berry-popup] .footer {border-top:1px solid #b49c81!important;padding-top:6px!important}
+@media(max-width:850px) {
+  #appSettings[data-berry-popup] {
+    padding:70px 45px 125px!important;
+    background:var(--berry-girl) right 12px bottom 8px / 90px auto no-repeat,
+      url("./assets/strawberry-woodland/walking-peter.webp") left 8px bottom 5px / 84px auto no-repeat,
+      var(--berry-frame) center / 100% 100% no-repeat,
+      url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+  }
+}
+@media(max-width:600px) {
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+    --berry-side:0px;
+    padding:57px 32px 115px!important;
+    background:var(--berry-girl) right 30px bottom 17px/63px auto no-repeat!important;
+    background-attachment:local!important;
+  }
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::before {
+    inset:0!important;border-image-width:56px 28px 45px 32px!important;
+    z-index:-1!important;
+  }
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::after {
+    display:none!important;
+  }
+  /* Hostess is above the frame but in the bottom padding only. */
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::after {
+    display:block!important;inset:auto 30px 17px auto!important;
+    width:63px!important;height:85px!important;
+  }
+  #appSettings[data-berry-popup] {padding:65px 29px 112px!important}
+}
+/* The narrow ivory center also backs scrolled content, without exposing
+   square corners underneath the transparent curled parchment border. */
+@media(min-width:601px){
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+    background:linear-gradient(#fff2dc,#fff2dc) left 65px center / calc(100% - var(--berry-side) - 120px) calc(100% - 100px) no-repeat!important;
+    background-attachment:local!important;
+  }
+}
+@media(min-width:851px){
+  #appSettings[data-berry-popup] {padding-left:min(610px,44vw)!important;padding-right:calc(var(--berry-side)*.78)!important}
+}

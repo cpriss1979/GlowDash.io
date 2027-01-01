@@ -53,3 +53,26 @@
   document.querySelectorAll('dialog[open]').forEach(decorate);
   document.addEventListener('toggle',event => decorate(event.target),true);
 })();
+
+/* Settings shortcuts invoke the original implementations, not new state. */
+(() => {
+  function settingsLinks() {
+    const dialog=document.getElementById('appSettings');
+    const content=document.getElementById('appSettingsContent');
+    if(!dialog?.open||!content||content.querySelector('.berry-settings-links'))return;
+    const links=document.createElement('div');links.className='berry-settings-links';
+    const add=(label,action)=>{
+      const b=document.createElement('button');b.type='button';b.textContent=label;
+      b.onclick=()=>{dialog.close();requestAnimationFrame(action)};
+      links.append(b);
+    };
+    add('Appearance',()=>window.DashboardThemes?.open());
+    add('Edit Layout',()=>{
+      if(document.body.dataset.glowPage!=='Overview'&&typeof go==='function')go('Overview');
+      requestAnimationFrame(()=>[...document.querySelectorAll('.gh-menu button')].find(b=>b.textContent.trim()==='Edit Layout')?.click());
+    });
+    add('Profile',()=>window.DashboardProfile?.open());
+    content.prepend(links);
+  }
+  document.addEventListener('toggle',event=>{if(event.target.id==='appSettings')settingsLinks()},true);
+})();

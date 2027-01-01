@@ -49,6 +49,8 @@
       function surface(el) {
         if(!el || el===document.documentElement)return {colors:[[255,255,255,1]],image:false};
         if(cache.has(el))return cache.get(el);
+        // The ornamental popup has a known ivory content surface; its art is confined to reserved edges.
+        if(el.matches('[data-berry-popup],#bookNavigationMenu,.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div')){const paper={colors:[[255,242,220,1]],image:false};cache.set(el,paper);return paper;}
         const style=getComputedStyle(el),parent=surface(el.parentElement),fill=rgba(style.backgroundColor);
         let colors=parent.colors.map(c=>blend(fill,c)),image=fill[3]>=.99?false:parent.image;
         // Composite background layers from back to front, including modern color() values.
@@ -74,9 +76,10 @@
         let {colors,image}=surface(el);
         const dark=Math.min(...colors.map(c=>contrastRatio([0,0,0],c))),light=Math.min(...colors.map(c=>contrastRatio([255,255,255],c)));
         let ink=dark>=light?'#000000':'#ffffff';
+        if(el.closest('[data-berry-popup],#bookNavigationMenu,.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div')&&Math.min(...colors.map(c=>contrastRatio([32,77,52],c)))>=4.5)ink='#204d34';
         // Outline glyphs on unpredictable artwork without painting the text box.
         const mixed=image||Math.max(dark,light)<4.5;
-        if(mixed)el.dataset.inkEdge=ink==='#000000'?'light':'dark';
+        if(mixed)el.dataset.inkEdge=ink==='#ffffff'?'dark':'light';
         else delete el.dataset.inkEdge;
         if(el.matches('.cf-status,.cf-warning,.cf-error,.positive,.negative,.success,.danger,[data-status]')){
           if(!semanticInk.has(el))semanticInk.set(el,getComputedStyle(el).color);
