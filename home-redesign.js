@@ -269,7 +269,9 @@
       if(p.descriptions)copy.append(el('small',s[4]));
       if(p.live){const text=summary(route);if(text)copy.append(el('small',text));}
       shortcut.append(copy);
-      paintShortcut(wrap,shortcutStyle(styles()[route]));
+      const savedStyle=styles();
+      wrap.toggleAttribute('data-woodland-default',!Object.hasOwn(savedStyle,route));
+      paintShortcut(wrap,shortcutStyle(savedStyle[route]));
       if(editing){shortcut.tabIndex=-1;shortcut.setAttribute('aria-disabled','true');}
       wrap.append(shortcut);stage.append(wrap);
       function paint(){
