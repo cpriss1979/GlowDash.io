@@ -138,7 +138,7 @@ test('Journal entries, preferences, calendar, gratitude, private photos and them
  assert.equal(await label('Writing').evaluate(n=>getComputedStyle(n,'::placeholder').fontSize),'21px');
  await shot('journal');
  const bounds=await l('.rose-book').boundingBox();
- const profileBounds=await l('.fairy-profile').boundingBox(), fairyBounds=await l('.fairy-global').boundingBox();
+ const profileBounds=await l('.fairy-profile').boundingBox(), fairyBounds=await l('.book-navigation').boundingBox();
  assert.ok(bounds.x>=profileBounds.x+profileBounds.width || bounds.y>=profileBounds.y+profileBounds.height);
  assert.ok(bounds.x>=fairyBounds.x+fairyBounds.width || bounds.y+bounds.height<=fairyBounds.y);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollHeight),940);

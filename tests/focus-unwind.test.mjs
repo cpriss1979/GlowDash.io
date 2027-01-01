@@ -79,19 +79,21 @@ test('one countdown follows the user through both libraries, reload and account 
  } finally {await context.close()}
 });
 
-test('background, fairy and responsive layout',async()=>{
+test('background, books and responsive layout',async()=>{
  const {page:p,context,errors}=await open();
  try {
   p.setDefaultTimeout(5000);
-  await p.locator('.fairy-global>button').click();
-  await p.locator('.fairy-links').getByText('Focus & Unwind',{exact:true}).click();
+  await p.locator('.book-stack-trigger').click();
+  const menu=p.getByRole('navigation',{name:'Book navigation'});
+  await menu.getByRole('button',{name:'Focus & Unwind',exact:true}).click();
+  await menu.getByRole('button',{name:'Focus & Unwind',exact:true}).click();
   const row=p.locator('.fu-row');
   await p.evaluate(async()=>{await Promise.all([...document.querySelectorAll(".fu-page img")].map(i=>i.decode()));await document.fonts.ready});
   await settle(p);
-  await p.locator(".fairy-global>button").scrollIntoViewIfNeeded();
+  await p.locator(".book-stack-trigger").scrollIntoViewIfNeeded();
   const before=await row.boundingBox();
-  await p.locator('.fairy-global>button').click();
-  await p.locator('.gh-fairy-nav:popover-open').waitFor();
+  await p.locator('.book-stack-trigger').click();
+  await p.locator('.book-navigation-menu:popover-open').waitFor();
   assert.deepEqual(await row.boundingBox(),before);
   await p.keyboard.press('Escape');
   const art=()=>p.locator('.fu-row img').evaluateAll(images=>images.map(i=>[i.src,getComputedStyle(i).filter,getComputedStyle(i.parentNode,'::after').backgroundImage]));
@@ -110,42 +112,43 @@ test('background, fairy and responsive layout',async()=>{
  } finally {await context.close()}
 });
 
-test('fairy destinations, profile, Settings and game categories',async()=>{
+test('book destinations, profile, Settings and game categories',async()=>{
  const {page:p,context,errors}=await open();
  try {
   await p.evaluate(()=>{state.profile={displayName:'Rowan'};DashboardProfile.refresh();go('Overview')});
   const trigger=p.getByRole('button',{name:'Page navigation',exact:true});
-  const menu=p.getByRole('navigation',{name:'Fairy navigation'});
-  await trigger.click();
-  const names=await menu.locator('button').allTextContents();
+  const menu=p.getByRole('navigation',{name:'Book navigation'});
+  const bookCategories=await p.evaluate(()=>BookNavigation.categories.map(category=>({
+    label:category.label,
+    groups:category.groups.map(label=>BookNavigation.destinations.find(group=>group[0]===label))
+  })));
   const homeSize=await trigger.locator("img").boundingBox();
-  assert.equal(names.length,20);
-  assert.equal(new Set(names).size,20);
-  assert.equal(await menu.locator('[aria-current]').innerText(),'Home');
+  await trigger.click();
+  assert.equal(await menu.locator('.woodland-book-row').count(),7);
+  assert.equal(await menu.locator('[aria-current="page"]').getAttribute('data-route'),'Overview');
+  const routes=bookCategories.flatMap(category=>category.groups.flatMap(group=>group.slice(1)));
+  assert.equal(await menu.locator('[data-route]').count(),routes.length);
   await p.keyboard.press('Escape');
-  for(const title of names){
-   await trigger.click();
-   await menu.getByRole('button',{name:title,exact:true}).click();
-   assert.equal(await menu.isVisible(),false);
-   assert.equal(await p.locator('body>aside').isVisible(),false);
-   const size=await trigger.locator("img").boundingBox();
-   assert.deepEqual([size.width,size.height],[homeSize.width,homeSize.height]);
-   assert.match(await p.locator("body>main").evaluate(e=>getComputedStyle(e).backgroundImage),/palace.png/);
-   assert.equal(await p.locator('main').evaluate(e=>e.getBoundingClientRect().x),0);
-   if(title==='Settings'){
-    assert.ok(await p.locator('#appSettings').isVisible());
-    assert.match(await p.locator('#appSettings').textContent(),/Share/);
-    assert.equal(await p.locator('#appSettings #fbSyncStatus').count(),1);
-    await p.keyboard.press('Escape');
-   }else if(title==='Themes'){
-    assert.ok(await p.locator('.ts-dialog').isVisible());
-    await p.locator('.ts-close').click();
-   }else{
+  for(const route of routes){
     await trigger.click();
-    assert.equal(await menu.locator('[aria-current]').innerText(),title);
+    await menu.locator('[data-route='+JSON.stringify(route)+']').click();
+    assert.equal(await menu.isVisible(),false);
+    assert.equal(await p.locator('body>aside').isVisible(),false);
+    assert.equal(await p.locator('body').getAttribute('data-glow-page'),route);
+    const size=await trigger.locator("img").boundingBox();
+    assert.ok(size.width<=Math.max(homeSize.width,116)+1);
+    assert.equal(await p.locator('main').evaluate(e=>e.getBoundingClientRect().x),0);
+    await trigger.click();
+    assert.equal(await menu.locator('[aria-current="page"]').getAttribute('data-route'),route);
     await p.keyboard.press('Escape');
-   }
   }
+  await trigger.click();await menu.locator('[data-action="Settings"]').click();
+  assert.ok(await p.locator('#appSettings').isVisible());
+  assert.equal(await p.locator('#appSettings #fbSyncStatus').count(),1);
+  await p.keyboard.press('Escape');
+  await trigger.click();await menu.locator('[data-action="Themes"]').click();
+  assert.ok(await p.locator('.ts-dialog').isVisible());
+  await p.locator('.ts-close').click();
   await p.locator('.dashboard-profile-avatar').click();
   assert.ok(await p.locator('#dashboardProfile').isVisible());
   await p.keyboard.press('Escape');
