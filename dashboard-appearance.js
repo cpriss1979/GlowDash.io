@@ -76,7 +76,7 @@
         let {colors,image}=surface(el);
         const dark=Math.min(...colors.map(c=>contrastRatio([0,0,0],c))),light=Math.min(...colors.map(c=>contrastRatio([255,255,255],c)));
         let ink=dark>=light?'#000000':'#ffffff';
-        if(el.closest('[data-berry-popup],#bookNavigationMenu,.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div')&&Math.min(...colors.map(c=>contrastRatio([32,77,52],c)))>=4.5)ink='#204d34';
+        if(el.closest('#fbAccountGate,dialog.fb-access-dialog,#appSettings .glow-recovery,[data-berry-popup],#bookNavigationMenu,.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div')&&Math.min(...colors.map(c=>contrastRatio([32,77,52],c)))>=4.5)ink='#204d34';
         // Outline glyphs on unpredictable artwork without painting the text box.
         const mixed=image||Math.max(dark,light)<4.5;
         if(mixed)el.dataset.inkEdge=ink==='#ffffff'?'dark':'light';
