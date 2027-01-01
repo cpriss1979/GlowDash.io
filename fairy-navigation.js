@@ -6,11 +6,11 @@
     ['Brain Dump','Brain Dump'], ['Habit Tracker','Habit Tracker'], ['Chores','Chores'],
     ['Recipes, Grocery List & Meal Planner','Recipes','Shopping List','Meal Planner'],
     ['Wishes & Gifts','Wish List','Gift Planner'], ['Exercise','Exercise'],
-    ['Bookmarks & Links','Bookmarks'], ['Badges','Badges'],
+    ['Bookmarks & Links','Bookmarks'], ['Notes','Quick notes'], ['Badges','Badges'],
     ['Focus & Unwind','Focus timer','Time for You','Games'], ['Packing Checklist','Packing Checklist'],
     ['Collections','Collections'], ['Themes'], ['Settings','Sharing']
   ];
-  const labels = {'Daily priorities':'Tasks','Shopping List':'Grocery List','Time for You':'Little Joys','Focus timer':'Focus & Unwind'};
+  const labels = {'Overview':'Home','Finances':'Finance Workspace','Daily priorities':'Tasks','Shopping List':'Grocery List','Time for You':'Little Joys','Focus timer':'Focus Timer','Quick notes':'Notes','Blog':'My Glow / Blog','Bookmarks':'Bookmarks & Links'};
   const button = (text,action) => {
     const b=document.createElement('button');
     b.type='button';
@@ -30,7 +30,7 @@
     {id:'planning',label:'Planning',cover:'planning-book.webp',groups:['Calendar','Tasks & Projects','Chores','Recipes, Grocery List & Meal Planner','Packing Checklist','Wishes & Gifts']},
     {id:'finances',label:'Finances',cover:'finances-book.webp',groups:['Finance']},
     {id:'scripture',label:'Scripture',cover:null,groups:['Bible']},
-    {id:'personal',label:'Personal',cover:null,groups:['Journal','Brain Dump','Habit Tracker','Exercise','Bookmarks & Links','Collections']},
+    {id:'personal',label:'Personal',cover:null,groups:['Notes','Journal','Brain Dump','Habit Tracker','Exercise','Bookmarks & Links','Collections']},
     {id:'focus-unwind',label:'Focus & Unwind',cover:null,groups:['Focus & Unwind']},
     {id:'my-glow',label:'My Glow',cover:null,groups:['My Glow','Badges','Themes','Settings']}
   ];
@@ -53,7 +53,7 @@
     menu.className='book-navigation-menu';
     menu.setAttribute('aria-label','Book navigation');
     menu.hidden=true;
-    const nativePopover=typeof menu.showPopover==='function'&&typeof menu.hidePopover==='function';
+    let nativePopover=typeof menu.showPopover==='function'&&typeof menu.hidePopover==='function';
     if(nativePopover)menu.popover='manual';
     menu.id='bookNavigationMenu';
     trigger.setAttribute('aria-controls',menu.id);
@@ -71,13 +71,19 @@
     }
     function open(){
       if(opened)return;
+      document.querySelectorAll?.('.gh-menu[open]').forEach(details=>details.open=false);
       showBooks();
       menu.hidden=false;
       menu.dataset.open='true';
       opened=true;
       trigger.setAttribute('aria-expanded','true');
-      if(nativePopover)menu.showPopover();
+      if(nativePopover){
+        try{menu.showPopover();}
+        catch{menu.removeAttribute('popover');nativePopover=false;}
+      }
+      menu.scrollTop=0;
       place();
+      menu.querySelector('.book-menu-header button')?.focus({preventScroll:true});
       requestAnimationFrame(()=>{if(opened)place();});
       window.addEventListener('resize',place);
       window.addEventListener('scroll',place);
@@ -99,72 +105,57 @@
     const destination=(label,route)=>{
       close();
       if(label==='Themes') DashboardThemes.open();
-      else if(label==='Settings') DashboardMobileUI.openSettings();
+      else if(label==='Settings'&&!route) DashboardMobileUI.openSettings();
       else visit(route);
     };
-    const menuHeader=(title,back)=>{
-      const header=document.createElement('header');
-      header.className='book-menu-header';
-      if(back){
-        const backButton=button('Back',back);
-        backButton.setAttribute('aria-label','Back to books');
-        header.append(backButton);
+    function ornament(position){
+      const decor=document.createElement('span');decor.className='woodland-ornament woodland-'+position;
+      decor.setAttribute('aria-hidden','true');
+      for(const type of ['leaf','leaf','leaf','flower','flower']){
+        const part=document.createElement('i');part.className='woodland-'+type;decor.append(part);
       }
-      const heading=document.createElement('h2');heading.textContent=title;
-      const closeButton=button('×',()=>close(true));closeButton.setAttribute('aria-label','Close navigation');
-      header.append(heading,closeButton);return header;
-    };
-    function showBooks(focusId){
-      const grid=document.createElement('div');grid.className='book-navigation-grid';
-      for(const [index,category] of categories.entries()){
-        const card=button('',()=>{
-          const groups=category.groups.map(groupFor);
-          if(groups.length===1&&groups[0].length===2)destination(groups[0][0],groups[0][1]);
-          else showGroup(category);
-        });
-        card.className='navigation-book';
-        card.dataset.book=category.id;
-        card.setAttribute('aria-label',category.label);
-        card.style.setProperty('--book-order',index);
-        if(active(routesFor(category)))card.setAttribute('aria-current','page');
-        if(category.cover){
-          const cover=document.createElement('img');
-          cover.src=asset(category.cover);cover.alt='';cover.draggable=false;
-          // The accessible label also remains visible if an image cannot load.
-          cover.onerror=()=>{cover.remove();card.classList.add('book-cover-missing');};
-          card.append(cover);
-        }else card.classList.add('book-cover-missing');
-        const label=document.createElement('span');label.textContent=category.label;
-        card.append(label);grid.append(card);
-      }
-      menu.replaceChildren(menuHeader('Navigation'),grid);
-      menu.dataset.view='books';
-      if(focusId)grid.querySelector('[data-book="'+focusId+'"]')?.focus();
-      if(opened)place();
+      return decor;
     }
-    function showGroup(category){
-      const links=document.createElement('div');links.className='book-destination-list';
-      for(const label of category.groups){
-        const [groupLabel,...routes]=groupFor(label);
-        if(routes.length<=1){
-          const link=button(groupLabel,()=>destination(groupLabel,routes[0]));
-          if(active(routes))link.setAttribute('aria-current','page');
-          links.append(link);
-        }else{
-          const group=document.createElement('section');
-          const heading=document.createElement('h3');heading.textContent=groupLabel;group.append(heading);
+    function showBooks(){
+      const header=document.createElement('header');header.className='book-menu-header';
+      const heading=document.createElement('h2');heading.textContent='Navigation';heading.className='book-menu-title';
+      const closeButton=button('×',()=>close(true));closeButton.setAttribute('aria-label','Close navigation');
+      header.append(heading,closeButton);
+      const list=document.createElement('div');list.className='book-navigation-rows';
+      const order=['sanctuary','finances','scripture','planning','personal','focus-unwind','my-glow'];
+      for(const [index,id] of order.entries()){
+        const category=categories.find(item=>item.id===id);
+        const row=document.createElement('section');row.className='woodland-book-row';row.dataset.book=id;
+        row.style.setProperty('--book-order',index);
+        row.setAttribute('aria-labelledby','book-category-'+id);
+        const title=document.createElement('div');title.className='woodland-category';
+        const artwork=document.createElement('span');artwork.className='woodland-cover';
+        if(category.cover){
+          const cover=document.createElement('img');cover.src=asset(category.cover);cover.alt='';cover.draggable=false;
+          cover.onerror=()=>{cover.remove();artwork.classList.add('book-cover-missing');};
+          artwork.append(cover);
+        }else artwork.classList.add('book-cover-missing');
+        artwork.setAttribute('aria-hidden','true');
+        const label=document.createElement('h3');label.id='book-category-'+id;label.textContent=category.label;
+        title.append(artwork,label);
+        const links=document.createElement('div');links.className='woodland-links';
+        for(const groupLabel of category.groups){
+          const [groupName,...routes]=groupFor(groupLabel);
           for(const route of routes){
-            const link=button(labels[route]||route,()=>destination(groupLabel,route));
+            const link=button(labels[route]||route,()=>destination(groupName,route));
+            link.className='woodland-link';link.dataset.route=route;
             if(route===page)link.setAttribute('aria-current','page');
-            group.append(link);
+            links.append(link);
           }
-          links.append(group);
+          if(groupName==='Themes'||groupName==='Settings'){
+            const action=button(groupName,()=>destination(groupName));action.className='woodland-link';
+            action.dataset.action=groupName;links.append(action);
+          }
         }
+        row.append(title,links);list.append(row);
       }
-      menu.replaceChildren(menuHeader(category.label,()=>showBooks(category.id)),links);
-      menu.dataset.view='destinations';
-      place();
-      links.querySelector('[aria-current],button')?.focus();
+      menu.replaceChildren(ornament('top'),ornament('bottom'),header,list);
+      menu.dataset.view='all';
     }
     function place(){
       const rect=trigger.getBoundingClientRect(),margin=10;
