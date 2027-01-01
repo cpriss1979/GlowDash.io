@@ -124,38 +124,31 @@ test('book destinations, profile, Settings and game categories',async()=>{
   })));
   const homeSize=await trigger.locator("img").boundingBox();
   await trigger.click();
-  assert.equal(await menu.locator('.navigation-book').count(),7);
-  assert.equal(await menu.locator('[aria-current]').innerText(),'Sanctuary');
+  assert.equal(await menu.locator('.woodland-book-row').count(),7);
+  assert.equal(await menu.locator('[aria-current="page"]').getAttribute('data-route'),'Overview');
+  const routes=bookCategories.flatMap(category=>category.groups.flatMap(group=>group.slice(1)));
+  assert.equal(await menu.locator('[data-route]').count(),routes.length);
   await p.keyboard.press('Escape');
-  for(const category of bookCategories){
-   for(const [group,...routes] of category.groups){
+  for(const route of routes){
     await trigger.click();
-    await menu.getByRole('button',{name:category.label,exact:true}).click();
-    if(category.groups.length!==1||routes.length!==1){
-      const name=routes.length>1?({'Daily priorities':'Tasks','Shopping List':'Grocery List','Time for You':'Little Joys','Focus timer':'Focus & Unwind'}[routes[0]]||routes[0]):group;
-      await menu.getByRole('button',{name,exact:true}).click();
-    }
+    await menu.locator('[data-route='+JSON.stringify(route)+']').click();
     assert.equal(await menu.isVisible(),false);
     assert.equal(await p.locator('body>aside').isVisible(),false);
+    assert.equal(await p.locator('body').getAttribute('data-glow-page'),route);
     const size=await trigger.locator("img").boundingBox();
     assert.ok(size.width<=Math.max(homeSize.width,116)+1);
     assert.equal(await p.locator('main').evaluate(e=>e.getBoundingClientRect().x),0);
-    if(group==='Settings'){
-      assert.ok(await p.locator('#appSettings').isVisible());
-      assert.match(await p.locator('#appSettings').textContent(),/Share/);
-      assert.equal(await p.locator('#appSettings #fbSyncStatus').count(),1);
-      await p.keyboard.press('Escape');
-    }else if(group==='Themes'){
-      assert.ok(await p.locator('.ts-dialog').isVisible());
-      await p.locator('.ts-close').click();
-    }else{
-      assert.equal(await p.locator('body').getAttribute('data-glow-page'),routes[0]);
-      await trigger.click();
-      assert.equal(await menu.locator('.navigation-book[aria-current]').innerText(),category.label);
-      await p.keyboard.press('Escape');
-    }
-   }
+    await trigger.click();
+    assert.equal(await menu.locator('[aria-current="page"]').getAttribute('data-route'),route);
+    await p.keyboard.press('Escape');
   }
+  await trigger.click();await menu.locator('[data-action="Settings"]').click();
+  assert.ok(await p.locator('#appSettings').isVisible());
+  assert.equal(await p.locator('#appSettings #fbSyncStatus').count(),1);
+  await p.keyboard.press('Escape');
+  await trigger.click();await menu.locator('[data-action="Themes"]').click();
+  assert.ok(await p.locator('.ts-dialog').isVisible());
+  await p.locator('.ts-close').click();
   await p.locator('.dashboard-profile-avatar').click();
   assert.ok(await p.locator('#dashboardProfile').isVisible());
   await p.keyboard.press('Escape');
