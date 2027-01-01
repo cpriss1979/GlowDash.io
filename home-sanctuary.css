@@ -1,19 +1,13 @@
 @layer fairy {
   body.fairy-shell[data-glow-page="Overview"][data-palace-background]:not([data-dashboard-theme="oz"])>main{padding:0!important;background:#244b34 url(assets/enchanted-forest/sanctuary-background.webp) center/cover no-repeat!important}
-  /* Peter and the navigation stack retain the approved Home proportions. */
+  /* Peter and the stack share the viewport-based woodland scale. */
   body.fairy-shell[data-glow-page="Overview"] {
-    --forest-rabbit-height:min(60dvh,calc(var(--guide) * 1.04));
     --forest-ground:8px;
-  }
-  @media(max-width:600px) and (min-height:501px){
-    body.fairy-shell[data-glow-page="Overview"]{
-      --forest-rabbit-height:max(1px,min(calc(var(--guide) - 20px),92vw,60dvh));
-    }
   }
   body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary>.book-navigation{
     position:absolute!important;left:0!important;
     bottom:calc(var(--forest-ground,8px) + var(--forest-rabbit-height) * .035)!important;
-    width:calc(var(--forest-rabbit-height) * .48)!important;z-index:6!important;
+    width:var(--woodland-book-width)!important;z-index:6!important;
   }
   body.fairy-shell[data-glow-page="Overview"] #content{padding:0!important;max-width:none!important;min-height:100dvh!important;background:transparent!important}
 }

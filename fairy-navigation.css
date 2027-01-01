@@ -262,6 +262,9 @@
    no fairy image or navigation is rendered. All decoration is noninteractive. */
 @layer fairy {
  .fairy-shell {
+  /* Match the approved Sanctuary artwork scale at the same viewport, on every route. */
+  --forest-rabbit-height:min(60dvh,calc(var(--guide) * 1.04));
+  --woodland-book-width:calc(var(--forest-rabbit-height) * .48);
   --woodland-ink:#163b39;
   --woodland-light:#f8f5ff;
   --woodland-silver:#c7d9d6;
@@ -269,9 +272,12 @@
   --woodland-link:linear-gradient(135deg,#faf7ff,#e4d9f3);
   --woodland-shadow:0 9px 30px #052d2e85,inset 0 0 0 1px #edf8f8b8,inset 0 0 0 4px #9baaaf62;
  }
+ @media(max-width:600px) and (min-height:501px){
+  body.fairy-shell{--forest-rabbit-height:max(1px,min(calc(var(--guide) - 20px),92vw,60dvh))}
+ }
  .fairy-shell .book-navigation{
   position:fixed!important;left:4px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;
-  width:clamp(72px,8vw,116px)!important;box-sizing:border-box!important;
+  width:var(--woodland-book-width)!important;box-sizing:border-box!important;
   z-index:1000;pointer-events:none;
  }
  .fairy-shell .book-navigation>.book-stack-trigger{
