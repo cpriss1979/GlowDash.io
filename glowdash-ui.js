@@ -22,3 +22,34 @@
     }
   },true);
 })();
+
+/* Decorate each real native dialog at opening time, including dynamically
+   created Finance forms, profile, notes, archive, themes and confirmations.
+   No dialog children or form handlers are replaced. */
+(() => {
+  function decorate(dialog) {
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    if (!dialog.open) {
+      dialog.removeAttribute('data-berry-popup');
+      dialog.style.removeProperty('--berry-content-width');
+      return;
+    }
+    if (dialog.hasAttribute('data-berry-popup')) return;
+    const width = dialog.getBoundingClientRect().width;
+    if (width > 0) dialog.style.setProperty('--berry-content-width',Math.ceil(width)+'px');
+    dialog.setAttribute('data-berry-popup','');
+  }
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') decorate(record.target);
+      for (const node of record.addedNodes) {
+        if (!(node instanceof Element)) continue;
+        if (node.matches('dialog[open]')) decorate(node);
+        node.querySelectorAll('dialog[open]').forEach(decorate);
+      }
+    }
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+  document.querySelectorAll('dialog[open]').forEach(decorate);
+  document.addEventListener('toggle',event => decorate(event.target),true);
+})();

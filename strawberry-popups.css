@@ -1,0 +1,198 @@
+/* Shared strawberry woodland popup surface. All artwork is ornamental;
+   the original controls, close handlers, and data stay in their owners. */
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div) {
+  --berry-ink: #204d34;
+  --berry-paper: #fff2dc;
+  --berry-line: #b49c81;
+  --berry-button: linear-gradient(180deg,#fff8eb,#f5e4cb);
+  --berry-girl: url("./assets/strawberry-woodland/hostess.webp");
+  --berry-frame: url("./assets/strawberry-woodland/parchment.webp");
+  color:var(--berry-ink)!important;
+  scrollbar-color:#a38b76 #fff2dc!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu) {
+  --berry-side:clamp(95px, 13vw, 190px);
+  --berry-edge:clamp(22px, 3.5vw, 45px);
+  --berry-top:clamp(42px, 6vw, 70px);
+  --berry-bottom:clamp(32px, 5vw, 60px);
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:24px!important;
+  padding:var(--berry-top) calc(var(--berry-side) + var(--berry-edge)) var(--berry-bottom) var(--berry-edge)!important;
+  background:var(--berry-girl) right bottom / var(--berry-side) auto no-repeat,
+    var(--berry-frame) left center / calc(100% - var(--berry-side) + 10px) 100% no-repeat,
+    linear-gradient(var(--berry-paper),var(--berry-paper)) 8px center / calc(100% - var(--berry-side) - 9px) calc(100% - 45px) no-repeat!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 9px 20px #162c19aa);
+  max-width:calc(100vw - 20px)!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  color:var(--berry-ink)!important;
+}
+dialog[data-berry-popup] {
+  width:min(calc(var(--berry-content-width, 520px) + var(--berry-side) + 32px),calc(100vw - 20px))!important;
+  min-width:0!important;
+  max-height:calc(100dvh - 20px)!important;
+}
+dialog[data-berry-popup]::backdrop {
+  background:#142d20a8!important;
+  backdrop-filter:blur(3px);
+}
+/* Existing controls: preserve swatches, note colors, color inputs,
+   checks, sliders, destructive actions and selected states. */
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div)
+  :is(h1,h2,h3,h4,legend,label,summary,th,.sticky-subtitle,.gh-status,.woodland-category h3) {
+  color:var(--berry-ink)!important;
+  text-shadow:none!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div)
+  :is(button:not([style*="background"],[data-color],[class*="swatch"],[class*="jewel"],[class*="preview"],.sticky-copy),select,input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=hidden]),textarea) {
+  color:var(--berry-ink)!important;
+  border:1px solid var(--berry-line)!important;
+  background:var(--berry-button)!important;
+  border-radius:9px!important;
+  text-shadow:none!important;
+  box-shadow:inset 0 1px 0 #fffaf3!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div)
+  :is(button.primary,button[aria-pressed=true],button[aria-current=page],button.active) {
+  background:linear-gradient(#deead1,#b9d5ad)!important;
+  color:#204d34!important;
+  border-color:#859b79!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div)
+  :is(button.danger,button.destructive,button.cf-destructive,[data-ui-action=delete]) {
+  color:#852c35!important;background:#f9dcd9!important;border-color:#b98083!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu, .coastal-calendar, .cf-month-picker-panel, .cf-nav-dropdown, .mr-menu-items, .finance-add-options, .cf-row-menu-items, .gh-menu>div)
+  :is(button,input,textarea,select,summary,a):focus-visible {
+  outline:2px solid #346749!important;outline-offset:2px!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu) :is(.app-dialog-heading,.book-menu-header,.wb-popup-header,.sticky-tray-tabs) {
+  background:#fff2dceF!important;
+  color:var(--berry-ink)!important;
+  border-color:#b49c81!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu) :is(.app-dialog-heading h2,.book-menu-header h2) {
+  font-family:Georgia,serif!important;
+  font-weight:700!important;
+}
+:where(dialog[data-berry-popup], #bookNavigationMenu) :is(.app-dialog-heading button:last-child,.gd-dismiss,.wb-popup-close,.book-menu-header button) {
+  color:var(--berry-ink)!important;
+  background:var(--berry-button)!important;
+  border:3px double #b49c81!important;
+  border-radius:50%!important;
+}
+:where(dialog[data-berry-popup]) :is(.wb-popup-body,.wb-panel,.cf-card,.cf-inline-form,.finance-reconcile-card,.app-dialog-content) {
+  background:#fff6e7e6!important;
+  border-color:#c9b398!important;
+  color:var(--berry-ink)!important;
+}
+#bookNavigationMenu {
+  width:min(1050px,calc(100vw - 20px))!important;
+}
+#bookNavigationMenu .woodland-ornament,#bookNavigationMenu::before {display:none!important}
+#bookNavigationMenu .woodland-book-row {
+  border-bottom-color:#bdad9b!important;box-shadow:none!important;
+}
+#bookNavigationMenu .woodland-category {border-right-color:#bdad9b!important}
+#bookNavigationMenu .woodland-cover.book-cover-missing {border-color:#c7b69e!important}
+#bookNavigationMenu .woodland-link {
+  color:var(--berry-ink)!important;
+  background:var(--berry-button)!important;
+  border-color:var(--berry-line)!important;
+}
+#bookNavigationMenu .woodland-link[aria-current=page] {background:#d6e3c9!important}
+#bookNavigationMenu .book-menu-header {top:0!important}
+ /* Compact floating menus, including the finance/date picker. Leave positioning
+    and grid sizing to the owning feature. */
+:where(.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div) {
+  box-sizing:border-box!important;
+  border:2px double #b8a28c!important;
+  border-radius:14px!important;
+  background:var(--berry-girl) right 5px bottom 4px / 48px auto no-repeat,
+    linear-gradient(145deg,#fff8e9,#f5e2c8)!important;
+  padding-right:57px!important;
+  max-width:calc(100vw - 16px)!important;
+  box-shadow:0 5px 18px #24301c55!important;
+}
+ /* The cottage and walking Peter are exclusive to the shared Settings dialog. */
+dialog#appSettings[data-berry-popup] {
+  --berry-side:clamp(120px,20vw,260px);
+  width:min(1220px,calc(100vw - 20px))!important;
+  height:min(800px,calc(100dvh - 20px))!important;
+  padding:clamp(54px,7vh,85px) calc(var(--berry-side) + 2%) 48px 43%!important;
+  background:var(--berry-girl) right bottom / var(--berry-side) auto no-repeat,
+    url("./assets/strawberry-woodland/walking-peter.webp") left 5% bottom 5% / clamp(120px,20vw,250px) auto no-repeat,
+    var(--berry-frame) right 11% center / 55% 100% no-repeat,
+    url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+}
+#appSettings[data-berry-popup] :is(.fb-sync-bar,.footer,#dashboardSettingsChoices) {
+  background:#fff3dfeE!important;color:var(--berry-ink)!important;border-color:#bca78b!important;
+}
+#appSettings[data-berry-popup] :is(.fb-sync-bar,.footer) :is(p,strong,span) {color:var(--berry-ink)!important}
+#appSettings[data-berry-popup] #appSettingsContent {min-width:0!important}
+@media(max-width:850px){
+  dialog#appSettings[data-berry-popup] {
+    --berry-side:90px;
+    height:auto!important;min-height: min(570px,calc(100dvh - 20px))!important;
+    padding:55px 42px 120px 42px!important;
+    background:var(--berry-girl) right 12px bottom 8px / 90px auto no-repeat,
+      url("./assets/strawberry-woodland/walking-peter.webp") left 8px bottom 5px / 84px auto no-repeat,
+      var(--berry-frame) center / 100% 100% no-repeat,
+      url("./assets/strawberry-woodland/settings-cottage.webp") center / cover no-repeat!important;
+  }
+}
+@media(max-width:600px) {
+  :where(dialog[data-berry-popup],#bookNavigationMenu) {
+    --berry-side:80px;
+    --berry-edge:24px;
+    padding:48px 24px 114px!important;
+    background:var(--berry-girl) right 12px bottom 9px / 73px auto no-repeat,
+      var(--berry-frame) center / 100% 100% no-repeat,
+      linear-gradient(var(--berry-paper),var(--berry-paper)) center / calc(100% - 20px) calc(100% - 44px) no-repeat!important;
+    background-attachment:local,scroll,scroll!important;
+  }
+  #bookNavigationMenu .woodland-category {border-right:0!important}
+  dialog#appSettings[data-berry-popup] {padding-inline:25px!important}
+  :where(.coastal-calendar,.cf-month-picker-panel,.cf-nav-dropdown,.mr-menu-items,.finance-add-options,.cf-row-menu-items,.gh-menu>div) {
+    background-size:38px auto,auto!important;padding-right:45px!important;
+  }
+}
+/* These are the actual floating action trays, not ordinary page controls. */
+:where(details:is(.household-chore-row>details,.glow-overflow,.bre-task-menu)>.pl-actions,
+        details:is(.cf-add-menu,.wb-balance-menu,.finance-scope-menu,.cf-nav-menu,.cf-month-picker)>div) {
+  --berry-ink:#204d34;
+  color:var(--berry-ink)!important;
+  background:url("./assets/strawberry-woodland/hostess.webp") right 5px bottom 4px / 48px auto no-repeat,
+    linear-gradient(145deg,#fff8e9,#f5e2c8)!important;
+  border:2px double #b8a28c!important;border-radius:12px!important;
+  padding-right:57px!important;max-width:calc(100vw - 16px)!important;
+}
+:where(details:is(.household-chore-row>details,.glow-overflow,.bre-task-menu)>.pl-actions,
+        details:is(.cf-add-menu,.wb-balance-menu,.finance-scope-menu,.cf-nav-menu,.cf-month-picker)>div) button:not([style*="background"],[data-color]) {
+  color:#204d34!important;background:linear-gradient(#fff8eb,#f5e4cb)!important;
+  border-color:#b49c81!important;
+}
+/* A seven-column calendar must retain its full horizontal room. */
+.coastal-calendar {
+  padding-right:12px!important;
+  padding-bottom:65px!important;
+}
+/* Contain the hostess on short dialogs, rather than cropping her face or
+   stretching her. The reserved side band is never used for controls. */
+@media(min-width:601px) {
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu) {
+    background:var(--berry-frame) left center / calc(100% - var(--berry-side) + 10px) 100% no-repeat,
+      linear-gradient(var(--berry-paper),var(--berry-paper)) 8px center / calc(100% - var(--berry-side) - 9px) calc(100% - 45px) no-repeat!important;
+  }
+  :where(dialog[data-berry-popup]:not(#appSettings),#bookNavigationMenu)::after {
+    content:""!important;
+    position:absolute!important;
+    inset:0 0 0 auto!important;
+    width:var(--berry-side)!important;
+    background:var(--berry-girl) right bottom / contain no-repeat!important;
+    pointer-events:none!important;
+    z-index:0!important;
+  }
+}
