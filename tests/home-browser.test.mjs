@@ -54,7 +54,7 @@ test('Home scene and book navigation work without changing records',async()=>{
     await page.getByRole('button',{name:'Page navigation'}).click();
     await page.locator('.book-navigation-menu').getByRole('button',{name:'Planning',exact:true}).click();
     await page.locator('.book-navigation-menu').getByRole('button',{name:'Back to books'}).click();
-    assert.equal(await page.locator('.navigation-book').count(),7);
+    assert.equal(await page.locator('.woodland-book-row').count(),7);
     await page.locator('.book-navigation-menu').getByRole('button',{name:'Planning',exact:true}).click();
     await page.locator('.book-navigation-menu').getByRole('button',{name:'Calendar',exact:true}).click();
     assert.equal(await page.locator('body').getAttribute('data-glow-page'),'Calendar');
@@ -94,7 +94,7 @@ test('Forest artwork fits the Home guide area and stays independent of wallpaper
       await navButton.click();
       const popup=page.locator('.book-navigation-menu');
       assert.equal(await popup.evaluate(el=>el.matches(':popover-open')),true);
-      assert.equal(await popup.locator('.navigation-book').count(),7);
+      assert.equal(await popup.locator('.woodland-book-row').count(),7);
       const bounds=await popup.boundingBox();
       assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=height+1);
       await page.keyboard.press('Escape');
@@ -141,7 +141,7 @@ test('Home customization menu opens the current background editor',async()=>{
   }finally{await context.close()}
 });
 
-test('Gemstone plaque uses live saved identity and opens the profile editor',async()=>{
+test('Woodland profile uses live saved identity and opens the profile editor',async()=>{
   const {context,page,errors}=await open(390,844);
   try{
     await page.evaluate(()=>{
@@ -152,7 +152,8 @@ test('Gemstone plaque uses live saved identity and opens the profile editor',asy
       dispatchEvent(new Event('dashboard:profile-changed'));
     });
     const profile=page.locator('.fairy-profile');
-    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/iridescent-gemstone\.webp/);
+    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
+    assert.doesNotMatch(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/iridescent-gemstone/);
     assert.ok(Math.abs((await profile.boundingBox()).width-Math.min(250,390*.64)*.85)<1);
     assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|afternoon|evening),$/);
     assert.equal(await profile.locator(':scope > button').nth(1).innerText(),'Avery Test');
@@ -237,7 +238,7 @@ test('Home layout edits save, cancel, reload, and keep other page data intact',a
   }finally{await context.close()}
 });
 
-test('Sanctuary diamond and independent shortcut style settings stay local to Home',async()=>{
+test('Sanctuary woodland settings and independent shortcut styles stay local to Home',async()=>{
   const {context,page,errors}=await open();
   try{
     const snapshotKey='test-home-style-snapshot';
@@ -252,6 +253,7 @@ test('Sanctuary diamond and independent shortcut style settings stay local to Ho
     const diamondBox=await diamond.boundingBox();
     const visualSize=await diamond.evaluate(el=>getComputedStyle(el,'::before').width);
     assert.equal(visualSize,'38px');
+    assert.doesNotMatch(await diamond.evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/diamond\.svg/);
     assert.ok(1440-(diamondBox.x+diamondBox.width)<25);
     const edit=async()=>{await diamond.click();await page.getByRole('button',{name:'Edit Layout',exact:true}).click()};
     const calendar=page.locator('.gh-shortcut[data-route="Calendar"]');
@@ -308,4 +310,30 @@ test('Sanctuary diamond and independent shortcut style settings stay local to Ho
     assert.equal(await page.locator('.gh-shortcut').count(),0);
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
+});
+
+test('Quick Notes and account settings remain reachable in desktop and mobile local-only sessions',async()=>{
+  for(const [width,height] of [[1440,900],[390,844]]){
+    const {context,page,errors}=await open(width,height);
+    try{
+      await page.getByRole('button',{name:'Quick Notes',exact:true}).click();
+      const tray=page.locator('.sticky-tray[open]');
+      await tray.getByRole('button',{name:'+ New note',exact:true}).click();
+      const editor=page.locator('.sticky-editor[open]');
+      await editor.getByLabel('Note text').fill('Woodland review test note');
+      await editor.getByRole('button',{name:'Done editing'}).click();
+      assert.ok(await page.evaluate(()=>state.stickyNotes.some(note=>note.text==='Woodland review test note')));
+      await page.getByRole('button',{name:'Quick Notes',exact:true}).click();
+      await page.locator('.sticky-tray[open]').getByRole('button',{name:'Edit note',exact:true}).click();
+      await page.locator('.sticky-editor[open]').getByLabel('Note text').fill('Woodland edited note');
+      await page.locator('.sticky-editor[open]').getByRole('button',{name:'Done editing'}).click();
+      assert.ok(await page.evaluate(()=>state.stickyNotes.some(note=>note.text==='Woodland edited note')));
+      await page.getByRole('button',{name:'Page navigation'}).click();
+      await page.locator('.book-navigation-menu [data-action="Settings"]').click();
+      assert.equal(await page.locator('#appSettings[open] #fbSyncStatus').count(),1);
+      await page.locator('#appSettingsClose').click();
+      assert.equal(await page.locator('#appSettings').evaluate(el=>el.open),false);
+      assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+  }
 });
