@@ -19,7 +19,7 @@
   const number = (v,fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
   const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
   let generation=0, editing=false, currentPage=page, currentOwner=state, entries=[], imageArea, raf=0, dragging=false;
-  const customSelector="#digitalClock,#date,#dashboardGreeting,#appPageTitle,#title";
+  const customSelector="#appPageTitle,#title";
   const originalInk=new WeakMap();
   const colorCanvas=document.createElement('canvas');colorCanvas.width=colorCanvas.height=1;
   const colorContext=colorCanvas.getContext('2d',{willReadFrequently:true});
@@ -69,7 +69,7 @@
         const result={colors:colors.slice(0,30),image};cache.set(el,result);return result;
       }
       for(const el of document.body.querySelectorAll('*')){
-        if(el.closest('.fairy-profile,.book-navigation,.fu-page,.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.habit-glass,.hg-dialog,.ocean-thoughts,.my-glow,.mg-dialog,.sanctuary,.rose-diary,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
+        if(el.closest('.gh-forest-peter,.book-navigation,.fu-page,.home-journal-sparkles,.midnight-ornaments,.midnight-sparkle-band,.habit-glass,.hg-dialog,.ocean-thoughts,.my-glow,.mg-dialog,.sanctuary,.rose-diary,.pl-glass,.coastal-finance,.wb-finance-popup,.coastal-calendar,svg,canvas,script,style,template,[hidden]')||el.matches('input[type=color],img,video'))continue;
         const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
         if(!text&&!el.matches('input,textarea,select'))continue;
         el.dataset.autoContrast='';

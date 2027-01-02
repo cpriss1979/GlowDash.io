@@ -1,5 +1,4 @@
 (function () {
-  const greeting = document.getElementById('dashboardGreeting');
   const dialog = document.getElementById('dashboardProfile');
   const form = dialog.querySelector('form');
   const name = form.elements.displayName;
@@ -10,16 +9,30 @@
       .find(value=>typeof value==='string'&&value.trim())?.trim().slice(0,80)||'';
   }
 
-  const sidebar=document.querySelector('body > aside');
-  const avatar=document.createElement('button');
-  avatar.type='button';
-  avatar.className='dashboard-profile-avatar';
-  avatar.setAttribute('aria-label','Edit your profile');
-  const picture=document.createElement('img');
-  picture.alt='';
-  const initial=document.createElement('span');
-  avatar.append(picture,initial);
-  sidebar?.prepend(avatar);
+  // Only the Sanctuary mounts a visible identity. The editor stays global.
+  let book=null;
+  function mountBook(root){
+    const avatar=document.createElement('button');
+    avatar.type='button';
+    avatar.className='peter-profile-photo';
+    avatar.setAttribute('aria-label','Edit your profile');
+    avatar.title='Edit your profile';
+    const picture=document.createElement('img');picture.alt='';
+    const initial=document.createElement('span');
+    avatar.append(picture,initial);
+    const details=document.createElement('div');details.className='peter-profile-details';
+    const firstName=document.createElement('strong');firstName.className='peter-profile-name';
+    const date=document.createElement('time');date.className='peter-profile-date';
+    const time=document.createElement('time');time.className='peter-profile-time';
+    details.append(firstName,date,time);
+    const greeting=document.createElement('span');greeting.className='peter-profile-greeting';
+    root.append(avatar,details,greeting);
+    book={root,avatar,picture,initial,firstName,date,time,greeting};
+    picture.onerror=()=>{if(book?.picture===picture)showFallback()};
+    picture.onload=()=>{if(book?.picture===picture){picture.hidden=false;initial.hidden=true}};
+    avatar.onclick=openProfile;
+    updateGreeting();
+  }
 
   const photoField=document.createElement('label');
   photoField.textContent='Profile photo';
@@ -66,15 +79,17 @@
     return typeof photo==='string'&&photoPattern.test(photo)?photo:'';
   }
   function showFallback(){
+    if(!book)return;
+    const {picture,initial}=book;
     picture.hidden=true;
     initial.hidden=false;
     const letters=displayName().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
     if(letters)initial.textContent=letters.toUpperCase();
     else initial.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="16" cy="10" r="5"/><path d="M5 28a11 10 0 0 1 22 0"/></svg>';
   }
-  picture.onerror=showFallback;
-  picture.onload=()=>{picture.hidden=false;initial.hidden=true};
   function updateAvatar(){
+    if(!book)return;
+    const {picture,avatar}=book;
     const alternate=state.myGlow?.photo;
     const photo=avatarPhoto()||(!state.profile&&typeof alternate==='string'&&photoPattern.test(alternate)?alternate:'');
     if(!photo){picture.removeAttribute('src');showFallback()}
@@ -106,8 +121,7 @@
   // Keep Sign out in Settings beside Account access.
   document.querySelector('.fb-sync-actions').append(signOut);
   document.getElementById('editDashboardProfile').remove();
-  avatar.onclick=openProfile;
-  window.DashboardProfile={open:openProfile,refresh:updateGreeting,displayName};
+  window.DashboardProfile={open:openProfile,refresh:updateGreeting,displayName,mountBook};
 
   file.onchange=async()=>{
     const photo=file.files[0];
@@ -141,16 +155,22 @@
   };
   dialog.addEventListener('close',()=>{if(!dialog.open){uploadGeneration++;reading=false}});
 
-  document.getElementById('appMobileHeader').append(greeting);
-  const centralHour = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',hourCycle:'h23'});
-  function updateGreeting() {
-    const hour = Number(centralHour.format(new Date()));
-    const salutation = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const userName = displayName();
-    greeting.textContent = userName ? salutation + ',\n' + userName : salutation;
+  const localDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const localTime=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+  function updateGreeting(){
+    if(!book)return;
+    if(!book.root.isConnected){book=null;return;}
+    const now=new Date(),hour=now.getHours();
+    const salutation=hour<5||hour>=21?'Good night':hour<12?'Good morning':'Good evening';
+    const userName=displayName(),first=userName.split(/\s+/)[0]||'Friend';
+    book.firstName.textContent=first;book.firstName.title=userName||'Friend';
+    book.date.textContent=localDate.format(now);
+    book.date.dateTime=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    book.time.textContent=localTime.format(now);
+    book.time.dateTime=String(hour).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    book.greeting.textContent=salutation;
     updateAvatar();
   }
-
 
   dialog.querySelector('[data-profile-cancel]').onclick = () => dialog.close();
   name.oninput = () => name.setCustomValidity('');
@@ -178,5 +198,5 @@
   window.addEventListener('dashboard:profile-changed', updateGreeting);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGreeting()});
   updateGreeting();
-  setInterval(updateGreeting, 1000 * 15);
+  setInterval(updateGreeting, 1000);
 })();

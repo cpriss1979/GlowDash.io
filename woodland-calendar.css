@@ -8,7 +8,7 @@ body.fairy-shell[data-glow-page="Calendar"] {
   --wc-sage:#cbd4b6;
   --wc-card:linear-gradient(135deg,#fffaf1,#f8efdf);
   --wc-paper:radial-gradient(ellipse at 50% 22%,#fff9ed,transparent 70%),linear-gradient(125deg,#f1e3ce,#fff3df 52%,#e7d8c2);
-  --wc-top:max(76px,calc(var(--profile-plaque-width,260px) / 3.35 + 18px));
+  --wc-top:16px;
   --wc-bottom:max(72px,calc(var(--woodland-book-width,150px) * .667 + 16px + env(safe-area-inset-bottom,0px)));
   background:var(--wc-paper)!important;
 }

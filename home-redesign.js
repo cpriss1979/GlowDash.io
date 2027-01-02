@@ -173,16 +173,23 @@
     if(shape==='circle'){w=h=Math.round(clamp(Math.min(w,h),minWidth,Math.min(width,maxHeight)));}
     return {x:Math.round(clamp(finite(rect.x,0)*scale,0,width-w)),y:Math.round(clamp(finite(rect.y,0),0,maxBottom-h)),w,h,cw:width,z:Math.round(clamp(finite(rect.z,1),1,999))};
   };
-  function homeRects(chosen,saved,width,size='Standard',styles={}){
+  function homeRects(chosen,saved,width,size='Standard',styles={},reserved=null){
     width=Math.max(1,Math.floor(width));
-    const result={}, occupied=[], gap=12;
+    const result={}, occupied=reserved?[reserved]:[], gap=12;
     const [target,h]=size==='Compact'?[190,110]:size==='Large'?[260,148]:[224,124];
     const columns=Math.max(1,Math.floor((width+gap)/(target+gap)));
     const w=Math.min(width,Math.floor((width-gap*(columns-1))/columns),target+48);
     const intersects=(a,b)=>a.x<b.x+b.w+gap&&a.x+a.w+gap>b.x&&a.y<b.y+b.h+gap&&a.y+a.h+gap>b.y;
     for(const route of chosen){
       if(!saved?.[route]||typeof saved[route]!=='object')continue;
-      const r=homeBounds(saved[route],width,shortcutStyle(styles[route]).shape);result[route]=r;occupied.push(r);
+      let r=homeBounds(saved[route],width,shortcutStyle(styles[route]).shape);
+      if(reserved&&intersects(r,reserved)){
+        const right=reserved.x+reserved.w+gap;
+        if(right+r.w<=width)r.x=right;
+        else if(reserved.y>=r.h+gap)r.y=reserved.y-r.h-gap;
+        else r.y=reserved.y+reserved.h+gap;
+      }
+      result[route]=r;occupied.push(r);
     }
     for(const route of chosen){
       if(result[route])continue;
@@ -219,7 +226,7 @@
     area.dataset.editing=String(editing);
     const viewport=el('div',undefined,'gh-layout-viewport'),stage=el('div',undefined,'gh-layout-stage');
     viewport.append(stage);
-    let currentKey='',width=0,rects={},dragging=false,dirtyWidth=false;
+    let currentKey='',width=0,height=0,rects={},dragging=false,dirtyWidth=false;
     let select,add,saveButton,toolbar,findShortcut;
     const chosen=()=>editing?draft.chosen:ordered();
     const styles=()=>editing?draft.styles:shortcutStyles(p.shortcutStyles);
@@ -231,7 +238,10 @@
       for(const route of chosen())if(rects[route])records[route]={...rects[route]};
     }
     function extent(){
-      stage.style.height=Math.max(viewport.clientHeight,16,...Object.values(rects).map(r=>r.y+r.h+12))+'px';
+      const art=scene.querySelector('.gh-forest-peter').getBoundingClientRect();
+      const frame=viewport.getBoundingClientRect();
+      const lowerLeft=Object.values(rects).filter(r=>r.x<art.right-frame.left);
+      stage.style.height=Math.max(viewport.clientHeight,16,...Object.values(rects).map(r=>r.y+r.h+12),...lowerLeft.map(r=>r.y+r.h+Math.max(0,frame.bottom-art.top)+12))+'px';
     }
     function selectOptions(){
       if(!editing)return;
@@ -246,12 +256,14 @@
     }
     function refresh(force=false){
       if(!area.isConnected||owner!==state)return;
-      const nextWidth=Math.floor(viewport.clientWidth),nextKey=key();
+      const nextWidth=Math.floor(viewport.clientWidth),nextHeight=viewport.clientHeight,nextKey=key();
       if(nextWidth<1)return;
       if(dragging){dirtyWidth=true;return;}
-      if(!force&&width===nextWidth&&currentKey===nextKey){extent();return;}
-      width=nextWidth;currentKey=nextKey;
-      rects=homeRects(chosen(),read(),width,p.size,styles());
+      if(!force&&width===nextWidth&&height===nextHeight&&currentKey===nextKey){extent();return;}
+      width=nextWidth;height=nextHeight;currentKey=nextKey;
+      const art=scene.querySelector('.gh-forest-peter').getBoundingClientRect(), frame=viewport.getBoundingClientRect();
+      const reserved={x:0,y:Math.max(0,art.top-frame.top),w:Math.max(0,art.right-frame.left),h:Math.max(0,frame.bottom-art.top)};
+      rects=homeRects(chosen(),read(),width,p.size,styles(),reserved);
       stage.replaceChildren();
       for(const route of chosen())drawCard(route);
       extent();selectOptions();
@@ -408,7 +420,8 @@
       image.width=width;image.height=height;
       return image;
     };
-    const peter=forestArt('gh-forest-peter','peter-reading.webp',1144,1375);
+    const peter=el('div',undefined,'gh-forest-peter');
+    peter.append(forestArt('peter-profile-art','characters/peter-profile-book.png',1122,1402));
     // Explicit theme surfaces take precedence over the scene and crystal faces.
     const appearanceSettings=state.redesignAppearance;
     const regions=appearanceSettings?.studio?.regions || appearanceSettings?.regions || {};
@@ -418,7 +431,7 @@
     trigger.setAttribute('aria-label','Customize Home');
     trigger.append(el('span','Customize Home','gh-tip'));
     menu.append(trigger);
-    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,peter,head);root.append(page);mountLayout(page,p);}
+    const items=el('div');items.append(btn('Customize background',()=>{menu.open=false;banner();}),btn('Edit Layout',()=>{menu.open=false;beginLayout();}));const motion=btn(page.dataset.sparkles==='on'?'Turn off water sparkles':'Turn on water sparkles',()=>{const enabled=page.dataset.sparkles!=='on';commit(state,()=>{const next=prefs();next.waterSparkles=enabled;write(next);});});items.append(motion);menu.append(items);menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}};head.append(menu);page.append(water,peter,head);root.append(page);window.DashboardProfile.mountBook(peter);mountLayout(page,p);}
   window.GlowHome={prepare,render:renderHome,choose,arrange,banner,appearance,sections,defaults,layoutGeometry:{bounds:homeBounds,resolve:homeRects,style:shortcutStyle,styles:shortcutStyles,ink:shortcutInk}};
   addEventListener('dashboard:account-changing',()=>{clearLayoutEditor();layoutObserver?.disconnect();layoutObserver=null;document.querySelectorAll('.gh-dialog').forEach(d=>d.close());});
 })();
