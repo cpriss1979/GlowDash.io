@@ -194,7 +194,15 @@
   const greeting=document.createElement('span');
   greeting.className='fairy-greeting';
   const greetingSource=document.getElementById('dashboardGreeting');
+  function sanctuaryGreeting(date=new Date()){
+    const hour=date.getHours();
+    return hour<5||hour>=21?'Good night':hour<12?'Good morning':'Good evening';
+  }
   function refreshGreeting(){
+    if(page==='Overview'){
+      greeting.textContent=sanctuaryGreeting();
+      return;
+    }
     const salutation=greetingSource?.textContent?.split('\n')[0]?.trim();
     greeting.textContent=salutation?salutation.replace(/,?$/,','):'Welcome,';
   }
@@ -206,6 +214,8 @@
   document.body.classList.add('fairy-shell');
   function refresh(){
     refreshName();
+    // Refresh immediately when switching between Sanctuary's local clock and interior pages.
+    updateDashboardClock();
     books.close();
     // A single fixed launcher uses the same viewport-relative alignment on every page.
     if(books.nav.parentNode!==document.body)document.body.append(books.nav);

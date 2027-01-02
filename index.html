@@ -4054,10 +4054,14 @@ const beforeReorganizedOverview=render;render=function(){beforeReorganizedOvervi
 
 const centralClock = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',hour12:true});
 const centralDate = new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',month:'short',day:'numeric',year:'numeric'});
+// Sanctuary follows the user's device timezone; other routes retain their existing clock.
+const sanctuaryLocalClock = new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+const sanctuaryLocalDate = new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
 function updateDashboardClock(){
  const now=new Date(),clock=document.getElementById('digitalClock'),day=document.getElementById('date');
- if(clock)clock.textContent=centralClock.format(now).replace(/\s?(AM|PM)$/i,(_,period)=>period.toLowerCase());
- const formattedDate=centralDate.format(now).replace(/, ([A-Za-z]{3}) /,', $1. ');
+ const local=page==='Overview';
+ if(clock)clock.textContent=(local?sanctuaryLocalClock:centralClock).format(now).replace(/\s?(AM|PM)$/i,(_,period)=>period.toLowerCase());
+ const formattedDate=(local?sanctuaryLocalDate:centralDate).format(now).replace(/, ([A-Za-z]{3}) /,', $1. ');
  if(day && day.textContent!==formattedDate)day.textContent=formattedDate;
 }
 updateDashboardClock();setInterval(updateDashboardClock,1000);
@@ -5210,7 +5214,7 @@ const content=document.getElementById('content');let lastPage=page;const prior=r
 
 <link rel="stylesheet" href="./master-redesign.css?v=auto-layout-20261205">
 <link rel="stylesheet" href="./home-redesign.css?v=aurora2">
-<link rel="stylesheet" href="./home-sanctuary.css?v=woodland-book-scale-20261231">
+<link rel="stylesheet" href="./home-sanctuary.css?v=sanctuary-locket-20270102">
 <script src="./home-redesign.js?v=woodland-sanctuary-20261231"></script>
 <link rel="stylesheet" href="./theme-studio.css?v=jewels1">
 <script src="./theme-studio.js?v=fairy3"></script>
@@ -5233,7 +5237,7 @@ const content=document.getElementById('content');let lastPage=page;const prior=r
 <link rel="stylesheet" href="./dashboard-appearance.css?v=20261205">
 <script src="./dashboard-appearance.js?v=woodland-account-20261231"></script>
 
-<script src="./fairy-navigation.js?v=storybook-20270101"></script>
+<script src="./fairy-navigation.js?v=sanctuary-locket-20270102"></script>
 <script>if(window.GlowHome && page==="Overview")render();</script>
 
 <link rel="stylesheet" href="./archive-launcher.css?v=finance-portal-2"><script src="./archive-launcher.js?v=finance-portal-2"></script>
