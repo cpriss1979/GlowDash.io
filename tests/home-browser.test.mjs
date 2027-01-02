@@ -23,8 +23,8 @@ test.before(async()=>{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 });
 test.after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve))});
-async function open(width=1440,height=900){
-  const context=await browser.newContext({viewport:{width,height}});
+async function open(width=1440,height=900,timezoneId){
+  const context=await browser.newContext({viewport:{width,height},...(timezoneId?{timezoneId}:{})});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
@@ -45,7 +45,9 @@ test('Home scene and book navigation work without changing records',async()=>{
     const before=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
     assert.equal(await page.locator('.gh-sanctuary').count(),1);
     assert.match(await page.locator('main').evaluate(element=>getComputedStyle(element).backgroundImage),/enchanted-forest\/sanctuary-background\.webp/);
-    assert.ok(Math.abs((await page.locator('.fairy-profile').boundingBox()).width-306)<1);
+    assert.match(await page.locator('.fairy-profile').evaluate(el=>getComputedStyle(el).backgroundImage),/sanctuary-heart-locket\.webp/);
+    const locket=await page.locator('.fairy-profile').boundingBox();
+    assert.ok(Math.abs(locket.width/locket.height-1672/941)<.02);
     assert.equal(await page.getByRole('button',{name:'Quick Notes'}).count(),1);
     await page.getByRole('button',{name:'Page navigation'}).click();
     assert.equal(await page.locator('.book-navigation-menu').evaluate(element=>element.matches(':popover-open')),true);
@@ -140,8 +142,8 @@ test('Home customization menu opens the current background editor',async()=>{
   }finally{await context.close()}
 });
 
-test('Woodland profile uses live saved identity and opens the profile editor',async()=>{
-  const {context,page,errors}=await open(390,844);
+test('Sanctuary locket uses live saved identity, device time and the existing profile editor',async()=>{
+  const {context,page,errors}=await open(390,844,'America/Los_Angeles');
   try{
     await page.evaluate(()=>{
       const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
@@ -151,10 +153,10 @@ test('Woodland profile uses live saved identity and opens the profile editor',as
       dispatchEvent(new Event('dashboard:profile-changed'));
     });
     const profile=page.locator('.fairy-profile');
-    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
+    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/sanctuary-heart-locket\.webp/);
     assert.doesNotMatch(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/iridescent-gemstone/);
-    assert.ok(Math.abs((await profile.boundingBox()).width-Math.min(250,390*.64)*.85)<1);
-    assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|afternoon|evening),$/);
+    assert.ok(Math.abs((await profile.boundingBox()).width-320)<1);
+    assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|evening|night)$/);
     assert.equal(await profile.locator(':scope > button').nth(1).innerText(),'Avery Test');
     await profile.locator('.dashboard-profile-avatar img').waitFor({state:'visible'});
     assert.match(await profile.locator('#date').innerText(),/^\w{3}, \w{3}\. \d{1,2}, \d{4}$/);
@@ -164,6 +166,37 @@ test('Woodland profile uses live saved identity and opens the profile editor',as
     await page.locator('#dashboardProfile').evaluate(element=>element.close());
     await profile.locator(':scope > button').nth(1).click();
     assert.equal(await page.locator('#dashboardProfile').evaluate(element=>element.open),true);
+    await page.locator('#dashboardProfile').evaluate(element=>element.close());
+    for(const [iso,expected,date,time] of [
+      ['2027-01-02T13:00:00Z','Good morning','Sat, Jan. 2, 2027','5:00am'],
+      ['2027-01-02T20:00:00Z','Good evening','Sat, Jan. 2, 2027','12:00pm'],
+      ['2027-01-03T06:30:00Z','Good night','Sat, Jan. 2, 2027','10:30pm']
+    ]){
+      await page.clock.setFixedTime(new Date(iso));
+      await page.evaluate(()=>go('Overview'));
+      assert.equal(await profile.locator('.fairy-greeting').innerText(),expected);
+      assert.equal(await profile.locator('#date').textContent(),date);
+      assert.equal(await profile.locator('#digitalClock').innerText(),time);
+    }
+    for(const [width,height] of [[390,844],[1440,900],[600,400]]){
+      await page.setViewportSize({width,height});
+      const bounds=await profile.boundingBox();
+      assert.ok(Math.abs(bounds.width/bounds.height-1672/941)<.02);
+      const photo=await profile.locator('.dashboard-profile-avatar').boundingBox();
+      const name=await profile.locator(':scope > button').nth(1).boundingBox();
+      assert.ok(photo.x+photo.width<name.x);
+      if(width<=600&&height>500){
+        const layout=await page.locator('.gh-layout-area').boundingBox();
+        assert.ok(bounds.y+bounds.height<=layout.y+1);
+      }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>go('Calendar'));
+    assert.match(await profile.evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/);
+    assert.match(await profile.locator('.fairy-greeting').innerText(),/^Good (morning|afternoon|evening),$/);
+    assert.equal(await profile.locator('#date').textContent(),'Sun, Jan. 3, 2027');
+    assert.equal(await profile.locator('#digitalClock').innerText(),'12:30am');
+    assert.equal(await profile.locator(':scope > button').nth(1).innerText(),'Avery Test');
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
 });

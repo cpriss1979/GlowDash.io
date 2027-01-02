@@ -195,3 +195,67 @@ body.glow-redesign #content .gh-sanctuary .gh-shortcut :is(.gh-shortcut-tools bu
   background:var(--woodland-link)!important;color:#29223d!important;border-color:#d5cbe5!important;
  }
 }
+
+/* Sanctuary only: keep the live identity controls over the approved locket art.
+   All positions reference the original 1672 × 941 artwork, not a stretched frame. */
+@layer fairy {
+  body.fairy-shell[data-glow-page="Overview"] {
+    --sanctuary-locket-width:min(calc(var(--guide) * 1.16),470px,55dvh);
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile {
+    width:var(--sanctuary-locket-width)!important;
+    aspect-ratio:1672/941!important;height:auto!important;
+    left:calc(6px - var(--sanctuary-locket-width) * .09)!important;top:5px!important;
+    background:url(assets/enchanted-forest/sanctuary-heart-locket.webp) center/contain no-repeat!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;
+    filter:none!important;overflow:visible!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile::before,
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile::after {
+    content:none!important;display:none!important;
+  }
+  /* The clear opening in the left half is well inside the rim and flowers. */
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .dashboard-profile-avatar {
+    left:18.8%!important;top:23.9%!important;width:19.14%!important;height:34.0%!important;
+    aspect-ratio:1!important;border:0!important;border-radius:50%!important;
+    background:#e5dfd7!important;overflow:hidden!important;
+    box-shadow:none!important;pointer-events:auto!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .dashboard-profile-avatar :is(img,svg) {
+    width:100%!important;height:100%!important;object-fit:cover!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile > button:nth-child(2) {
+    left:47.2%!important;top:30.6%!important;width:21.5%!important;height:10.2%!important;
+    color:#213c2d!important;font:700 clamp(10px,4.25cqw,21px)/1.1 RoseScript,Georgia,serif!important;
+    background:transparent!important;text-shadow:none!important;
+    pointer-events:auto!important;text-align:center!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .date-blessing {
+    left:47.2%!important;top:41.5%!important;width:21.5%!important;height:17.3%!important;
+    display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+    align-items:center!important;gap:2px!important;background:transparent!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .date-blessing :is(#date,#digitalClock) {
+    font:600 clamp(8px,3.0cqw,14px)/1.15 Georgia,serif!important;
+    color:#263b2d!important;text-shadow:none!important;background:transparent!important;
+    text-align:center!important;white-space:normal!important;
+  }
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile #digitalClock {font-weight:700!important}
+  /* Follow the upward slope of the key's unadorned shaft. */
+  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .fairy-greeting {
+    left:54.65%!important;top:77.0%!important;width:16.9%!important;height:4.5%!important;
+    transform:rotate(-11.8deg)!important;
+    color:#293b2e!important;font:700 clamp(6px,2.45cqw,12px)/1 Georgia,serif!important;
+    white-space:nowrap!important;background:transparent!important;text-shadow:none!important;
+    display:grid!important;place-items:center;text-align:center!important;pointer-events:none!important;
+  }
+  @media(max-width:600px) and (min-height:501px) {
+    body.fairy-shell[data-glow-page="Overview"] {
+      --sanctuary-locket-width:min(calc(100vw - 20px),320px);
+    }
+    /* Reserve just enough space for the taller locket, without moving saved shortcuts. */
+    body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-layout-area {
+      top:max(120px,calc(var(--sanctuary-locket-width) * 941 / 1672 + 10px))!important;
+    }
+  }
+}
