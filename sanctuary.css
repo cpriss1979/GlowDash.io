@@ -13,12 +13,12 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
   display:block!important;background:transparent!important;padding:0!important;
   border:none!important;box-shadow:none!important;container-type:inline-size;
   width:100%!important;max-width:none!important;margin:0!important;
-  min-height:0!important;height:auto!important;
-  max-height:calc(100dvh - var(--sn-top) - var(--sn-bottom))!important;
+  min-height:0!important;height:var(--sn-available)!important;
+  max-height:var(--sn-available)!important;box-sizing:border-box;
   overflow:auto!important;scroll-padding:12px;
 }
 @media print {
- body[data-glow-page="Bible"] #content:has(>.sanctuary){max-height:none!important;overflow:visible!important}
+ body[data-glow-page="Bible"] #content:has(>.sanctuary){height:auto!important;max-height:none!important;overflow:visible!important}
 }
 }
 @layer sanctuary {
@@ -27,7 +27,8 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
 body[data-glow-page="Bible"] {
   --sn-canvas:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7);
   --sn-top:16px;
-  --sn-bottom:max(68px,calc(var(--woodland-book-width,150px) * .667 + 14px + env(safe-area-inset-bottom,0px)));
+  --sn-bottom:max(calc(88px + env(safe-area-inset-bottom,0px)),calc(var(--woodland-book-width,150px) * .667 + 18px + env(safe-area-inset-bottom,0px)));
+  --sn-available:max(0px,calc(100dvh - var(--sn-top) - var(--sn-bottom)));
   background:var(--sn-canvas)!important;
 }
 .sanctuary {
@@ -178,8 +179,13 @@ body[data-glow-page="Bible"] {
    --sn-fit-gap:clamp(8px,1.05dvh,15px);
    gap:var(--sn-fit-gap);
    padding:clamp(8px,1.1dvh,16px) clamp(12px,1.35cqw,26px)!important;
-   grid-template-rows:auto minmax(0,1fr);
+   /* Grow to the safe viewport; longer content scrolls naturally instead of clipping. */
+   min-height:100%;
+   grid-template-rows:auto minmax(min-content,1fr);
   }
+  .sanctuary .sn-main{display:grid;grid-template-rows:minmax(min-content,1fr) minmax(min-content,1.15fr)}
+  .sanctuary .sn-center{min-height:0}
+  .sanctuary .sn-topics{flex:1 0 auto;grid-auto-rows:minmax(min-content,1fr)}
   .sanctuary .sn-banner{font-size:clamp(17px,2.5dvh,30px);line-height:1.15}
   .sanctuary :is(.sn-main,.sn-center,.sn-side,.sn-book){gap:var(--sn-fit-gap)}
   .sanctuary .sn-bible-art{max-height:clamp(118px,23dvh,330px)}
@@ -206,6 +212,11 @@ body[data-glow-page="Bible"] {
   .sanctuary .sn-links{gap:6px;font-size:clamp(12px,1.5dvh,15px)}
   .sanctuary .sn-copy small{font-size:12px;line-height:1.25}
   .sanctuary .sn-ornament{width:clamp(60px,9dvh,130px)}
+  @media (min-height:851px) {
+   .sanctuary .sn-bible-art{max-height:clamp(170px,27dvh,440px)}
+   .sanctuary .sn-notebook-art{max-height:clamp(125px,18dvh,260px)}
+   .sanctuary .sn-topic-icon{height:clamp(62px,8dvh,118px)}
+  }
   /* On laptop-height displays a full four-note preview should not push
      the daily Scripture out of view. Keep each preview independently clickable. */
   @media (max-height:850px) {
