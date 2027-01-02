@@ -83,7 +83,7 @@
       }
       menu.scrollTop=0;
       place();
-      menu.querySelector('.book-menu-header button')?.focus({preventScroll:true});
+      menu.querySelector('.book-menu-close')?.focus({preventScroll:true});
       requestAnimationFrame(()=>{if(opened)place();});
       window.addEventListener('resize',place);
       window.addEventListener('scroll',place);
@@ -108,20 +108,16 @@
       else if(label==='Settings'&&!route) DashboardMobileUI.openSettings();
       else visit(route);
     };
-    function ornament(position){
-      const decor=document.createElement('span');decor.className='woodland-ornament woodland-'+position;
-      decor.setAttribute('aria-hidden','true');
-      for(const type of ['leaf','leaf','leaf','flower','flower']){
-        const part=document.createElement('i');part.className='woodland-'+type;decor.append(part);
-      }
-      return decor;
-    }
     function showBooks(){
       const header=document.createElement('header');header.className='book-menu-header';
       const heading=document.createElement('h2');heading.textContent='Navigation';heading.className='book-menu-title';
       const closeButton=button('×',()=>close(true));closeButton.setAttribute('aria-label','Close navigation');
-      header.append(heading,closeButton);
+      closeButton.className='book-menu-close';
+      header.append(heading);
       const list=document.createElement('div');list.className='book-navigation-rows';
+      const leftPage=document.createElement('div'),rightPage=document.createElement('div');
+      leftPage.className='storybook-page storybook-left';rightPage.className='storybook-page storybook-right';
+      leftPage.append(header);list.append(leftPage,rightPage);
       const order=['sanctuary','finances','scripture','planning','personal','focus-unwind','my-glow'];
       for(const [index,id] of order.entries()){
         const category=categories.find(item=>item.id===id);
@@ -129,15 +125,8 @@
         row.style.setProperty('--book-order',index);
         row.setAttribute('aria-labelledby','book-category-'+id);
         const title=document.createElement('div');title.className='woodland-category';
-        const artwork=document.createElement('span');artwork.className='woodland-cover';
-        if(category.cover){
-          const cover=document.createElement('img');cover.src=asset(category.cover);cover.alt='';cover.draggable=false;
-          cover.onerror=()=>{cover.remove();artwork.classList.add('book-cover-missing');};
-          artwork.append(cover);
-        }else artwork.classList.add('book-cover-missing');
-        artwork.setAttribute('aria-hidden','true');
         const label=document.createElement('h3');label.id='book-category-'+id;label.textContent=category.label;
-        title.append(artwork,label);
+        title.append(label);
         const links=document.createElement('div');links.className='woodland-links';
         for(const groupLabel of category.groups){
           const [groupName,...routes]=groupFor(groupLabel);
@@ -152,22 +141,20 @@
             action.dataset.action=groupName;links.append(action);
           }
         }
-        row.append(title,links);list.append(row);
+        row.append(title,links);(index<4?leftPage:rightPage).append(row);
       }
-      menu.replaceChildren(ornament('top'),ornament('bottom'),header,list);
+      menu.replaceChildren(closeButton,list);
       menu.dataset.view='all';
     }
     function place(){
-      const rect=trigger.getBoundingClientRect(),margin=10;
-      const availableAbove=rect.top-margin;
-      // On short landscape screens, use the full viewport rather than clipping
-      // the grid. The popover scrolls internally and stays in the top layer.
-      const bottom=availableAbove>=180?Math.max(margin,innerHeight-rect.top+6):margin;
-      menu.style.bottom=bottom+'px';
-      menu.style.maxHeight=Math.max(80,innerHeight-bottom-margin)+'px';
-      const left=Math.max(margin,Math.min(rect.left,innerWidth-menu.offsetWidth-margin));
+      // Center the open book in the viewport, without navigating or replacing the page.
+      menu.style.maxHeight='';
+      const margin=12;
+      const left=Math.max(margin,(innerWidth-menu.offsetWidth)/2);
+      const bottom=Math.max(margin,(innerHeight-menu.offsetHeight)/2);
       menu.style.left=left+'px';
-      menu.style.transformOrigin=(Math.max(0,rect.left+rect.width/2-left))+'px bottom';
+      menu.style.bottom=bottom+'px';
+      menu.style.transformOrigin='center bottom';
     }
     nav.append(trigger);
     return {nav,menu,close};
@@ -220,11 +207,8 @@
   function refresh(){
     refreshName();
     books.close();
-    // The same trigger occupies the existing book-stack position on Home.
-    // Elsewhere it is a single compact fixed launcher, never a character.
-    const scene=page==='Overview'&&document.querySelector('.gh-sanctuary');
-    const mount=scene||document.body;
-    if(books.nav.parentNode!==mount)mount.append(books.nav);
+    // A single fixed launcher uses the same viewport-relative alignment on every page.
+    if(books.nav.parentNode!==document.body)document.body.append(books.nav);
     related();
   }
   const prior=render;

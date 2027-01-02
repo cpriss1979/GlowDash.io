@@ -1,4 +1,4 @@
-@import url("./strawberry-popups.css?v=20261231-r5") layer(strawberryPopup);
+@import url("./strawberry-popups.css?v=storybook-20270101") layer(strawberryPopup);
 /* First layer takes precedence over legacy important rail and theme geometry. */
 @layer fairy {
  /* Home's original responsive size, measured against the viewport on every route. */
