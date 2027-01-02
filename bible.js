@@ -307,8 +307,18 @@
 
  }
  function sanctuary(root){
+  const assets='./assets/enchanted-forest/scripture/';
+  function art(file,cls){
+   const img=el('img',undefined,cls);img.src=assets+file;img.alt='';img.decoding='async';img.draggable=false;return img;
+  }
+  const main=el('div',undefined,'sn-main'),hero=el('div',undefined,'sn-hero');
   const left=el('div',undefined,'sn-book'),center=el('div',undefined,'sn-center'),right=el('div',undefined,'sn-side');
-  root.append(left,center,right);
+  const label=el('div','Scripture','sn-banner');label.setAttribute('aria-hidden','true');
+  hero.append(left,art('open-bible.webp','sn-bible-art'));
+  main.append(hero,center);root.append(label,main,right);
+  for(const corner of ['upper-left','upper-right','lower-left','lower-right']){
+   root.append(art('ornaments/'+corner+'.webp','sn-ornament sn-'+corner));
+  }
   function card(col,cls,title){
    const box=el('section',undefined,'sn-art sn-'+cls);
    box.append(el('h2',title));col.append(box);return box;
@@ -343,27 +353,27 @@
    saveBible();navigate('Topics');
   }
   const tiles=el('div',undefined,'sn-topics');
-  for(const [i,name] of ['Faith','Prayer','Hope','Love','Healing','Wisdom','Strength','Promises'].entries()){
+  for(const name of ['Faith','Prayer','Hope','Love','Healing','Wisdom','Strength','Promises']){
    const tile=button(name,()=>explore(name));
-   const icon=el('span');
-   icon.style.backgroundPosition=(i%4*100/3)+'% '+(i<4?0:100)+'%';
-   icon.ariaHidden='true';
-   tile.prepend(icon);tiles.append(tile);
+   tile.prepend(art('topics/'+name.toLowerCase()+'.webp','sn-topic-icon'));tiles.append(tile);
   }
   center.append(tiles);
   const favorites=button('Favorites',()=>navigate('Favorites'));
   favorites.ariaLabel='Manage favorites';
   left.append(favorites);
   const notes=card(right,'notes','Study Notebook');
-  const preview=el('div');
-  for(const [ref,value] of Object.entries(model().study||{}).reverse().slice(0,4)){
+  notes.append(art('study-notebook-and-pen.webp','sn-notebook-art'));
+  const preview=el('div',undefined,'sn-note-preview');
+  const entries=Object.entries(model().study||{});
+  preview.append(el('h3','My Notes ('+entries.length+')'));
+  for(const [ref,value] of entries.reverse().slice(0,4)){
    preview.append(button(ref+'   '+(value.text||value.color||''),()=>{
     openNote(ref);
    }));
   }
-  preview.append(button('✎  Open notebook',()=>navigate('Notes'),'sn-primary'));
-  notes.append(preview);
-  daily(card(right,'verse','Scripture'));
+  if(!entries.length)preview.append(el('p','No study notes yet.'));
+  notes.append(preview,button('✎  Open notebook',()=>navigate('Notes'),'sn-primary'));
+  daily(card(right,'verse','Scripture of the Day'));
  }
  function openNote(ref){
   const c=chapterFor(ref);

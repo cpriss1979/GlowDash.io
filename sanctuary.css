@@ -1,130 +1,151 @@
+/* The permanent Scripture signature design. This stylesheet affects only the
+   Bible landing page and its existing reader, notebook and plan dialogs. */
 @layer sanctuary {
-#content:has(>.sanctuary){display:block!important;background:transparent!important;padding:0!important;border:none!important;box-shadow:none!important}
-.sanctuary *{box-sizing:border-box;color:var(--reflect-ink)!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
+body[data-glow-page="Bible"] #content:has(>.sanctuary) {
+  display:block!important; background:transparent!important; padding:0!important;
+  border:none!important;box-shadow:none!important;container-type:inline-size;
+}
+@media (min-width:1050px){
+  body.fairy-shell[data-glow-page="Bible"] #content:has(>.sanctuary){
+    width:calc(100% - var(--profile-plaque-width,260px) - 14px)!important;
+    margin-left:auto!important;margin-right:0!important;
+  }
+}
+.sanctuary {
+  --sn-ink:#203b28;
+  --sn-paper:#f9f0e1;
+  --sn-line:#b1aa9e;
+  --sn-plum:#65364e;
+  --sn-card:linear-gradient(145deg,#fffaf0,#eee3d0);
+  --sn-button:linear-gradient(145deg,#fffdf5,#ede4d4);
+  --sn-accent:linear-gradient(180deg,#896075,#603349);
+  --sn-shadow:0 3px 7px #382e2024,inset 0 0 0 2px #fff9;
+  position:relative;isolation:isolate;display:grid!important;
+  grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);
+  grid-template-rows:auto 1fr;
+  gap:clamp(12px,1.4cqw,22px);padding:clamp(18px,2.6cqw,42px)!important;
+  border:4px double #b4aa9b!important;border-radius:25px!important;
+  background:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7)!important;
+  color:var(--sn-ink)!important;color-scheme:light;box-sizing:border-box;
+  min-height:0;box-shadow:0 4px 18px #112a2190;
+  font-family:Georgia,serif;
+}
+.sanctuary *{box-sizing:border-box;color:var(--sn-ink)!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
+.sanctuary :is(.sn-main,.sn-side,.sn-banner){position:relative;z-index:1}
+.sanctuary .sn-ornament{position:absolute;z-index:2;width:clamp(68px,13cqw,205px);height:auto;object-fit:contain;pointer-events:none!important;user-select:none}
+.sanctuary .sn-upper-left{top:-4px;left:-4px}
+.sanctuary .sn-upper-right{top:-4px;right:-4px}
+.sanctuary .sn-lower-left{bottom:-4px;left:-4px}
+.sanctuary .sn-lower-right{bottom:-4px;right:-4px}
+.sanctuary .sn-banner{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;
+  font:500 clamp(18px,2.2cqw,32px)/1.2 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;margin:0 0 0;
+}
+.sanctuary .sn-banner::before,.sanctuary .sn-banner::after{content:"";width:min(9%,100px);height:1px;background:linear-gradient(90deg,transparent,#596b42)}
+.sanctuary .sn-banner::after{transform:rotate(180deg)}
 .sanctuary :is(button,input:not([type=checkbox]),select,textarea){
- font:600 15px/1.25 Georgia,serif!important;background:var(--reflect-pearl)!important;border:1px solid #b6bfe7!important;
- border-radius:18px!important;box-shadow:0 3px 5px #5c205534,inset 0 1px 2px white!important;
- padding:var(--gd-action)!important;min-height:0!important;height:auto!important;max-width:100%;margin:0!important
+ font:600 var(--gd-body,15px)/1.25 Georgia,serif!important;background:var(--sn-button)!important;
+ border:1px solid var(--sn-line)!important;border-radius:var(--gd-radius,12px)!important;
+ box-shadow:var(--sn-shadow)!important;padding:var(--gd-action,8px 14px)!important;
+ min-height:40px!important;height:auto!important;max-width:100%;margin:0!important;
 }
 .sanctuary :is(button,summary){cursor:pointer}
-.sanctuary button:hover{filter:brightness(1.06);text-decoration:underline}
-.sanctuary :focus-visible{outline:3px solid #773ba8!important;outline-offset:1px}
+.sanctuary button:hover{filter:brightness(1.035);text-decoration:none}
+.sanctuary :focus-visible{outline:3px solid #825a79!important;outline-offset:2px}
 .sanctuary :is(.sn-primary,button[aria-pressed=true],form button[type=submit],.sn-book form button){
- background:var(--reflect-berry)!important;color:white!important;border-color:#7d3f96!important
+ background:var(--sn-accent)!important;color:#fffdf6!important;border-color:#704259!important;-webkit-text-fill-color:#fffdf6!important;
 }
-.sanctuary .sn-dialog{margin:auto!important;width:min(850px,96vw)!important;max-width:96vw!important;max-height:92dvh!important;overflow:auto;padding:0!important;border:3px solid white!important;border-radius:26px!important;background:linear-gradient(128deg,#fffaff,#fcefff 55%,#ddecff)!important;box-shadow:0 14px 60px #23083070;font:16px/1.45 Georgia,serif}
-.sanctuary .sn-dialog::backdrop{background:#29153c88;backdrop-filter:blur(4px)}
-.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:18px 8%!important;background:linear-gradient(120deg,#dceeff,#ffdeef)!important;border-bottom:2px solid #da8bb4}
-.sanctuary .sn-dialog header h2{font-size:clamp(26px,4vw,42px)!important;background:transparent!important;border-radius:1em!important;padding:0 10px!important}
-.sanctuary .sn-body{padding:var(--gd-popup)}
-.sanctuary .sn-body :is(.card,.bible-study,.bible-compare-grid>section,details){background:#fffaf4c9!important;border:1px solid #e0c0ab!important;padding:14px!important;border-radius:16px!important;margin:10px 0!important}
+.sanctuary :is(.sn-main,.sn-center,.sn-side,.sn-book){display:flex;flex-direction:column;gap:var(--gd-gap,16px);min-width:0}
+.sanctuary .sn-hero{display:grid;grid-template-columns:minmax(0,.57fr) minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.sanctuary .sn-bible-art{display:block;width:100%;height:auto;max-height:clamp(245px,34cqw,510px);object-fit:contain;pointer-events:none}
+.sanctuary .sn-script{font:500 clamp(44px,6.5cqw,105px)/1.1 RoseScript,Georgia,cursive;text-align:center;margin:0 0 6px;color:#203d29!important}
+.sanctuary .sn-book form{display:flex;position:relative;align-items:center}
+.sanctuary .sn-book input[type=search]{width:100%!important;min-width:0!important;padding:12px 46px 12px 12px!important;background:#fffaf0!important}
+.sanctuary .sn-book input::placeholder{color:#425342!important;opacity:1}
+.sanctuary .sn-book form button{position:absolute;right:4px;top:4px;bottom:4px;width:38px!important;min-height:0!important;padding:0!important;font:700 24px/1 Georgia!important;border-radius:9px!important}
+.sanctuary .sn-book>button{font-size:clamp(15px,1.55cqw,23px)!important;text-align:left;padding:12px 15px!important;display:flex;align-items:center}
+.sanctuary .sn-book>button::before{content:"❖" / "";margin-right:9px;color:#58734d}
+.sanctuary .sn-book>button:last-of-type::before{content:"★" / "";color:#58734d}
+.sanctuary .sn-book>button::after{content:"›" / "";margin-left:auto}
+.sanctuary :is(.sn-journey,.sn-art,.sn-topics button){
+ border:3px double #b4a99a!important;border-radius:17px!important;background:var(--sn-card)!important;
+ box-shadow:var(--sn-shadow)!important;
+}
+.sanctuary .sn-journey{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;text-align:left;gap:9px 12px;padding:15px!important;font-size:clamp(13px,1.2cqw,19px)!important}
+.sanctuary .sn-journey strong{font-size:clamp(17px,1.65cqw,25px);line-height:1.15}
+.sanctuary .sn-journey span{text-align:right;font-size:.9em}
+.sanctuary progress{width:100%;accent-color:#805271}
+.sanctuary .sn-journey progress{height:14px!important;min-height:14px!important;appearance:none;border:none;border-radius:20px;overflow:hidden;background:#e1d6c9}
+.sanctuary .sn-journey progress::-webkit-progress-bar{background:#e0d5c8;box-shadow:inset 0 2px 4px #67534a38;border-radius:20px}
+.sanctuary .sn-journey progress::-webkit-progress-value{background:linear-gradient(#b190aa,#805271);border-radius:20px}
+.sanctuary .sn-journey progress::-moz-progress-bar{background:#805271;border-radius:20px}
+.sanctuary .sn-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2cqw,16px)}
+.sanctuary .sn-topics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(14px,1.65cqw,24px)!important;padding:5px 3px 10px!important;min-height:110px!important}
+.sanctuary .sn-topic-icon{display:block;width:min(100%,138px);height:clamp(70px,8.8cqw,138px);object-fit:contain;pointer-events:none}
+.sanctuary .sn-side{justify-content:stretch}
+.sanctuary .sn-art{position:relative;padding:clamp(12px,1.4cqw,20px)!important;text-align:center;display:flex;flex-direction:column;gap:10px;flex:1}
+.sanctuary .sn-art h2{font:bold clamp(19px,2cqw,29px)/1.2 Georgia,serif!important;margin:0!important;background:none!important}
+.sanctuary .sn-notebook-art{display:block;width:100%;height:auto;max-height:clamp(125px,15cqw,235px);object-fit:contain;pointer-events:none}
+.sanctuary .sn-note-preview{display:grid;gap:2px;text-align:left;border:1px solid #c9bba9;border-radius:10px;background:#fffaf1b0;padding:8px;min-width:0}
+.sanctuary .sn-note-preview h3{font:bold 15px Georgia;margin:0 0 4px;border-bottom:1px solid #ccbeab;padding:4px 2px}
+.sanctuary .sn-note-preview p{margin:4px 2px;font-size:13px}
+.sanctuary .sn-note-preview button{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:4px!important;min-height:30px!important;padding:5px!important;font-size:13px!important}
+.sanctuary .sn-notes>.sn-primary{width:100%;margin-top:auto!important;font-size:clamp(15px,1.4cqw,21px)!important}
+.sanctuary .sn-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;flex:1}
+.sanctuary .sn-copy blockquote{font:italic 600 clamp(16px,1.75cqw,26px)/1.4 Georgia,serif!important;background:none!important;margin:0!important;padding:6px 0!important;border:0!important;white-space:normal}
+.sanctuary .sn-copy>button{border-radius:50px!important;font-size:clamp(13px,1.2cqw,17px)!important}
+.sanctuary .sn-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;font:bold 14px Georgia}
+.sanctuary .sn-links a{color:var(--sn-ink)!important;text-decoration:underline}
+.sanctuary .sn-copy small{font:12px/1.4 Georgia,serif;color:#4f5d4d!important}
+@container(max-width:900px){
+ .sanctuary{grid-template-columns:1fr;padding:25px 18px 30px!important;gap:16px}
+ .sanctuary .sn-hero{grid-template-columns:minmax(0,.6fr) minmax(0,1fr)}
+ .sanctuary .sn-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .sanctuary .sn-ornament{width:clamp(65px,13cqw,120px)}
+ .sanctuary .sn-banner{font-size:22px}
+}
+@container(max-width:520px){
+ .sanctuary{padding:22px 12px 24px!important;border-radius:18px!important}
+ .sanctuary .sn-hero{display:flex;flex-direction:column-reverse;gap:8px}
+ .sanctuary .sn-bible-art{max-height:230px}
+ .sanctuary .sn-script{font-size:47px}
+ .sanctuary .sn-book{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+ .sanctuary .sn-book :is(.sn-script,form){grid-column:1/-1}
+ .sanctuary .sn-topics,.sanctuary .sn-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sanctuary .sn-side{grid-template-columns:1fr}
+ .sanctuary .sn-journey{padding:10px!important}
+ .sanctuary .sn-ornament{width:64px}
+ .sanctuary .sn-topic-icon{height:88px}
+}
+/* The existing Scripture dialogs retain their behavior and match the shared
+   ivory popup surfaces, independent of background and theme selection. */
+.sanctuary .sn-dialog{margin:auto!important;width:min(850px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:92dvh!important;overflow:auto;padding:0!important;border:4px double #b4a99a!important;border-radius:21px!important;background:linear-gradient(125deg,#fff7e8,#f5e3c8)!important;box-shadow:0 14px 60px #14291d70;font:16px/1.45 Georgia,serif}
+.sanctuary .sn-dialog::backdrop{background:#142d20a8;backdrop-filter:blur(3px)}
+.sanctuary .sn-dialog header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px var(--gd-popup,22px)!important;background:#fff2dc!important;border-bottom:1px solid #b4a99a}
+.sanctuary .sn-dialog header h2{font-size:clamp(22px,3.5vw,32px)!important;background:transparent!important;margin:0!important;white-space:normal}
+.sanctuary .sn-body{padding:var(--gd-popup,22px)}
+.sanctuary .sn-body :is(.card,.bible-study,.bible-compare-grid>section,details){background:#fffaf4e0!important;border:1px solid #c9b9a5!important;padding:14px!important;border-radius:12px!important;margin:10px 0!important}
 .sanctuary .sn-body .bible-panel>h2{font:700 23px Georgia!important}
-.sanctuary .sn-body textarea{width:100%;font:18px/30px Georgia!important;background:repeating-linear-gradient(#fffbf4 0 29px,#d3b2cb 29px 30px)!important}
-.sanctuary .sn-body :is(.bible-actions,.bible-study-controls,form,.sn-stats,.sn-chapter){display:flex!important;align-items:center;flex-wrap:wrap;gap:var(--gd-control-gap);margin:10px 0!important}
+.sanctuary .sn-body textarea{width:100%;font:16px/1.6 Georgia!important;background:#fffaf3!important}
+.sanctuary .sn-body :is(.bible-actions,.bible-study-controls,form,.sn-stats,.sn-chapter){display:flex!important;align-items:center;flex-wrap:wrap;gap:var(--gd-control-gap,8px);margin:10px 0!important}
 .sanctuary .sn-body label{display:grid;gap:4px}
-.sanctuary .sn-body a{color:#693495!important;text-decoration:underline}
-.sanctuary .sn-stats{justify-content:space-between;font-size:19px}
-.sanctuary progress{width:100%;accent-color:#8544a7}
-.sanctuary .sn-chapter{background:#f5e8ff!important;padding:6px;border-radius:18px;justify-content:space-between}
-.sanctuary .sn-chapter.sn-read,.sanctuary .sn-read button{background:#d4f2d8!important}
+.sanctuary .sn-body a{color:#345e43!important;text-decoration:underline}
+.sanctuary .sn-stats{justify-content:space-between;font-size:16px}
+.sanctuary .sn-chapter{background:#f6ecdc!important;padding:6px;border-radius:12px;justify-content:space-between}
+.sanctuary .sn-chapter.sn-read,.sanctuary .sn-read button{background:#d4e8d1!important}
 .sanctuary .sn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px}
 .sanctuary .sn-grid .sn-chapter{flex-direction:column;margin:0!important}
 .sanctuary .sn-grid button{width:100%;padding:6px 2px!important}
 .sanctuary .sn-body .bible-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-}
-@layer sanctuary {
 .sanctuary .sn-dialog header button,.sanctuary .bible-verse-line button{flex:none;white-space:nowrap}
 .sanctuary .sn-dialog .bible-actions select{width:auto!important}
 .sanctuary .sn-dialog .bible-verse-line{display:flex;flex-wrap:wrap;gap:6px}
 .sanctuary .sn-dialog .bible-verse-line span{flex:1 1 210px}
 .sanctuary .sn-dialog .bible-study-controls label{flex:1 1 115px}
-.sanctuary .sn-dialog .bible-actions button{color:var(--reflect-ink)!important}
-.sanctuary .sn-dialog .bible-actions .sn-primary{color:white!important}
-.sanctuary .sn-dialog .bible-actions button[aria-pressed=true]{color:white!important}
-@media(max-width:600px){
-.sanctuary .sn-body{padding:12px}
-.sanctuary .sn-dialog header{padding:14px!important}
-.sanctuary .sn-body .bible-search input{flex-basis:100%}
-}
-}
-@layer sanctuary {
-.sanctuary .sn-dialog .bible-actions button:not(.sn-primary):not([aria-pressed=true]){color:#41174e!important;opacity:1!important;-webkit-text-fill-color:#41174e!important}
 .sanctuary .sn-dialog button:not([disabled]){opacity:1!important}
-.sanctuary .sn-dialog header h2{white-space:normal}
-.sanctuary .sn-book form input{width:0!important;min-width:0!important}
-.sanctuary .sn-notes>div{overflow:auto}
-}
-@layer sanctuary {
-#content:has(>.sanctuary){container-type:inline-size}
-.sanctuary{
- display:grid!important;grid-template-columns:21% 48% 27%;gap:2%;padding:2%!important;
- min-height:max(680px,100dvh - 124px);color-scheme:light;
- background:#fcefff url(assets/sanctuary-sky.webp) center/100% 100% no-repeat!important;
- border-radius:20px;box-sizing:border-box
-}
-body:has(#appSyncError:not([hidden])) .sanctuary{min-height:max(680px,100dvh - 210px)}
-.sanctuary .sn-book,.sanctuary .sn-center,.sanctuary .sn-side{display:flex;flex-direction:column;gap:var(--gd-gap,16px)}
-.sanctuary .sn-script{font:700 clamp(52px,7cqw,112px)/1.2 RoseScript,cursive;text-align:center;text-shadow:0 3px white!important;margin:6% 0}
-.sanctuary .sn-book form{display:flex;position:relative}
-.sanctuary .sn-book input[type=search]{width:100%!important;padding:14px 40px 14px 14px!important}
-.sanctuary .sn-book input::placeholder{color:#29356b!important;opacity:1}
-.sanctuary .sn-book form button{position:absolute;right:4px;top:4px;width:38px!important;padding:0!important;font:700 28px/38px Georgia!important}
-.sanctuary .sn-book>button{font-size:19px!important;text-align:left;padding:12px 18px!important}
-.sanctuary .sn-book>button:before{content:"❖" / "";color:#8149ac;margin-right:10px}
-.sanctuary .sn-book>button:last-of-type:before{content:"★" / "";color:#b34e83}
-.sanctuary .sn-favorites{display:grid;gap:6px}
-.sanctuary .sn-favorites button{background:#fffafbe8!important;padding:7px!important}
-.sanctuary .sn-center{padding:0 0 3%;margin-top:0;justify-content:stretch;gap:1cqw}
-.sanctuary .sn-journey,.sanctuary .sn-art,.sanctuary .sn-topics button{
- border:2px solid white!important;border-radius:20px!important;
- background:linear-gradient(155deg,#fffffffa,#e4effff5 48%,#ffe1f4fa)!important;
- box-shadow:0 4px 10px #163a7852,inset 0 0 10px #9795e44a!important
-}
-.sanctuary .sn-journey{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;text-align:left;gap:10px;padding:16px!important;font-size:clamp(14px,1.35cqw,21px)!important}
-.sanctuary .sn-journey strong{font-size:1.25em}
-.sanctuary .sn-journey span:nth-child(2),.sanctuary .sn-journey span:last-child{text-align:right;font-size:.9em}
-.sanctuary .sn-journey progress{height:18px!important;min-height:18px!important;appearance:none;border:none;border-radius:16px;overflow:hidden;accent-color:#df408b}
-.sanctuary .sn-journey progress::-webkit-progress-bar{background:linear-gradient(#ffd2e7,#fff5fc);box-shadow:inset 0 2px 5px #76548170;border-radius:16px}
-.sanctuary .sn-journey progress::-webkit-progress-value{background:linear-gradient(#ffbede,#d82176);border-radius:16px}
-.sanctuary .sn-topics{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw}
-.sanctuary .sn-topics button{font-size:clamp(14px,1.5cqw,22px)!important;padding:.65cqw 2px!important}
-.sanctuary .sn-topics span{display:block;margin:auto;width:clamp(46px,6cqw,105px);aspect-ratio:1;background:url(assets/sanctuary-charms.webp) no-repeat;background-size:400% 200%;filter:drop-shadow(0 3px 3px #80609a44)}
-.sanctuary .sn-side{justify-content:center;padding:14% 0 5%}
-.sanctuary .sn-art{position:relative;padding:16px!important;text-align:center}
-.sanctuary .sn-art h2{font:bold clamp(19px,2cqw,30px) Georgia!important;margin:0 0 12px!important}
-.sanctuary .sn-side .sn-art{min-height:230px;flex:1;padding-left:26px!important;background:repeating-linear-gradient(transparent 0 29px,#accaf0 29px 30px),linear-gradient(#fff,#ffeafa)!important}
-.sanctuary .sn-side .sn-art:before{content:"";position:absolute;left:-9px;inset-block:12px;width:24px;background:radial-gradient(ellipse 12px 4px at center,#fff,#7e77a9 70%,#3d3462 90%,transparent) center/100% 22px}
-.sanctuary .sn-notes>div{display:grid;gap:6px;justify-items:center}
-.sanctuary .sn-notes button:not(.sn-primary){width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:#fff9!important;box-shadow:none!important;border:0!important}
-.sanctuary .sn-copy blockquote{font:italic 600 clamp(17px,1.55cqw,24px)/1.4 Georgia!important;background:none!important;margin:0 0 12px!important;padding:0!important;border:0!important}
-.sanctuary .sn-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;font:bold 14px Georgia}
-.sanctuary .sn-copy small{font:12px Georgia}
-@container(max-width:950px){
- .sanctuary,body:has(#appSyncError:not([hidden])) .sanctuary{grid-template-columns:1fr;gap:16px;padding:48cqw 5% 50px!important;background-size:100% 110cqw!important;background-position:top!important;min-height:0}
- .sanctuary .sn-book{display:grid;grid-template-columns:1fr 1fr;gap:10px}
- .sanctuary .sn-script{position:absolute;top:2cqw;left:2cqw;margin:0;font-size:10cqw}
- .sanctuary .sn-book form,.sanctuary .sn-favorites{grid-column:1/-1}
- .sanctuary .sn-favorites{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
- .sanctuary .sn-side,.sanctuary .sn-center{padding:0;margin:0}
- .sanctuary .sn-topics{padding:12px 42px 0 0!important;grid-template-columns:repeat(2,1fr)}
- .sanctuary .sn-center{margin:0;gap:12px}
- .sanctuary .sn-journey{grid-template-columns:1fr 1fr;padding:10px!important}
- .sanctuary .sn-topics button{padding:10px 0!important;font-size:13px!important}
- .sanctuary .sn-book>button{font-size:15px!important;padding:10px!important}
- .sanctuary .sn-journey span:last-child{font-size:12px}
-}
-}
-
-@layer sanctuary {
-@container(min-width:951px){
- .sanctuary .sn-center{display:grid;grid-template-columns:100%;grid-template-rows:38% 14% 42%;align-content:start;padding:0}
- .sanctuary .sn-journey{grid-row:2;padding:8px 16px!important}
- .sanctuary .sn-topics{grid-row:3}
- .sanctuary .sn-topics button:nth-child(odd){background:linear-gradient(150deg,#fff,#ffd9ed)!important}
- .sanctuary .sn-topics button:nth-child(even){background:linear-gradient(150deg,#fff,#cee6ff)!important}
- .sanctuary .sn-book{gap:1cqw}
- .sanctuary .sn-script{margin:2% 0}
- .sanctuary .sn-side{display:grid;grid-template-rows:1fr 1fr;padding-top:7cqw}
- .sanctuary .sn-side .sn-art{overflow:visible;min-height:0}
+@media(max-width:600px){
+ .sanctuary .sn-body{padding:12px}
+ .sanctuary .sn-dialog header{padding:14px!important}
+ .sanctuary .sn-body .bible-search input{flex-basis:100%}
 }
 }

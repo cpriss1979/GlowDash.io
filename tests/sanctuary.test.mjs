@@ -31,7 +31,7 @@ test('Bible sanctuary and reading journey',async()=>{
  await p.route('https://bible-api.com/**',r=>r.fulfill({json:{verses:[{book_name:'John',chapter:3,verse:16,text:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'}]}}));
  await shot('desktop');
  assert.equal(await l('.sn-journey progress').evaluate(e=>e.value),2);
- for(const topic of ['Prayer','Love','Healing','Promises']){
+ for(const topic of ['Faith','Prayer','Hope','Love','Healing','Wisdom','Strength','Promises']){
   await click(topic);
   assert.ok(await l('.bible-reference').count()>=3);
   await click('Close');
@@ -70,8 +70,12 @@ test('Bible sanctuary and reading journey',async()=>{
  await l('.bible-study').last().getByText('Save note').click();
  await click('Close');await l('.sn-links button').click();
  assert.equal(await p.evaluate(()=>state.bible.favorites.length),5);
- const art=()=>l('.sanctuary').evaluateAll(els=>els.map(e=>getComputedStyle(e).backgroundImage));
- const before=await art();assert.match(before[0],/sanctuary-sky.webp/);
+ const art=()=>l('.sanctuary img').evaluateAll(els=>els.map(e=>({src:e.getAttribute('src'),loaded:e.complete&&e.naturalWidth>0})));
+ const before=await art();assert.equal(before.length,14);assert.ok(before.every(e=>e.loaded&&e.src.includes('/scripture/')));
+ assert.match(before[0].src,/open-bible.webp/);
+ assert.equal(await l('.sn-topics button').count(),8);
+ assert.ok(await l('.sn-notebook-art').isVisible());
+ assert.ok(await l('.sn-ornament').evaluateAll(els=>els.every(e=>getComputedStyle(e).pointerEvents==='none')));
  await p.evaluate(()=>{state.redesignAppearance={};GlowThemeStudio.apply();render()});
  assert.deepEqual(await art(),before);
  await p.waitForTimeout(2700);await shot('alternate');
