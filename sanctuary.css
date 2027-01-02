@@ -1,14 +1,7 @@
 /* The permanent Scripture signature design. This stylesheet affects only the
    Bible landing page and its existing reader, notebook and plan dialogs. */
-@layer sanctuary {
-/* The parchment is the Scripture page canvas, not an outer card.
-   Reserve only the top/bottom space needed by the existing global controls. */
-body[data-glow-page="Bible"] {
-  --sn-canvas:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7);
-  --sn-top:max(76px,calc(var(--profile-plaque-width,260px) / 3.35 + 18px));
-  --sn-bottom:max(68px,calc(var(--woodland-book-width,150px) * .667 + 14px + env(safe-area-inset-bottom,0px)));
-  background:var(--sn-canvas)!important;
-}
+/* The shared Fairy shell owns page geometry and the default interior backdrop.\n   Use its layer for these Scripture-only exceptions so they win over its defaults. */
+@layer fairy {
 body.fairy-shell[data-glow-page="Bible"]>main:has(>.sanctuary, #content>.sanctuary) {
   background:var(--sn-canvas)!important;background-attachment:fixed!important;
   width:100%!important;max-width:none!important;min-height:100dvh!important;
@@ -26,6 +19,16 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
 }
 @media print {
  body[data-glow-page="Bible"] #content:has(>.sanctuary){max-height:none!important;overflow:visible!important}
+}
+}
+@layer sanctuary {
+/* The parchment is the Scripture page canvas, not an outer card.
+   Reserve only the top/bottom space needed by the existing global controls. */
+body[data-glow-page="Bible"] {
+  --sn-canvas:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7);
+  --sn-top:max(76px,calc(var(--profile-plaque-width,260px) / 3.35 + 18px));
+  --sn-bottom:max(68px,calc(var(--woodland-book-width,150px) * .667 + 14px + env(safe-area-inset-bottom,0px)));
+  background:var(--sn-canvas)!important;
 }
 .sanctuary {
   --sn-ink:#203b28;
