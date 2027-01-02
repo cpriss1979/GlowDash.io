@@ -1,15 +1,31 @@
 /* The permanent Scripture signature design. This stylesheet affects only the
    Bible landing page and its existing reader, notebook and plan dialogs. */
 @layer sanctuary {
-body[data-glow-page="Bible"] #content:has(>.sanctuary) {
-  display:block!important; background:transparent!important; padding:0!important;
-  border:none!important;box-shadow:none!important;container-type:inline-size;
+/* The parchment is the Scripture page canvas, not an outer card.
+   Reserve only the top/bottom space needed by the existing global controls. */
+body[data-glow-page="Bible"] {
+  --sn-canvas:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7);
+  --sn-top:max(76px,calc(var(--profile-plaque-width,260px) / 3.35 + 18px));
+  --sn-bottom:max(68px,calc(var(--woodland-book-width,150px) * .667 + 14px + env(safe-area-inset-bottom,0px)));
+  background:var(--sn-canvas)!important;
 }
-@media (min-width:1050px){
-  body.fairy-shell[data-glow-page="Bible"] #content:has(>.sanctuary){
-    width:calc(100% - var(--profile-plaque-width,260px) - 14px)!important;
-    margin-left:auto!important;margin-right:0!important;
-  }
+body.fairy-shell[data-glow-page="Bible"]>main:has(>.sanctuary, #content>.sanctuary) {
+  background:var(--sn-canvas)!important;background-attachment:fixed!important;
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  padding:var(--sn-top) var(--gd-page,20px) var(--sn-bottom)!important;
+  box-sizing:border-box;margin:0!important;
+}
+body.fairy-shell[data-glow-page="Bible"] #content:has(>.sanctuary),
+body[data-glow-page="Bible"] #content:has(>.sanctuary) {
+  display:block!important;background:transparent!important;padding:0!important;
+  border:none!important;box-shadow:none!important;container-type:inline-size;
+  width:100%!important;max-width:none!important;margin:0!important;
+  min-height:0!important;height:auto!important;
+  max-height:calc(100dvh - var(--sn-top) - var(--sn-bottom))!important;
+  overflow:auto!important;scroll-padding:12px;
+}
+@media print {
+ body[data-glow-page="Bible"] #content:has(>.sanctuary){max-height:none!important;overflow:visible!important}
 }
 .sanctuary {
   --sn-ink:#203b28;
@@ -23,20 +39,20 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
   position:relative;isolation:isolate;display:grid!important;
   grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);
   grid-template-rows:auto 1fr;
-  gap:clamp(12px,1.4cqw,22px);padding:clamp(18px,2.6cqw,42px)!important;
-  border:4px double #b4aa9b!important;border-radius:25px!important;
-  background:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7)!important;
+  gap:clamp(12px,1.4cqw,22px);padding:clamp(12px,1.6cqw,26px)!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;
   color:var(--sn-ink)!important;color-scheme:light;box-sizing:border-box;
-  min-height:0;box-shadow:0 4px 18px #112a2190;
+  min-height:0;box-shadow:none!important;
   font-family:Georgia,serif;
 }
 .sanctuary *{box-sizing:border-box;color:var(--sn-ink)!important;text-shadow:none!important;min-width:0;overflow-wrap:anywhere}
 .sanctuary :is(.sn-main,.sn-side,.sn-banner){position:relative;z-index:1}
-.sanctuary .sn-ornament{position:absolute;z-index:2;width:clamp(68px,13cqw,205px);height:auto;object-fit:contain;pointer-events:none!important;user-select:none}
-.sanctuary .sn-upper-left{top:-4px;left:-4px}
-.sanctuary .sn-upper-right{top:-4px;right:-4px}
-.sanctuary .sn-lower-left{bottom:-4px;left:-4px}
-.sanctuary .sn-lower-right{bottom:-4px;right:-4px}
+.sanctuary .sn-ornament{position:absolute;z-index:0;width:clamp(68px,10cqw,150px);height:auto;object-fit:contain;pointer-events:none!important;user-select:none}
+.sanctuary .sn-upper-left{top:0;left:0}
+.sanctuary .sn-upper-right{top:0;right:0}
+.sanctuary .sn-lower-left{bottom:0;left:0}
+.sanctuary .sn-lower-right{bottom:0;right:0}
 .sanctuary .sn-banner{
   grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;
   font:500 clamp(18px,2.2cqw,32px)/1.2 Georgia,serif;letter-spacing:.28em;text-transform:uppercase;margin:0 0 0;
@@ -57,7 +73,7 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
 }
 .sanctuary :is(.sn-main,.sn-center,.sn-side,.sn-book){display:flex;flex-direction:column;gap:var(--gd-gap,16px);min-width:0}
 .sanctuary .sn-hero{display:grid;grid-template-columns:minmax(0,.57fr) minmax(0,1fr);align-items:center;gap:8px;min-width:0}
-.sanctuary .sn-bible-art{display:block;width:100%;height:auto;max-height:clamp(245px,34cqw,510px);object-fit:contain;pointer-events:none}
+.sanctuary .sn-bible-art{display:block;width:100%;height:auto;max-height:clamp(170px,min(34cqw,32dvh),440px);object-fit:contain;pointer-events:none}
 .sanctuary .sn-script{font:500 clamp(44px,6.5cqw,105px)/1.1 RoseScript,Georgia,cursive;text-align:center;margin:0 0 6px;color:#203d29!important}
 .sanctuary .sn-book form{display:flex;position:relative;align-items:center}
 .sanctuary .sn-book input[type=search]{width:100%!important;min-width:0!important;padding:12px 46px 12px 12px!important;background:#fffaf0!important}
@@ -81,7 +97,7 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
 .sanctuary .sn-journey progress::-moz-progress-bar{background:#805271;border-radius:20px}
 .sanctuary .sn-topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.2cqw,16px)}
 .sanctuary .sn-topics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:clamp(14px,1.65cqw,24px)!important;padding:5px 3px 10px!important;min-height:110px!important}
-.sanctuary .sn-topic-icon{display:block;width:min(100%,138px);height:clamp(70px,8.8cqw,138px);object-fit:contain;pointer-events:none}
+.sanctuary .sn-topic-icon{display:block;width:min(100%,138px);height:clamp(70px,min(8.8cqw,10dvh),138px);object-fit:contain;pointer-events:none}
 .sanctuary .sn-side{justify-content:stretch}
 .sanctuary .sn-art{position:relative;padding:clamp(12px,1.4cqw,20px)!important;text-align:center;display:flex;flex-direction:column;gap:10px;flex:1}
 .sanctuary .sn-art h2{font:bold clamp(19px,2cqw,29px)/1.2 Georgia,serif!important;margin:0!important;background:none!important}
@@ -105,7 +121,7 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
  .sanctuary .sn-banner{font-size:22px}
 }
 @container(max-width:520px){
- .sanctuary{padding:22px 12px 24px!important;border-radius:18px!important}
+ .sanctuary{padding:22px 12px 24px!important;border-radius:0!important}
  .sanctuary .sn-hero{display:flex;flex-direction:column-reverse;gap:8px}
  .sanctuary .sn-bible-art{max-height:230px}
  .sanctuary .sn-script{font-size:47px}
