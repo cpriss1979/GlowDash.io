@@ -424,96 +424,142 @@
     extent();
   }
   function home(root) { window.GlowHome.render(root); }
+  const projectViews = new WeakMap();
   function projects(root) {
-    const list = data("projects"),
-      categories = [
-        "Work",
-        "Church",
-        "Technology",
-        "Home",
-        "Personal",
-        "Learning",
-        "Uncategorized",
-      ];
-    function editor(x, category) {
-      editRecord(
-        list,
-        x,
-        x ? "Edit project" : "Add project",
-        [
-          ["title", "Name", "text", x?.title, [], true],
-          ["description", "Description", "textarea", x?.description],
-          [
-            "category",
-            "Category",
-            "select",
-            x?.category || category || "Uncategorized",
-            categories,
-          ],
-          [
-            "status",
-            "Status",
-            "select",
-            x?.status || "Planning",
-            ["Planning", "In progress", "Paused", "Complete"],
-          ],
-          ["progress", "Progress", "number", x?.progress || 0],
-          ["date", "Due date", "date", x?.date],
-          ["notes", "Notes", "textarea", x?.notes],
-        ],
-        (v) => ({
-          ...v,
-          progress:
-            v.status === "Complete"
-              ? 100
-              : Math.max(0, Math.min(100, v.progress)),
-        }),
-      );
-    }
-    const p = node("section",undefined,"pl-projects");
-    const grid=node("div",undefined,"pl-grid"), other=node("div");
-    const tools=line(search("Search projects",draw),button("+ Add project",()=>editor(),true));
-    tools.classList.add("pl-tools");
-    p.append(tools,grid,other);
-    const row = (x) => {
-      const r = compact(
-        x,
-        (x.category || "Uncategorized") +
-          " · " +
-          (x.status || "Planning") +
-          " · " +
-          (x.progress || 0) +
-          "%",
-        genericActions(list, x, () => editor(x)),
-      );
-      const bar = node("progress");
-      bar.max = 100;
-      bar.value = x.status === "Complete" ? 100 : x.progress || 0;
-      bar.setAttribute("aria-label", titleOf(x) + " progress");
-      r.querySelector(".mr-copy").append(bar);
-      return r;
+    const list = data("projects"), owner = state,
+      categories = ["Work","Church","Technology","Home","Personal","Learning","Uncategorized"],
+      statuses = ["Planning","In progress","Paused","Complete"];
+    const prefs = projectViews.get(owner) || {category:"",status:"",selected:null};
+    projectViews.set(owner,prefs);
+    const categoryOf=x=>categories.includes(x.category)?x.category:"Uncategorized";
+    const statusOf=x=>x.status||"Planning";
+    const stepsOf=x=>Array.isArray(x.woodlandSteps)?x.woodlandSteps:[];
+    const manualProgress=x=>x.status==="Complete"?100:Math.max(0,Math.min(100,Number(x.progress)||0));
+    const progressOf=x=>stepsOf(x).length?Math.round(100*stepsOf(x).filter(s=>s.done).length/stepsOf(x).length):manualProgress(x);
+    const art=(kind,cls)=>{
+      const img=node("img",undefined,cls);img.src="./assets/enchanted-forest/projects/"+kind+".webp";
+      img.alt="";img.setAttribute("aria-hidden","true");img.draggable=false;return img;
     };
-    function draw(){
-      grid.replaceChildren();other.replaceChildren();
-      const filtered=list.filter(matched);
-      categories.forEach((category,i)=>{
-        const items=filtered.filter(x=>!isArchived(x)&&(categories.includes(x.category)?x.category:"Uncategorized")===category);
-        const add=button("＋  Add a project…",()=>editor(null,category));
-        add.className="pl-add";
-        add.setAttribute("aria-label","Add project to "+category);
-        if(i<4){
-          const card=node("section");
-          const descriptions=["Career, business and professional goals","Ministry, service and faith-based projects","Devices, software and technology projects","Home, organization and household projects"];
-          card.append(node("h3",category),node("p",descriptions[i]),...items.map(row),add);
-          PlannerGlass.decorate(card,i,category);
-          grid.append(card);
-        }else other.append(disclosure(category+" · "+items.length,"projects:"+category,[...items.map(row),add]));
+    function editor(x, category) {
+      editForm(x?"Edit project":"Add project",[
+        ["title","Name","text",x?.title||x?.name,[],true],
+        ["description","Description","textarea",x?.description],
+        ["category","Category","select",x?.category||category||"Uncategorized",categories],
+        ["status","Status","select",x?.status||"Planning",statuses],
+        ["progress","Progress","number",x?.progress||0],
+        ["date","Due date","date",x?.date],
+        ["notes","Notes","textarea",x?.notes],
+      ],v=>change(x?"Edit project":"Add project",()=>{
+        const values={...v,progress:v.status==="Complete"?100:Math.max(0,Math.min(100,v.progress))};
+        if(x)Object.assign(x,values,{updatedAt:now()});
+        else {
+          const item={id:id(),...values,createdAt:now()};list.push(item);
+          prefs.selected=item.id;
+        }
+        // Ensure the record just saved is visible, without changing any stored preferences.
+        if(prefs.category&&prefs.category!==categoryOf(values))prefs.category="";
+        if(prefs.status&&prefs.status!==statusOf(values))prefs.status="";
+        if(query&&!matched(values))query="";
+      }));
+    }
+    function stepEditor(x,step) {
+      editForm(step?"Edit step":"Add step",[["title","Step","text",step?.title,[],true]],v=>{
+        if(!v.title)throw Error("Enter a step.");
+        change(step?"Edit step":"Add step",()=>{
+          if(step)step.title=v.title;
+          else (x.woodlandSteps??=[]).push({id:id(),title:v.title,done:false});
+          x.updatedAt=now();
+        });
       });
-      other.append(archive(filtered,row));
-      [...other.querySelectorAll("details.mr-disclosure>summary")].forEach((el,i)=>PlannerGlass.decorate(el,[4,2,0,3][i],["Personal","Learning","Uncategorized","Archived"][i]));
-      if(query)other.querySelectorAll(".mr-disclosure").forEach(d=>{if(d.querySelector(".mr-row"))d.open=true});
+    }
+    const p=node("section",undefined,"pl-projects woodland-projects");
+    const tools=line(search("Search projects",draw));
+    tools.classList.add("pl-tools","wp-tools");
+    const filter=(name,values,emptyLabel,key)=>{
+      const select=node("select");select.setAttribute("aria-label",name);
+      select.add(new Option(emptyLabel,""));for(const value of values)select.add(new Option(value,value));
+      select.value=prefs[key];select.onchange=()=>{prefs[key]=select.value;draw()};
+      return select;
+    };
+    tools.append(filter("Category",categories,"All categories","category"),
+      button("+ Add project",()=>editor(null,prefs.category),true));
+    const grid=node("div",undefined,"wp-grid");
+    const sidebar=node("section",undefined,"wp-paper wp-sidebar");
+    const heading=line(node("h2","My projects"),filter("Status",statuses,"All statuses","status"));
+    heading.classList.add("wp-list-heading");
+    const rows=node("div",undefined,"wp-list");
+    sidebar.append(heading,rows);
+    const details=node("section",undefined,"wp-paper wp-details");
+    details.setAttribute("aria-label","Project details");
+    grid.append(sidebar,details);
+    const other=node("div",undefined,"wp-archive");
+    p.append(tools,grid,other);
+    function progress(x,cls){
+      const line=node("div",undefined,cls),meter=node("progress");
+      meter.max=100;meter.value=progressOf(x);meter.setAttribute("aria-label",titleOf(x)+" progress");
+      line.append(meter,node("span",progressOf(x)+"%"));return line;
+    }
+    function archiveRow(x){
+      const r=compact(x,categoryOf(x)+" · "+statusOf(x)+" · "+manualProgress(x)+"%",genericActions(list,x,()=>editor(x)));
+      const meter=node("progress");meter.max=100;meter.value=manualProgress(x);
+      meter.setAttribute("aria-label",titleOf(x)+" progress");r.querySelector(".mr-copy").append(meter);
+      return r;
+    }
+    function draw(){
+      const active=list.filter(x=>!isArchived(x));
+      const filtered=active.filter(x=>matched(x)&&(!prefs.category||categoryOf(x)===prefs.category)&&(!prefs.status||statusOf(x)===prefs.status));
+      if(!filtered.some(x=>x.id===prefs.selected))prefs.selected=filtered[0]?.id??null;
+      rows.replaceChildren();details.replaceChildren();
+      if(!filtered.length){
+        const e=node("div",undefined,"wp-empty");
+        if(!active.length)e.append(art("project-journal","wp-empty-art"),node("h3","No projects yet"),node("p","Choose + Add project to get started."));
+        else e.append(node("h3","No matching projects"),node("p","Try a different search or filter."));
+        rows.append(e);
+      } else for(const x of filtered){
+        const b=button("",()=>{prefs.selected=x.id;draw();rows.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})});b.className="wp-project-row";
+        b.setAttribute("aria-pressed",String(x.id===prefs.selected));
+        const copy=node("div",undefined,"wp-row-copy");
+        copy.append(node("strong",titleOf(x)),node("span",categoryOf(x),"wp-category"),progress(x,"wp-row-progress"));
+        if(isPinned(x))copy.append(node("small","Pinned"));
+        b.append(art("project-journal","wp-row-art"),copy);rows.append(b);
+      }
+      const x=filtered.find(x=>x.id===prefs.selected);
+      details.append(node("span",undefined,"wp-ribbon"));
+      const inner=node("div",undefined,"wp-detail-scroll");
+      if(!x){
+        const e=node("div",undefined,"wp-empty wp-detail-empty");
+        e.append(node("span",undefined,"wp-flourish"),node("p","Your project details will appear here."));inner.append(e);
+      }else{
+        const header=line(node("h2",titleOf(x)),genericActions(list,x,()=>editor(x)));header.classList.add("wp-detail-heading");
+        const steps=stepsOf(x),done=steps.filter(s=>s.done).length;
+        const summary=line(node("p",steps.length?done+" of "+steps.length+" steps complete":statusOf(x)+" · "+manualProgress(x)+"% complete"));
+        summary.classList.add("wp-progress-summary");
+        inner.append(header,summary,progress(x,"wp-detail-progress"));
+        const metadata=node("p",[categoryOf(x),statusOf(x),x.date?"Due "+dateText(x.date):"",steps.length?"Manual progress: "+manualProgress(x)+"%":""].filter(Boolean).join(" · "),"wp-meta");
+        inner.append(metadata);
+        if(x.description)inner.append(node("p",x.description,"wp-description"));
+        inner.append(node("span",undefined,"wp-flourish"),node("h3","Checklist"));
+        const checklist=node("div",undefined,"wp-checklist");
+        for(const step of steps){
+          const row=node("div",undefined,"wp-step"),label=node("label"),check=node("input");
+          check.type="checkbox";check.checked=Boolean(step.done);check.setAttribute("aria-label","Complete "+step.title);
+          check.onchange=()=>{if(owner!==state)return;change("Update step",()=>{step.done=check.checked;x.updatedAt=now()})};
+          const text=node("span",step.title);label.append(check,text);
+          if(step.done)label.classList.add("wp-step-done");
+          row.append(label,menu([["Edit",()=>stepEditor(x,step)],["Delete",()=>{if(confirm("Delete this step?"))change("Delete step",()=>{x.woodlandSteps=steps.filter(s=>s!==step);x.updatedAt=now()})}]],"Options for "+step.title));
+          checklist.append(row);
+        }
+        inner.append(checklist,button("+ Add step",()=>stepEditor(x)));
+        inner.lastElementChild.className="wp-add-step secondary";
+        inner.append(node("span",undefined,"wp-flourish"),node("h3","Notes"));
+        const notes=node("p",x.notes||"No notes yet.","wp-notes");
+        inner.append(notes,button("Edit notes",()=>editor(x)));
+        inner.lastElementChild.className="wp-edit-notes secondary";
+      }
+      details.append(inner,art("botanical-pen","wp-pen"));
     }
     draw();
+    other.append(archive(list,archiveRow)); // Shared archive launcher owns this view; keep all records available.
     root.append(p);
   }
   function notes(root, brain = false) {
