@@ -119,21 +119,23 @@ test("Planner actions use isolated records and preserve unrelated data", async()
   assert.equal(await p.evaluate(()=>state.priorities.length),0);
   await route("Projects");
   for(const category of ["Work","Church","Technology","Home","Personal","Learning","Uncategorized"]){
-    const add=l('[aria-label="Add project to '+category+'"]');
-    if(!await add.isVisible())await add.locator("..").locator("summary").first().click();
-    await add.click();
+    await l('.wp-tools select').selectOption(category);
+    await click(".wp-tools .primary");
     assert.equal(await l(".mr-dialog [name=category]").inputValue(),category);
     await l(".mr-dialog [name=title]").fill(category);await submit();
-    const row=l(".mr-row").filter({hasText:category}).first();
-    await row.locator("summary").click();
-    await row.getByRole("button",{name:"Edit",exact:true}).click();
+    await click(".wp-detail-heading .mr-menu summary");
+    await l(".wp-detail-heading .mr-menu").getByRole("button",{name:"Edit",exact:true}).click();
     await l(".mr-dialog [name=progress]").fill("45");await submit();
-    assert.equal(await row.locator("progress").getAttribute("value"),"45");
+    assert.equal(await l(".wp-project-row[aria-pressed=true] progress").getAttribute("value"),"45");
   }
-  await action("Archive");await click(".archive-launcher");
-  await click(".archive-dialog .mr-disclosure:last-child .mr-menu summary");
+  await l(".wp-tools select").selectOption("");
+  await click(".wp-detail-heading .mr-menu summary");
+  await l(".wp-detail-heading .mr-menu").getByRole("button",{name:"Archive",exact:true}).click();
+  await click(".archive-launcher");
+  await click(".archive-dialog .mr-disclosure .mr-menu summary");
   await click(".mr-menu[open] button:text-is('Restore')");
   assert.equal(await p.evaluate(()=>state.projects.filter(x=>!x.archived).length),7);
+  await click(".archive-dialog-heading button");
   await route("Quick notes");await settle(p);
   for(const t of ["First","Second"]){
     await l(".pl-editor input").fill(t);await l(".pl-editor textarea").fill("A thought");await click(".pl-editor [type=submit]");
@@ -350,5 +352,37 @@ test("Woodland Tasks keeps illustrated equal panels and independent scrolling on
   await panels.last().locator(".bre-quadrant-add input").fill("Mobile task");
   await panels.last().locator(".bre-quadrant-add input").press("Enter");
   assert.equal(await panels.last().locator(".bre-task-title").innerText(),"Mobile task");
+ }finally{await context.close()}
+});
+
+
+test("Woodland Projects empty state, selected detail, checklist, search and responsive layout",async()=>{
+ const {page:p,context}=await open();try{
+  await p.evaluate(()=>{state.projects=[];go("Projects")});await settle(p);
+  assert.equal(await p.locator(".wp-project-row").count(),0);
+  assert.equal(await p.locator(".wp-empty h3").innerText(),"No projects yet");
+  await p.waitForFunction(()=>[...document.querySelectorAll(".woodland-projects img")].every(i=>i.complete&&i.naturalWidth>0));
+  await p.locator(".wp-tools .primary").click();
+  await p.locator(".mr-dialog [name=title]").fill("Test project");
+  await p.locator(".mr-dialog [name=notes]").fill("Existing notes");
+  await p.locator(".mr-dialog [name=progress]").fill("20");
+  await p.locator(".mr-dialog [type=submit]").click();
+  assert.equal(await p.locator(".wp-detail-heading h2").innerText(),"Test project");
+  for(const title of ["First step","Second step","Third step"]){
+   await p.locator(".wp-add-step").click();
+   await p.locator(".mr-dialog [name=title]").fill(title);
+   await p.locator(".mr-dialog [type=submit]").click();
+  }
+  await p.getByRole("checkbox",{name:"Complete First step"}).check();
+  assert.equal(await p.locator(".wp-detail-progress progress").getAttribute("value"),"33");
+  assert.equal(await p.evaluate(()=>state.projects[0].progress),20);
+  assert.equal(await p.locator(".wp-notes").innerText(),"Existing notes");
+  await p.getByRole("searchbox",{name:"Search projects"}).fill("missing");
+  assert.equal(await p.locator(".wp-empty h3").innerText(),"No matching projects");
+  await p.getByRole("searchbox",{name:"Search projects"}).fill("");
+  await p.setViewportSize({width:390,height:844});await settle(p);
+  assert.ok(await p.locator(".wp-grid").evaluate(el=>el.children[1].getBoundingClientRect().top>el.children[0].getBoundingClientRect().top));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await p.locator(".wp-step input:checked").count(),1);
  }finally{await context.close()}
 });
