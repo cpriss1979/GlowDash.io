@@ -26,7 +26,7 @@ body[data-glow-page="Bible"] #content:has(>.sanctuary) {
    Reserve only the top/bottom space needed by the existing global controls. */
 body[data-glow-page="Bible"] {
   --sn-canvas:radial-gradient(ellipse at 46% 18%,#fff9ed99,transparent 58%),radial-gradient(ellipse at bottom left,#ddc9a733,transparent 58%),linear-gradient(130deg,#eee2cf,#fff7e7 45%,#e9dcc7);
-  --sn-top:max(76px,calc(var(--profile-plaque-width,260px) / 3.35 + 18px));
+  --sn-top:16px;
   --sn-bottom:max(68px,calc(var(--woodland-book-width,150px) * .667 + 14px + env(safe-area-inset-bottom,0px)));
   background:var(--sn-canvas)!important;
 }

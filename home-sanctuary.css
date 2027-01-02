@@ -13,18 +13,39 @@
 }
 @layer aurora {
   body.glow-redesign #content .gh-sanctuary{position:relative;display:block;min-height:100dvh;width:100%;padding:0!important;background:var(--sanctuary-image,transparent) center/cover no-repeat!important;isolation:isolate}
-  /* Peter remains decorative and independently positioned. */
+  /* Independent, responsive storybook art; only the portrait is interactive. */
   body.glow-redesign #content .gh-sanctuary>.gh-forest-peter{
     position:absolute!important;bottom:var(--forest-ground,8px)!important;
-    width:auto!important;height:auto!important;object-fit:contain;
-    max-width:none!important;max-height:none!important;
-    box-shadow:none!important;border:0!important;background:transparent!important;margin:0!important;padding:0!important;
-    pointer-events:none!important;user-select:none;z-index:1;
+    left:calc(var(--forest-rabbit-height) * .15)!important;
+    width:min(45vw,calc(var(--forest-rabbit-height) * .99))!important;
+    height:auto!important;aspect-ratio:1122/1402;
+    container-type:inline-size;pointer-events:none;user-select:none;z-index:3;
+    background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;
   }
-  body.glow-redesign #content .gh-sanctuary>.gh-forest-peter{
-    left:calc(var(--forest-rabbit-height) * .17)!important;
-    height:var(--forest-rabbit-height)!important;aspect-ratio:1144/1375;
+  .gh-forest-peter>.peter-profile-art{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;border:0!important;box-shadow:none!important;background:none!important;margin:0!important;padding:0!important;pointer-events:none}
+  .gh-forest-peter>.peter-profile-photo{
+    position:absolute!important;left:26.6%;top:51.8%;width:20.4%!important;height:auto!important;aspect-ratio:1;
+    display:grid!important;place-items:center;pointer-events:auto;cursor:pointer;overflow:hidden;
+    border:0!important;border-radius:50%!important;padding:0!important;margin:0!important;min-height:0!important;
+    clip-path:polygon(0 0,100% 0,100% 100%,42% 100%,34% 82%,26% 69%,12% 62%,0 62%);
+    background:#f8edda!important;color:#204d34!important;box-shadow:none!important;
   }
+  .peter-profile-photo :is(img,span){width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:grid;place-items:center;border:none!important;margin:0!important;padding:0!important;font:700 7cqw Georgia,serif!important;color:#204d34!important}
+  .peter-profile-photo svg{width:60%;height:60%}
+  .peter-profile-photo [hidden]{display:none!important}
+  .peter-profile-photo:focus-visible{outline:3px solid #204d34!important;outline-offset:-4px}
+  .peter-profile-details{
+    position:absolute;left:54%;top:47%;width:29%;height:19%;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;gap:1.5cqw;text-align:center;transform:rotate(-8deg);
+    color:#204d34!important;line-height:1;pointer-events:none;
+  }
+  .peter-profile-details>*{max-width:100%;color:inherit!important;white-space:nowrap;text-shadow:none!important}
+  .peter-profile-name{font:700 6cqw/1.1 RoseScript,Georgia,serif!important;overflow:hidden;text-overflow:ellipsis}
+  .peter-profile-date{font:600 3.5cqw/1.1 Georgia,serif!important}
+  .peter-profile-time{font:600 4.2cqw/1.1 Georgia,serif!important;font-variant-numeric:tabular-nums}
+  .peter-profile-greeting{position:absolute;left:36%;top:71%;width:37%;height:6%;display:grid;place-items:center;text-align:center;transform:rotate(-8deg);color:#204d34!important;font:700 4.1cqw/1 Georgia,serif!important;white-space:nowrap;text-shadow:none!important}
+  @media(max-width:600px){body.glow-redesign #content .gh-sanctuary>.gh-forest-peter{width:min(65vw,39dvh)!important;left:calc(var(--forest-rabbit-height) * .10)!important}}
+  @media print{.gh-forest-peter{display:none!important}}
   .gh-sanctuary .gh-heading{position:absolute;z-index:5}
   .gh-sanctuary .gh-sanctuary-water{position:absolute;left:24%;right:10%;top:69%;bottom:5%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 17% 86%,transparent)}
   .gh-sanctuary-water::before,.gh-sanctuary-water::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#fff 0 1px,transparent 2px),radial-gradient(circle,#e9f6ff 0 1.5px,transparent 3px);background-size:87px 59px,139px 91px;opacity:0}
@@ -37,7 +58,7 @@
 /* Home-only layout canvas. Keep the profile, menu and reserved guide space;
    use the existing card artwork and theme tokens for shortcuts. */
 body.glow-redesign #content .gh-sanctuary .gh-layout-area {
-  position:absolute;top:94px;right:16px;bottom:16px;left:calc(var(--guide,0px) + 12px);
+  position:absolute;top:16px;right:64px;bottom:12px;left:12px;
   display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;z-index:2;
 }
 .gh-sanctuary .gh-layout-viewport {
@@ -83,11 +104,11 @@ body.glow-redesign #content .gh-sanctuary .gh-shortcut :is(.gh-shortcut-tools bu
 .gh-sanctuary .gh-shortcut-resize {position:absolute;right:4px;bottom:3px;z-index:1;cursor:nwse-resize;touch-action:none;user-select:none}
 @media(max-width:600px){
   body.glow-redesign #content .gh-sanctuary .gh-layout-area {
-    top:120px;left:12px;right:12px;bottom:calc(var(--guide,140px) + 8px);
+    top:58px;left:12px;right:12px;bottom:12px;
   }
 }
 @media(max-width:600px) and (max-height:500px){
-  body.glow-redesign #content .gh-sanctuary .gh-layout-area {top:84px;bottom:12px;left:calc(var(--guide,0px) + 8px)}
+  body.glow-redesign #content .gh-sanctuary .gh-layout-area {top:58px;bottom:12px;left:12px}
 }
 
 /* Home-only diamond and independently styled shortcuts. The smaller jewel
@@ -196,66 +217,3 @@ body.glow-redesign #content .gh-sanctuary .gh-shortcut :is(.gh-shortcut-tools bu
  }
 }
 
-/* Sanctuary only: keep the live identity controls over the approved locket art.
-   All positions reference the original 1672 × 941 artwork, not a stretched frame. */
-@layer fairy {
-  body.fairy-shell[data-glow-page="Overview"] {
-    --sanctuary-locket-width:min(calc(var(--guide) * 1.16),470px,55dvh);
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile {
-    width:var(--sanctuary-locket-width)!important;
-    aspect-ratio:1672/941!important;height:auto!important;
-    left:calc(6px - var(--sanctuary-locket-width) * .09)!important;top:5px!important;
-    background:url(assets/enchanted-forest/sanctuary-heart-locket.webp) center/contain no-repeat!important;
-    border:0!important;border-radius:0!important;box-shadow:none!important;
-    filter:none!important;overflow:visible!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile::before,
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile::after {
-    content:none!important;display:none!important;
-  }
-  /* The clear opening in the left half is well inside the rim and flowers. */
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .dashboard-profile-avatar {
-    left:18.8%!important;top:23.9%!important;width:19.14%!important;height:34.0%!important;
-    aspect-ratio:1!important;border:0!important;border-radius:50%!important;
-    background:#e5dfd7!important;overflow:hidden!important;
-    box-shadow:none!important;pointer-events:auto!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .dashboard-profile-avatar :is(img,svg) {
-    width:100%!important;height:100%!important;object-fit:cover!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile > button:nth-child(2) {
-    left:47.2%!important;top:30.6%!important;width:21.5%!important;height:10.2%!important;
-    color:#213c2d!important;font:700 clamp(10px,4.25cqw,21px)/1.1 RoseScript,Georgia,serif!important;
-    background:transparent!important;text-shadow:none!important;
-    pointer-events:auto!important;text-align:center!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .date-blessing {
-    left:47.2%!important;top:41.5%!important;width:21.5%!important;height:17.3%!important;
-    display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-    align-items:center!important;gap:2px!important;background:transparent!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .date-blessing :is(#date,#digitalClock) {
-    font:600 clamp(8px,3.0cqw,14px)/1.15 Georgia,serif!important;
-    color:#263b2d!important;text-shadow:none!important;background:transparent!important;
-    text-align:center!important;white-space:normal!important;
-  }
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile #digitalClock {font-weight:700!important}
-  /* Follow the upward slope of the key's unadorned shaft. */
-  body.fairy-shell[data-glow-page="Overview"] .fairy-profile .fairy-greeting {
-    left:54.65%!important;top:77.0%!important;width:16.9%!important;height:4.5%!important;
-    transform:rotate(-11.8deg)!important;
-    color:#293b2e!important;font:700 clamp(6px,2.45cqw,12px)/1 Georgia,serif!important;
-    white-space:nowrap!important;background:transparent!important;text-shadow:none!important;
-    display:grid!important;place-items:center;text-align:center!important;pointer-events:none!important;
-  }
-  @media(max-width:600px) and (min-height:501px) {
-    body.fairy-shell[data-glow-page="Overview"] {
-      --sanctuary-locket-width:min(calc(100vw - 20px),320px);
-    }
-    /* Reserve just enough space for the taller locket, without moving saved shortcuts. */
-    body.fairy-shell[data-glow-page="Overview"] #content .gh-sanctuary .gh-layout-area {
-      top:max(120px,calc(var(--sanctuary-locket-width) * 941 / 1672 + 10px))!important;
-    }
-  }
-}

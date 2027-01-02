@@ -386,7 +386,7 @@
   function applyClockColors() {
     const colors = prefs().clockColors || {};
     clockStyle.textContent = clockFields.filter(([id]) => hex(colors[id]))
-      .map(([id]) => 'html body .date-blessing #' + id + ' { color: ' + colors[id] + ' !important; }')
+      .map(([id]) => 'html body .peter-profile-' + (id==='digitalClock'?'time':'date') + ' { color: ' + colors[id] + ' !important; }')
       .join('\n');
   }
 

@@ -184,38 +184,10 @@
   old.hidden=true;
   old.inert=true;
   old.querySelectorAll("#railToggle,#mobileNavToggle,.approved-search,#dashboardFocusShortcut").forEach(control=>control.remove());
-  const profile=document.createElement('div');
-  profile.className='fairy-profile';
-  const avatar=old.querySelector('.dashboard-profile-avatar');
-  const name=button('',()=>DashboardProfile.open());
-  const clock=old.querySelector('.glow-header-clock');
-  // Reuse the existing live, timezone-aware profile greeting rather than
-  // baking any identity or time into the decorative frame.
-  const greeting=document.createElement('span');
-  greeting.className='fairy-greeting';
-  const greetingSource=document.getElementById('dashboardGreeting');
-  function sanctuaryGreeting(date=new Date()){
-    const hour=date.getHours();
-    return hour<5||hour>=21?'Good night':hour<12?'Good morning':'Good evening';
-  }
-  function refreshGreeting(){
-    if(page==='Overview'){
-      greeting.textContent=sanctuaryGreeting();
-      return;
-    }
-    const salutation=greetingSource?.textContent?.split('\n')[0]?.trim();
-    greeting.textContent=salutation?salutation.replace(/,?$/,','):'Welcome,';
-  }
-  profile.append(avatar,name,clock,greeting);
-  if(greetingSource)new MutationObserver(refreshGreeting).observe(greetingSource,{childList:true,characterData:true,subtree:true});
-  refreshGreeting();
   const books=createNavigation();
-  document.body.append(profile,books.nav,books.menu);
+  document.body.append(books.nav,books.menu);
   document.body.classList.add('fairy-shell');
   function refresh(){
-    refreshName();
-    // Refresh immediately when switching between Sanctuary's local clock and interior pages.
-    updateDashboardClock();
     books.close();
     // A single fixed launcher uses the same viewport-relative alignment on every page.
     if(books.nav.parentNode!==document.body)document.body.append(books.nav);
@@ -227,8 +199,5 @@
     refresh();
     return result;
   };
-  addEventListener('dashboard:profile-changed',refreshName);
-  addEventListener('dashboard:data-applied',refreshName);
-  function refreshName(){name.title=name.textContent=DashboardProfile.displayName()||'Profile';refreshGreeting()}
   refresh();
 })();

@@ -3713,9 +3713,9 @@
       Accent: { color: accent },
       "Accent end": { color: prop("--theme-active-end", accent) },
       "Dashboard title": { color: read($("#appPageTitle")).color },
-      Username: { color: read($("#dashboardGreeting")).color },
-      Time: { color: read($("#digitalClock")).color },
-      Date: { color: read($("#date")).color },
+      Username: { color: read($(".peter-profile-name")).color },
+      Time: { color: read($(".peter-profile-time")).color },
+      Date: { color: read($(".peter-profile-date")).color },
       theme: document.body.dataset.dashboardTheme,
     };
   }
@@ -3823,10 +3823,10 @@
         "html body.glow-redesign:is(body,#masterTheme):is(body,#masterColors):is(body,#masterAreas)>main",
         saved.Body,
       ) +
-      rule("html body.glow-redesign .date-blessing #digitalClock", saved.Time) +
-      rule("html body.glow-redesign .date-blessing #date", saved.Date) +
+      rule("html body.glow-redesign .peter-profile-time", saved.Time) +
+      rule("html body.glow-redesign .peter-profile-date", saved.Date) +
       rule("html body.glow-redesign #appPageTitle,html body.glow-redesign #title", saved["Dashboard title"] || saved["Shell text"]) +
-      rule("html body.glow-redesign #dashboardGreeting", saved.Username) +
+      rule("html body.glow-redesign .peter-profile-name", saved.Username) +
       (saved.Accent ? "html body.glow-redesign>aside button.active,html body.glow-redesign>aside button[aria-current=page]{background:linear-gradient(120deg," + safeColor(saved.Accent.color,"#7362ac") + "," + safeColor(saved["Accent end"]?.color,saved.Accent.color) + ")!important}" : "");
   }
   function openThemes() {
