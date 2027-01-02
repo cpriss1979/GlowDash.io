@@ -972,7 +972,7 @@
     const tools=line(tabs(["Day","Week","Month","Year"],mode,v=>{
       if(v===mode)return;
       view=v;pick(v==="Year"?day():selected);
-    }),line(arrow(-1),button("Today",()=>pick(day())),chooser,arrow(1)),button("+ Add event",()=>eventEditor(),true));
+    }),line(arrow(-1),button("Today",()=>{view="Day";pick(day())}),chooser,arrow(1)),button("+ Add event",()=>eventEditor(),true));
     tools.classList.add("pl-tools");
     p.append(tools);
     const periodTitle = mode==="Year" ? String(year) : mode==="Month" ? fmt(selected,{month:"long",year:"numeric"}) : mode==="Week" ? stamp(week)+" – "+stamp(shift(week,6)) : fmt(selected,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
