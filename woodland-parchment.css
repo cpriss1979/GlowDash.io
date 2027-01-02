@@ -1,0 +1,51 @@
+/* Shared interior canvas. Matches Calendar's parchment without changing Calendar.
+   Route names are the app's existing internal names; Free Time is a menu group.
+   Never change containers, modal surfaces, saved themes, or page data here. */
+@layer fairy {
+  body.fairy-shell:not(.fb-account-locked):is(
+    [data-glow-page="Daily priorities"],
+    [data-glow-page="Projects"],
+    [data-glow-page="Habit Tracker"],
+    [data-glow-page="Chores"],
+    [data-glow-page="Quick notes"],
+    [data-glow-page="Brain Dump"],
+    [data-glow-page="Packing Checklist"],
+    [data-glow-page="Wish List"],
+    [data-glow-page="Gift Planner"],
+    [data-glow-page="Meal Planner"],
+    [data-glow-page="Recipes"],
+    [data-glow-page="Exercise"],
+    [data-glow-page="Blog"],
+    [data-glow-page="Time for You"],
+    [data-glow-page="Collections"],
+    [data-glow-page="Badges"]
+  ) {
+    --woodland-parchment-paper:radial-gradient(ellipse at 50% 22%,#fff9ed,transparent 70%),linear-gradient(125deg,#f1e3ce,#fff3df 52%,#e7d8c2);
+    --woodland-parchment-canvas:
+      url(assets/enchanted-forest/scripture/ornaments/upper-left.webp) left top / clamp(85px,13vw,220px) auto no-repeat,
+      url(assets/enchanted-forest/scripture/ornaments/upper-right.webp) right top / clamp(85px,13vw,220px) auto no-repeat,
+      url(assets/enchanted-forest/scripture/ornaments/lower-left.webp) left bottom / clamp(75px,10vw,165px) auto no-repeat,
+      url(assets/enchanted-forest/scripture/ornaments/lower-right.webp) right bottom / clamp(75px,10vw,165px) auto no-repeat,
+      var(--woodland-parchment-paper);
+    background:var(--woodland-parchment-paper)!important;
+
+    /* Fixed background layers are decorative only, never intercept clicks. */
+    & > main:has(#content) {
+      background:var(--woodland-parchment-canvas)!important;
+      background-attachment:fixed!important;
+    }
+    & > main #content {
+      background:transparent!important;
+    }
+
+    /* Remove only the obsolete full-page artwork, not cards or icon sprites. */
+    & #content > :is(.habit-glass,.ocean-thoughts,.my-glow,.fu-palace) {
+      background:transparent!important;
+    }
+    & #content > .ocean-thoughts::before,
+    & #content > .ocean-thoughts::after {
+      background:none!important;
+      box-shadow:none!important;
+    }
+  }
+}

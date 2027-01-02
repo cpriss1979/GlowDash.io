@@ -272,3 +272,54 @@ test("Scripture fills the safe viewport without covering corner navigation",asyn
   assert.equal(await p.locator(".sanctuary").count(),0);
  }finally{await context.close()}
 });
+
+test("shared woodland parchment matches Calendar only on the approved interior routes",async()=>{
+ const {page:p,context}=await open();
+ const included=["Daily priorities","Projects","Habit Tracker","Chores","Quick notes","Brain Dump","Packing Checklist","Wish List","Gift Planner","Meal Planner","Recipes","Exercise","Blog","Time for You","Collections","Badges"];
+ const excluded=["Overview","Finances","Calendar","Bible","Journal","Games","Focus timer","Shopping List","Bookmarks","Sharing"];
+ const navigate=async route=>{
+  await p.getByRole("button",{name:"Page navigation"}).click();
+  await p.locator('.book-navigation-menu [data-route="'+route+'"]').click();
+  await p.waitForFunction(route=>document.body.dataset.glowPage===route,route);
+  await settle(p);
+ };
+ const snapshot=()=>p.evaluate(()=>{
+  const read=el=>{const s=getComputedStyle(el);return [s.backgroundImage,s.backgroundColor,s.backgroundPosition,s.backgroundSize,s.backgroundRepeat,s.backgroundAttachment]};
+  const main=document.querySelector("body > main"),content=document.querySelector("#content");
+  return {body:read(document.body),main:read(main),content:read(content),
+   canvasRoots:[...content.querySelectorAll(":scope > :is(.habit-glass,.ocean-thoughts,.my-glow,.fu-palace)")].map(el=>getComputedStyle(el).backgroundImage),
+   bounds:{left:main.getBoundingClientRect().left,right:main.getBoundingClientRect().right,bottom:main.getBoundingClientRect().bottom,viewport:innerHeight}};
+ });
+ const setEnabled=enabled=>p.evaluate(enabled=>{
+  document.querySelector('link[href*="woodland-parchment.css"]').disabled=!enabled;
+ },enabled);
+ try{
+  for(const size of [{width:1440,height:1000},{width:1920,height:1080},{width:390,height:844}]){
+   await p.setViewportSize(size);
+   await navigate("Calendar");
+   const reference=await snapshot();
+   for(const corner of ["upper-left","upper-right","lower-left","lower-right"]){
+    assert.ok(reference.main[0].includes(corner+".webp"),corner);
+   }
+   for(const route of included){
+    await navigate(route);
+    const actual=await snapshot();
+    assert.deepEqual(actual.body,reference.body,route+" body");
+    assert.deepEqual(actual.main,reference.main,route+" canvas");
+    assert.equal(actual.content[0],"none",route+" content image");
+    assert.equal(actual.content[1],"rgba(0, 0, 0, 0)",route+" content color");
+    assert.ok(actual.canvasRoots.every(image=>image==="none"),route+" old canvas");
+    assert.ok(actual.bounds.left<=1&&actual.bounds.right>=size.width-1&&actual.bounds.bottom>=actual.bounds.viewport-1,route+" viewport");
+    await p.getByRole("button",{name:"Page navigation"}).waitFor({state:"visible"});
+    await p.locator(".sticky-launcher").waitFor({state:"visible"});
+   }
+   for(const route of excluded){
+    await navigate(route);
+    const enabled=await snapshot();
+    await setEnabled(false);await settle(p);
+    assert.deepEqual(await snapshot(),enabled,route+" must remain unchanged");
+    await setEnabled(true);await settle(p);
+   }
+  }
+ }finally{await context.close()}
+});
