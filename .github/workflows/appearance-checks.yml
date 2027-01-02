@@ -53,3 +53,12 @@ jobs:
           node --check dashboard-personalize.js
           node --check home-redesign.js
           node --test tests/appearance-browser.test.mjs tests/home-browser.test.mjs
+
+      - name: Upload isolated visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: woodland-storybook-visual-review
+          path: storybook-review/*.png
+          if-no-files-found: ignore
+          retention-days: 7

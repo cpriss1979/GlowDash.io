@@ -52,10 +52,9 @@ test('Home scene and book navigation work without changing records',async()=>{
     await page.mouse.click(1438,2);
     assert.equal(await page.locator('.book-navigation-menu').evaluate(el=>el.matches(':popover-open')),false);
     await page.getByRole('button',{name:'Page navigation'}).click();
-    await page.locator('.book-navigation-menu').getByRole('button',{name:'Planning',exact:true}).click();
-    await page.locator('.book-navigation-menu').getByRole('button',{name:'Back to books'}).click();
     assert.equal(await page.locator('.woodland-book-row').count(),7);
-    await page.locator('.book-navigation-menu').getByRole('button',{name:'Planning',exact:true}).click();
+    assert.equal(await page.locator('.storybook-left .woodland-book-row').count(),4);
+    assert.equal(await page.locator('.storybook-right .woodland-book-row').count(),3);
     await page.locator('.book-navigation-menu').getByRole('button',{name:'Calendar',exact:true}).click();
     assert.equal(await page.locator('body').getAttribute('data-glow-page'),'Calendar');
     assert.equal(await page.locator('.book-navigation-menu').evaluate(element=>element.matches(':popover-open')),false);
@@ -82,10 +81,10 @@ test('Forest artwork fits the Home guide area and stays independent of wallpaper
       }
       assert.ok(Math.abs(rabbit.width/rabbit.height-1144/1375)<.03);
       assert.ok(Math.abs(stack.width/stack.height-1536/1024)<.03);
-      assert.ok(Math.abs(stack.x-scene.x)<2);
+      assert.ok(Math.abs(stack.x-4)<2);
       assert.ok(rabbit.x>stack.x);
       assert.ok(Math.abs(rabbit.y+rabbit.height-scene.y-scene.height+8)<2);
-      assert.ok(stack.y+stack.height<=rabbit.y+rabbit.height+1);
+      assert.ok(Math.abs(stack.y+stack.height-(height-6))<2);
       assert.ok(nav.width>=44&&Math.abs(nav.width-stack.width)<2);
       assert.ok(nav.x>=0&&nav.x+nav.width<=width+1&&nav.y>=0&&nav.y+nav.height<=height+1);
       assert.ok(rabbit.x+rabbit.width*.917<=width+1);
@@ -116,8 +115,8 @@ test('Forest artwork fits the Home guide area and stays independent of wallpaper
     await page.evaluate(()=>go('Calendar'));
     assert.equal(await peter.count(),0);assert.equal(await books.count(),1);
     assert.equal(await page.locator('.fairy-global,.gh-fairy-nav').count(),0);
-    assert.ok((await trigger.boundingBox()).width<before[1].width);
-    assert.ok((await trigger.boundingBox()).width<=116.1);
+    const interior=await books.boundingBox();
+    for(const key of ['x','y','width','height'])assert.ok(Math.abs(interior[key]-before[1][key])<2);
     assert.equal(await page.locator('.archive-launcher').isVisible(),false);
     assert.deepEqual(errors,[]);
   }finally{await context.close()}
@@ -336,4 +335,58 @@ test('Quick Notes and account settings remain reachable in desktop and mobile lo
       assert.deepEqual(errors,[]);
     }finally{await context.close()}
   }
+});
+
+test('Storybook links open every original destination and artwork stays scoped',async()=>{
+  const {context,page,errors}=await open();
+  try {
+    const trigger=page.getByRole('button',{name:'Page navigation'});
+    const book=page.locator('#bookNavigationMenu');
+    const stack=page.locator('.book-stack-trigger img');
+    const original=await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions}));
+    const baseline=await stack.boundingBox();
+    await trigger.click();
+    assert.equal(await book.locator('.woodland-cover').count(),0);
+    assert.match(await book.evaluate(el=>getComputedStyle(el).backgroundImage),/open-storybook\.webp/);
+    assert.doesNotMatch(await book.evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/hostess/);
+    const destinations=await book.locator('[data-route]').evaluateAll(els=>els.map(el=>el.dataset.route));
+    assert.equal(destinations.length,new Set(destinations).size);
+    assert.ok(destinations.length>=24);
+    await fs.mkdir(path.join(root,'storybook-review'),{recursive:true});
+    await page.screenshot({path:path.join(root,'storybook-review/navigation-desktop.png')});
+    await page.keyboard.press('Escape');
+    for(const route of destinations) {
+      await trigger.click();
+      const link=book.locator('[data-route='+JSON.stringify(route)+']');
+      await link.click();
+      assert.equal(await page.evaluate(()=>document.body.dataset.glowPage),route);
+      assert.equal(await book.isVisible(),false);
+      const box=await stack.boundingBox();
+      for(const key of ['x','y','width','height'])assert.ok(Math.abs(box[key]-baseline[key])<2,route+' '+key);
+    }
+    await trigger.click();
+    await book.locator('[data-action="Settings"]').click();
+    const settings=page.locator('#appSettings[open]');
+    await settings.waitFor();
+    assert.match(await settings.evaluate(el=>getComputedStyle(el).backgroundImage),/settings-cottage/);
+    assert.match(await settings.evaluate(el=>getComputedStyle(el,'::after').backgroundImage),/hostess/);
+    await page.screenshot({path:path.join(root,'storybook-review/settings-desktop.png')});
+    await settings.locator('#appSettingsClose').click();
+    await page.evaluate(()=>go('Overview'));
+    await page.getByRole('button',{name:'Quick Notes',exact:true}).click();
+    const tray=page.locator('.sticky-tray[open]');
+    await tray.waitFor();
+    assert.doesNotMatch(await tray.evaluate(el=>getComputedStyle(el).backgroundImage+getComputedStyle(el,'::after').backgroundImage),/hostess|walking-peter|settings-cottage/);
+    await page.screenshot({path:path.join(root,'storybook-review/notes-desktop.png')});
+    await tray.evaluate(el=>el.close());
+    await page.setViewportSize({width:390,height:844});
+    await trigger.click();
+    assert.equal(await book.locator('.woodland-book-row').count(),7);
+    await page.screenshot({path:path.join(root,'storybook-review/navigation-mobile.png')});
+    await book.locator('[data-action="Settings"]').click();
+    await settings.waitFor();
+    await page.screenshot({path:path.join(root,'storybook-review/settings-mobile.png')});
+    await settings.locator('#appSettingsClose').click();
+    assert.equal(await page.evaluate(()=>JSON.stringify({events:state.events,notes:state.notes,transactions:state.transactions})),original);
+  }finally{await context.close()}
 });
