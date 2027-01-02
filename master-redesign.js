@@ -975,6 +975,8 @@
     }),line(arrow(-1),button("Today",()=>pick(day())),chooser,arrow(1)),button("+ Add event",()=>eventEditor(),true));
     tools.classList.add("pl-tools");
     p.append(tools);
+    const periodTitle = mode==="Year" ? String(year) : mode==="Month" ? fmt(selected,{month:"long",year:"numeric"}) : mode==="Week" ? stamp(week)+" – "+stamp(shift(week,6)) : fmt(selected,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+    p.append(node("h2",periodTitle,"pl-period-title"));
     const eventsOn=d=>data("events").filter(x=>repeatsOn(x,d)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
     const untimed=x=>x.allDay||!x.time;
     function eventButton(x){
@@ -991,10 +993,14 @@
           box.append(node("strong",fmt(localDate(first),{month:"long",year:"numeric"})));
           grid.append(box);
         }
-        box.style.setProperty("--weeks",mini?6:Math.ceil((offset+count)/7));
+        box.style.setProperty("--weeks",6);
         days.forEach(d=>box.append(node("b",mini?d.slice(0,2):d)));
-        for(let j=1-offset;j<=count;j++){
-          if(j<1){box.append(node("span"));continue}
+        for(let j=1-offset;j<= (mini?count:42-offset);j++){
+          if(j<1||j>count){
+            const filler=mini?node("span"):node("span",new Date(year,i,j).getDate(),"pl-adjacent-date");
+            filler.setAttribute("aria-hidden","true");
+            box.append(filler);continue
+          }
           const d=localDate(new Date(year,i,j)), items=eventsOn(d);
           const cell=mini?node("span",j):button("",()=>{view="Day";pick(d)});
           if(!mini){

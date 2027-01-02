@@ -232,3 +232,31 @@ test("Shared titles, transparent text and protected menu interactions",async()=>
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 });
+
+test("Woodland Calendar displays uniform monthly tiles and responsive year, week and day views",async()=>{
+ const {page:p,context}=await open();
+ try{
+  await p.evaluate(()=>go("Calendar"));await settle(p);
+  const mode=name=>p.locator(".pl-tools").getByRole("button",{name,exact:true}).click();
+  await mode("Year");await p.locator(".pl-date input").fill("2028");await p.keyboard.press("Tab");await settle(p);
+  assert.equal(await p.locator(".pl-year>button").count(),12);
+  assert.equal(await p.locator(".pl-year").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),4);
+  await p.locator(".pl-year>button").nth(1).click();await settle(p);
+  const cells=p.locator(".pl-month>:is(button,.pl-adjacent-date)");
+  assert.equal(await cells.count(),42);
+  assert.equal(await p.locator(".pl-month>button").count(),29);
+  assert.match(await p.locator("main").evaluate(el=>getComputedStyle(el).backgroundImage),/scripture\/ornaments\/upper-left/);
+  for(const [width,height] of [[1440,1000],[390,844]]){
+   await p.setViewportSize({width,height});await settle(p);
+   const boxes=await cells.evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return [r.width,r.height]}));
+   assert.ok(boxes.every(([w,h])=>Math.abs(w-boxes[0][0])<1&&Math.abs(h-boxes[0][1])<1));
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  await p.setViewportSize({width:1440,height:1000});await mode("Week");await settle(p);
+  assert.equal(await p.locator(".pl-week>button").count(),7);
+  await mode("Day");await settle(p);
+  assert.equal(await p.locator(".pl-calendar>h3").count(),2);
+  await mode("Month");await settle(p);
+  assert.equal(await cells.count(),42);
+ }finally{await context.close()}
+});
