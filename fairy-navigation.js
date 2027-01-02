@@ -175,7 +175,12 @@
       visit('Games');
       document.getElementById('glowRelaxTab')?.click();
     }));
-    if(links.childElementCount)document.getElementById('content').prepend(links);
+    if(links.childElementCount){
+      // The approved Tasks header contains its existing switcher; other routes keep their original mount.
+      const taskHeader=page==='Daily priorities'?document.querySelector('#content > .bre-board > .bre-board-heading'):null;
+      if(taskHeader)taskHeader.insertBefore(links,taskHeader.querySelector('label'));
+      else document.getElementById('content').prepend(links);
+    }
   }
   window.BookNavigation={categories,destinations,routesFor,createNavigation};
   // Some older renderers use the original nodes as mounts for route metadata.

@@ -323,3 +323,32 @@ test("shared woodland parchment matches Calendar only on the approved interior r
   }
  }finally{await context.close()}
 });
+
+test("Woodland Tasks keeps illustrated equal panels and independent scrolling on desktop and mobile",async()=>{
+ const {page:p,context}=await open();
+ try{
+  await p.evaluate(()=>{state.priorities=[];go("Daily priorities")});await settle(p);
+  const panels=p.locator(".bre-quadrant");
+  assert.equal(await panels.count(),4);
+  assert.equal(await p.locator(".bre-task").count(),0);
+  assert.equal(await p.locator(".bre-board-heading .fairy-related button[aria-current=page]").innerText(),"Tasks");
+  await p.waitForFunction(()=>[...document.querySelectorAll(".bre-quadrant img")].length===8 && [...document.querySelectorAll(".bre-quadrant img")].every(i=>i.complete&&i.naturalWidth>0));
+  const sizes=await panels.evaluateAll(els=>els.map(el=>({w:el.offsetWidth,h:el.offsetHeight})));
+  assert.ok(sizes.every(s=>Math.abs(s.w-sizes[0].w)<=1&&Math.abs(s.h-sizes[0].h)<=1));
+  const doPanel=panels.first(),input=doPanel.locator(".bre-quadrant-add input");
+  for(let i=0;i<18;i++){await input.fill("Task "+i+" "+"long text ".repeat(12));await input.press("Enter")}
+  assert.ok(await doPanel.locator(".bre-quadrant-items").evaluate(el=>el.scrollHeight>el.clientHeight&&getComputedStyle(el).overflowY==="auto"));
+  assert.ok(await doPanel.locator(".bre-quadrant-add").isVisible());
+  assert.equal(JSON.parse(await p.evaluate(()=>window.savedAppearance)).priorities.length,18);
+  await p.getByRole("button",{name:"Projects",exact:true}).first().click();
+  await p.getByRole("button",{name:"Tasks",exact:true}).first().click();await settle(p);
+  assert.equal(await p.locator(".bre-task").count(),18);
+  await p.setViewportSize({width:390,height:844});await settle(p);
+  assert.ok(await panels.evaluateAll(els=>els.every((el,i)=>i===0||el.getBoundingClientRect().top>els[i-1].getBoundingClientRect().top)));
+  assert.equal(await p.locator(".bre-quadrant-axis:visible").count(),4);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await panels.last().locator(".bre-quadrant-add input").fill("Mobile task");
+  await panels.last().locator(".bre-quadrant-add input").press("Enter");
+  assert.equal(await panels.last().locator(".bre-task-title").innerText(),"Mobile task");
+ }finally{await context.close()}
+});
