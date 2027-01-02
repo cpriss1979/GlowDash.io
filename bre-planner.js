@@ -57,8 +57,20 @@
         quadrant.dataset.quadrant=key;
         const title=node('h3',name);title.id='bre-matrix-'+key;
         quadrant.setAttribute('aria-labelledby',title.id);
-        quadrant.append(title,node('p',description,'bre-quadrant-description'));
-        PlannerGlass.decorate(quadrant,i,name);
+        // Keep the signature-card marker so global themes cannot override the approved art.
+        quadrant.classList.add('pl-glass','pl-tone'+i);
+        const art=(suffix,className)=>{
+          const img=node('img',undefined,className);
+          img.src='assets/enchanted-forest/tasks/'+key+suffix+'.png';
+          img.alt='';img.setAttribute('aria-hidden','true');img.draggable=false;
+          return img;
+        };
+        const head=node('div',undefined,'bre-quadrant-header');
+        const copy=node('div',undefined,'bre-quadrant-copy');
+        const axis=node('small',(i<2?'Important':'Not important')+' · '+(i%2===0?'Urgent':'Not urgent'),'bre-quadrant-axis');
+        copy.append(axis,title,node('p',description,'bre-quadrant-description'));
+        head.append(art('','bre-quadrant-icon'),copy,art('-corner','bre-quadrant-corner'));
+        quadrant.append(head);
         const rows=node('div',undefined,'bre-quadrant-items');
         const effectiveQuadrant=task=>quadrants.some(([id])=>id===task.quadrant)?task.quadrant:'do';
         for(const task of state.priorities.filter(item=>(showCompleted||!item.done)&&effectiveQuadrant(item)===key)){

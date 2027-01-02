@@ -1,0 +1,218 @@
+/* Approved Tasks stationery — signature page only. The existing parchment,
+   corner launchers, related links and task handlers remain shared. */
+@layer fairy {
+  body.fairy-shell:not(.fb-account-locked)[data-glow-page="Daily priorities"] {
+    --task-ink:#203d28;
+    --task-plum:#6c204d;
+    --task-ivory:#fffaf0;
+    --task-rule:#798568;
+    --task-top:16px;
+    --task-safe:max(88px,calc(var(--woodland-book-width,150px) * .667 + 24px + env(safe-area-inset-bottom,0px)));
+    --task-gap:clamp(8px,1vw,16px);
+
+    & > main:has(#content>.bre-board) {
+      padding:var(--task-top) clamp(16px,3vw,56px) var(--task-safe)!important;
+    }
+    & #content:has(>.bre-board) {
+      display:block!important;width:100%!important;max-width:none!important;
+      margin:0!important;padding:0!important;
+      height:calc(100dvh - var(--task-top) - var(--task-safe))!important;
+      max-height:calc(100dvh - var(--task-top) - var(--task-safe))!important;
+      min-height:0!important;overflow:auto!important;
+      border:0!important;box-shadow:none!important;scroll-padding:12px;
+    }
+    & .bre-board {
+      display:flex!important;flex-direction:column;
+      width:100%!important;max-width:none!important;
+      height:100%;min-height:535px;
+      padding:4px 4px 8px!important;margin:0!important;
+      background:none!important;border:0!important;box-shadow:none!important;
+      font-family:Georgia,"Times New Roman",serif!important;color:var(--task-ink)!important;
+      color-scheme:light;box-sizing:border-box;
+    }
+    & .bre-board-heading {
+      display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+      align-items:center;gap:12px;
+      margin:0 0 7px!important;padding:3px 0 5px;
+      flex:none;
+    }
+    & .bre-board-heading h2 {
+      font:700 clamp(25px,3.1vw,43px)/1.12 Georgia,serif!important;
+      margin:0!important;color:var(--task-ink)!important;background:none!important;
+      text-shadow:none!important;
+    }
+    & .bre-board-heading .fairy-related {
+      grid-column:2;display:flex!important;gap:8px!important;
+      flex-wrap:nowrap;margin:0!important;justify-content:center!important;
+    }
+    & .bre-board-heading .fairy-related button {
+      font:700 clamp(17px,1.8vw,27px)/1.15 Georgia,serif!important;
+      background:linear-gradient(#fff1e7,#f5e1e1)!important;
+      color:#54233d!important;border:3px double #d3b9ab!important;
+      border-radius:999px!important;padding:8px clamp(19px,3.2vw,42px)!important;
+      box-shadow:0 2px 4px #583c2640,inset 0 1px 2px #fff!important;
+      min-height:42px!important;text-shadow:none!important;white-space:nowrap;
+    }
+    & .bre-board-heading .fairy-related button[aria-current="page"] {
+      background:linear-gradient(#8e3566,#622047)!important;color:#fffaf0!important;
+      border-color:#d6c3a0!important;text-shadow:none!important;
+    }
+    & .bre-board-heading label {
+      justify-self:end;display:flex!important;align-items:center;gap:8px;
+      margin:0!important;color:var(--task-ink)!important;background:none!important;
+      font:400 clamp(15px,1.55vw,21px)/1.3 Georgia,serif!important;white-space:nowrap;
+    }
+    & .bre-board input[type="checkbox"] {
+      appearance:auto!important;accent-color:#536f42;
+      width:21px!important;height:21px!important;min-width:21px!important;
+      min-height:21px!important;margin:0!important;cursor:pointer;
+    }
+    & .bre-board-grid {
+      display:grid!important;flex:1;min-height:0;
+      grid-template-columns:clamp(34px,3.5vw,54px) repeat(2,minmax(0,1fr))!important;
+      grid-template-rows:auto repeat(2,minmax(215px,1fr))!important;
+      gap:var(--task-gap)!important;
+      align-items:stretch;
+      background:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;
+    }
+    & .bre-axis-top {
+      display:flex!important;align-items:center;justify-content:center;gap:clamp(6px,1vw,16px);
+      padding:2px 8px!important;background:none!important;border:0!important;box-shadow:none!important;
+      font:700 clamp(19px,2.05vw,30px)/1.2 Georgia,serif!important;
+      color:var(--task-ink)!important;white-space:nowrap;
+    }
+    & .bre-axis-top::before,& .bre-axis-top::after {
+      content:"";flex:1;min-width:8px;height:24px;
+      background:url("assets/enchanted-forest/tasks/do-corner.png") right center/24px 24px no-repeat,linear-gradient(90deg,transparent,#8c9769 20%,#8c9769) left center/calc(100% - 22px) 1px no-repeat;pointer-events:none;
+    }
+    & .bre-axis-top::after {transform:scaleX(-1)}
+    & .bre-axis-side {
+      display:flex!important;justify-content:center;align-items:center;align-self:center;
+      width:100%;height:76%;min-height:120px;
+      border:3px double #a4a78c!important;border-radius:24px!important;
+      background:#fff9edcc!important;box-shadow:0 2px 5px #675b3430!important;
+      padding:8px 2px!important;color:var(--task-ink)!important;
+      font:700 clamp(15px,1.5vw,22px)/1.1 Georgia,serif!important;
+      writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;
+    }
+    & .bre-quadrant[data-quadrant="do"] {--task-paper:#e8efcf;--task-wash:#f2f5df;--task-edge:#9fa77a;}
+    & .bre-quadrant[data-quadrant="schedule"] {--task-paper:#fff0cf;--task-wash:#fff6e3;--task-edge:#c5b385;}
+    & .bre-quadrant[data-quadrant="delegate"] {--task-paper:#e2eff6;--task-wash:#f0f6f9;--task-edge:#93a9b4;}
+    & .bre-quadrant[data-quadrant="delete"] {--task-paper:#fbe4df;--task-wash:#fff0eb;--task-edge:#c6a29e;}
+    & .bre-quadrant.pl-glass {
+      display:flex!important;flex-direction:column;min-width:0;min-height:0;
+      position:relative!important;box-sizing:border-box;
+      padding:clamp(10px,1.2vw,18px)!important;
+      background:linear-gradient(125deg,var(--task-wash),var(--task-paper))!important;
+      background-color:var(--task-paper)!important;
+      border:4px double var(--task-edge)!important;border-radius:clamp(16px,1.7vw,26px)!important;
+      box-shadow:0 3px 8px #68594130,inset 0 0 0 2px #fffaf1ba!important;
+      color:var(--task-ink)!important;overflow:visible!important;
+    }
+    & .bre-quadrant.pl-glass::after {content:none!important;display:none!important}
+    & .bre-quadrant-header {
+      flex:none;display:flex;align-items:center;position:relative;gap:clamp(8px,1.1vw,16px);
+      min-height:clamp(78px,11dvh,130px);padding-right:clamp(38px,7vw,104px);
+    }
+    & .bre-quadrant-icon,& .bre-quadrant-corner {
+      display:block;object-fit:contain;pointer-events:none;user-select:none;
+      background:none!important;border:0!important;box-shadow:none!important;
+    }
+    & .bre-quadrant-icon {
+      flex:none;width:clamp(90px,11dvh,130px)!important;height:clamp(90px,11dvh,130px)!important;
+    }
+    & .bre-quadrant-corner {
+      position:absolute;right:-3px;top:-5px;
+      width:clamp(52px,9vw,128px)!important;height:clamp(52px,9vw,128px)!important;
+      object-position:right top;z-index:0;
+    }
+    & .bre-quadrant-copy {position:relative;z-index:1;min-width:0}
+    & .bre-quadrant-copy h3 {
+      font:700 clamp(26px,3vw,42px)/1.08 Georgia,serif!important;
+      margin:0!important;padding:0!important;background:none!important;
+      color:var(--task-ink)!important;text-shadow:none!important;overflow-wrap:anywhere;
+    }
+    & .bre-quadrant-copy .bre-quadrant-description {
+      font:400 clamp(15px,1.5vw,21px)/1.25 Georgia,serif!important;
+      color:var(--task-ink)!important;background:none!important;
+      margin:3px 0 0!important;padding:0!important;text-shadow:none!important;
+    }
+    & .bre-quadrant-axis {display:none}
+    & .bre-quadrant-items {
+      flex:1 1 0;min-height:0;min-width:0;
+      display:flex!important;flex-direction:column;gap:0!important;
+      overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+      scrollbar-width:thin;scrollbar-color:var(--task-edge) transparent;
+      padding:0 3px!important;margin:8px 3px!important;
+      background:repeating-linear-gradient(to bottom,transparent 0 29px,#65715366 29px 30px)!important;
+      border:0!important;
+    }
+    & .bre-task {
+      flex:none;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;
+      align-items:center;gap:8px!important;margin:0!important;
+      padding:5px 3px!important;min-height:42px;
+      background:var(--task-paper)!important;
+      border:0!important;border-bottom:1px solid #65715366!important;border-radius:0!important;
+      box-shadow:none!important;
+    }
+    & .bre-task-title {
+      background:none!important;border:0!important;box-shadow:none!important;
+      color:var(--task-ink)!important;text-shadow:none!important;
+      font:400 clamp(15px,1.35vw,19px)/1.3 Georgia,serif!important;
+      text-align:left!important;white-space:normal!important;overflow-wrap:anywhere;
+      min-width:0;padding:5px 3px!important;
+    }
+    & .bre-task-title.bre-task-done {text-decoration:line-through!important;opacity:.8}
+    & .bre-task-menu summary {
+      color:var(--task-ink)!important;background:none!important;box-shadow:none!important;
+      font:700 20px/1.2 Georgia,serif!important;min-width:35px;min-height:35px;
+      display:grid;place-items:center;list-style:none;
+    }
+    & .bre-quadrant-add {
+      flex:none;display:flex!important;align-items:center;gap:4px!important;
+      min-height:42px!important;margin:0!important;padding:2px 6px!important;
+      background:var(--task-ivory)!important;border:1px solid #a9a18d!important;
+      border-radius:15px!important;box-shadow:0 2px 4px #66543b24,inset 0 0 0 2px #fff!important;
+    }
+    & .bre-quadrant-add :is(input,button) {
+      min-height:38px!important;color:var(--task-ink)!important;
+      background:none!important;box-shadow:none!important;border:0!important;
+      font:400 clamp(16px,1.5vw,21px)/1.3 Georgia,serif!important;
+      margin:0!important;
+    }
+    & .bre-quadrant-add input {flex:1;min-width:0;width:100%;padding:5px!important;}
+    & .bre-quadrant-add input::placeholder {color:#40533b!important;opacity:1!important}
+    & .bre-quadrant-add button {
+      order:-1!important;flex:0 0 38px;min-width:38px!important;padding:0!important;
+      font:700 25px/1 Georgia,serif!important;cursor:pointer;
+    }
+    & .bre-board :is(button,input,summary,select):focus-visible {
+      outline:2px solid #4f6941!important;outline-offset:2px!important;
+    }
+    & .bre-board-heading .fairy-related button:hover,& .bre-task-title:hover {text-decoration:underline}
+    & .bre-board-feedback {position:absolute}
+    @media(max-width:850px) {
+      & .bre-board-heading {grid-template-columns:1fr auto;gap:8px}
+      & .bre-board-heading .fairy-related {grid-row:2;grid-column:1/-1}
+      & .bre-board-heading label {grid-column:2;grid-row:1}
+      & .bre-quadrant-header {padding-right:35px}
+      & .bre-quadrant-corner {width:70px!important;height:70px!important;opacity:.9}
+    }
+    @media(max-width:680px) {
+      & > main:has(#content>.bre-board) {padding-inline:12px!important}
+      & .bre-board {height:auto;min-height:0;padding:4px 2px 12px!important}
+      & .bre-board-heading h2 {font-size:clamp(23px,6.2vw,32px)!important}
+      & .bre-board-heading label {white-space:normal;font-size:16px!important;text-align:right}
+      & .bre-board-grid {grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:310px!important;gap:12px!important}
+      & :is(.bre-axis-corner,.bre-axis-top,.bre-axis-side) {display:none!important}
+      & .bre-quadrant-header {min-height:95px;padding-right:37px;gap:9px}
+      & .bre-quadrant-icon {width:84px!important;height:84px!important}
+      & .bre-quadrant-corner {width:66px!important;height:66px!important;right:-4px;top:-5px}
+      & .bre-quadrant-axis {display:block;font:600 12px/1.2 Georgia,serif!important;color:#4b6142!important;margin-bottom:4px}
+      & .bre-quadrant-copy h3 {font-size:clamp(24px,7vw,34px)!important}
+      & .bre-quadrant-copy .bre-quadrant-description {font-size:15px!important}
+      & .bre-task:has(.bre-task-menu[open]) {grid-template-columns:auto minmax(0,1fr) auto}
+      & .bre-task-menu[open] {grid-column:auto}
+    }
+  }
+}
