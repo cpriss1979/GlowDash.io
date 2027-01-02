@@ -232,3 +232,43 @@ test("Shared titles, transparent text and protected menu interactions",async()=>
   assert.deepEqual(errors,[]);
  }finally{await context.close()}
 });
+
+test("Scripture fills the safe viewport without covering corner navigation",async()=>{
+ const {page:p,context}=await open();
+ try{
+  await p.evaluate(()=>{
+   state.bible={translation:"KJV",readChapters:[],favorites:[],plan:{start:localDate(new Date()),mode:"straight"},study:{"Genesis 1":{text:"Sample study note"}}};
+  });
+  await p.getByRole("button",{name:"Page navigation"}).click();
+  await p.locator('.book-navigation-menu [data-route="Bible"]').click();
+  for(const [width,height] of [[2048,1287],[1440,900],[1366,768],[3440,1440],[390,844]]){
+   await p.setViewportSize({width,height});await settle(p);
+   const g=await p.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const host=document.querySelector("#content");
+    const content=rect("#content"),root=rect(".sanctuary"),books=rect(".book-stack-trigger"),notes=rect(".sticky-launcher");
+    return {gap:Math.min(books.top,notes.top)-content.bottom,root:root.height,host:host.clientHeight,scroll:host.scrollHeight,width:document.documentElement.scrollWidth,
+     mainBottom:rect(".sn-topics").bottom,sideBottom:rect(".sn-verse").bottom,top:content.top,bottom:content.bottom};
+   });
+   assert.ok(g.gap>=-1,JSON.stringify({width,height,...g}));
+   assert.ok(g.width<=width+1,JSON.stringify({width,height,...g}));
+   if(width>900)assert.ok(g.root>=g.host-2,JSON.stringify({width,height,...g}));
+   if(width>=1440&&height>=900){
+    assert.ok(g.scroll<=g.host+2,JSON.stringify({width,height,...g}));
+    assert.ok(Math.min(g.mainBottom,g.sideBottom)>=g.bottom-32,JSON.stringify({width,height,...g}));
+   }
+   await fs.mkdir(path.join(root,"storybook-review"),{recursive:true});
+   await p.screenshot({path:path.join(root,"storybook-review",`scripture-${width}x${height}.png`)});
+   // On short or narrow screens, controls remain reachable within the scrolling area.
+   await p.getByRole("button",{name:"Promises",exact:true}).click();
+   await p.locator(".sn-dialog[open]").waitFor();
+   await p.getByRole("button",{name:"Close",exact:true}).click();
+   await p.locator(".sn-notes>.sn-primary").click();
+   await p.locator(".sn-dialog[open]").waitFor();
+   await p.getByRole("button",{name:"Close",exact:true}).click();
+  }
+  await p.getByRole("button",{name:"Page navigation"}).click();
+  await p.locator('.book-navigation-menu [data-route="Overview"]').click();
+  assert.equal(await p.locator(".sanctuary").count(),0);
+ }finally{await context.close()}
+});
